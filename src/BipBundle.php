@@ -84,6 +84,7 @@ final class BipBundle extends AbstractBundle
                 $config['convert_flashes'],
                 service('translator')->nullOnInvalid(),
                 $config['flash_translation_domain'],
+                service('security.csrf.token_manager')->nullOnInvalid(),
             ]);
         $services->alias('bip.toaster', Toaster::class)->public();
 

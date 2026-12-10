@@ -10,6 +10,8 @@
 - Fonction Twig `bip_label()`.
 - `ToastTrait::toastStream()` et `Toaster::streamResponse()` / `Toaster::stream()` : réponses Turbo Stream avec messages traduits.
 - JavaScript : `setLabels()`, `label()`, `DEFAULT_LABELS`.
+- **Actions POST dans les toasts** : `->action('Annuler', $url, method: 'POST', csrfTokenId: 'restore42')` affiche un bouton qui envoie un formulaire POST avec jeton CSRF (champ `_token`), intercepté par Turbo s'il est présent. Le jeton est généré par le `Toaster` (`symfony/security-csrf`). Côté JS : `actions: [{ label, url, method: 'POST', token }]`.
+- Le libellé d'une action accepte un `TranslatableMessage`.
 
 ### Changements de comportement
 

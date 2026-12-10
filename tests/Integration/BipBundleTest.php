@@ -19,10 +19,13 @@ final class BipBundleTest extends TestCase
 {
     private TestKernel $kernel;
 
-    /** @param array<string, mixed> $config */
-    private function boot(array $config = []): ContainerInterface
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $framework
+     */
+    private function boot(array $config = [], array $framework = []): ContainerInterface
     {
-        $this->kernel = new TestKernel($config);
+        $this->kernel = new TestKernel($config, $framework);
         $this->kernel->boot();
         $container = $this->kernel->getContainer()->get('test.service_container');
 
@@ -220,5 +223,20 @@ final class BipBundleTest extends TestCase
             ->render(['toast' => Toast::info(new \Symfony\Component\Translation\TranslatableMessage('bip.cancel', [], 'bip'))]);
 
         self::assertStringContainsString('&quot;title&quot;:&quot;Annuler&quot;', $html);
+    }
+
+    public function testPostActionGetsAValidCsrfToken(): void
+    {
+        $container = $this->boot([], ['csrf_protection' => true]);
+        $container->get(Toaster::class)->add(
+            Toast::success('Client supprimé')->action('Annuler', '/clients/42/restaurer', 'POST', 'restore-42'),
+        );
+
+        $html = html_entity_decode($this->render($container, '{{ bip_toaster() }}'), \ENT_QUOTES);
+
+        self::assertStringContainsString('"url":"\\/clients\\/42\\/restaurer","method":"POST","token":"', $html);
+        preg_match('#"token":"([^"]+)"#', $html, $m);
+        $manager = $container->get('security.csrf.token_manager');
+        self::assertTrue($manager->isTokenValid(new \Symfony\Component\Security\Csrf\CsrfToken('restore-42', $m[1])));
     }
 }

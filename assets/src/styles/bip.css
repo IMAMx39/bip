@@ -150,6 +150,8 @@
     text-decoration: none;
     cursor: pointer;
 }
+.bip-toast__action-form { display: contents; }
+.bip-toast__action:disabled { opacity: 0.6; cursor: default; }
 .bip-toast__action--primary { background: var(--bip-text); color: var(--bip-surface); border-color: var(--bip-text); }
 
 .bip-toast__close {

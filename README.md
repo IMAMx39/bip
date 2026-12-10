@@ -178,6 +178,7 @@ final class InvoiceController extends AbstractController
 | `->duration(?int $ms)` | Durée d'affichage en millisecondes (`null` = jusqu'à fermeture) |
 | `->persistent()` | Reste affiché jusqu'à fermeture |
 | `->action(string $libellé, string $url)` | Bouton-lien ; le premier est mis en avant |
+| `->action($libellé, $url, method: 'POST', csrfTokenId: 'id')` | Bouton qui envoie un formulaire POST, avec jeton CSRF (voir [Annuler une suppression](#supprimer-puis-annuler-depuis-le-toast)) |
 
 #### Depuis un service
 
@@ -294,7 +295,7 @@ window.dispatchEvent(new CustomEvent('bip:toast', {
 | `description` | `string` | Ligne secondaire |
 | `id` | `string` | Même id qu'un toast visible = transformation sur place |
 | `duration` | `number` ou `null` | Millisecondes ; `null` = jusqu'à fermeture |
-| `actions` | `{ label, url?, onClick? }[]` | Boutons ; le premier est mis en avant |
+| `actions` | `{ label, url?, method?, token?, onClick? }[]` | Boutons ; le premier est mis en avant. `method: 'POST'` envoie un formulaire, avec `token` dans le champ `_token` |
 
 Les toasts se mettent en pause au survol et au focus clavier.
 
@@ -459,6 +460,56 @@ public function delete(Request $request, Client $client, EntityManagerInterface 
 ```
 
 Côté template, le formulaire de la section [Confirmations](#contrôleur-stimulus) suffit : dialogue de confirmation, puis toast après la redirection.
+
+### Supprimer, puis annuler depuis le toast
+
+Le toast propose un bouton **Annuler** qui envoie un POST protégé par un jeton CSRF.
+Il faut le composant CSRF (`composer require symfony/security-csrf`, avec `framework.csrf_protection` activé).
+
+```php
+use Imamx95\Bip\Controller\ToastTrait;
+use Imamx95\Bip\Toast\Toast;
+
+#[Route('/clients/{id}/supprimer', name: 'client_delete', methods: ['POST'])]
+public function delete(Request $request, Client $client, EntityManagerInterface $em): Response
+{
+    if ($this->isCsrfTokenValid('delete'.$client->getId(), $request->getPayload()->getString('_token'))) {
+        $client->setDeletedAt(new \DateTimeImmutable()); // suppression douce
+        $em->flush();
+
+        $this->toast(
+            Toast::success(sprintf('Client « %s » supprimé', $client->getName()))
+                ->action(
+                    'Annuler',
+                    $this->generateUrl('client_restore', ['id' => $client->getId()]),
+                    method: 'POST',
+                    csrfTokenId: 'restore'.$client->getId(),
+                )
+                ->duration(8000)
+        );
+    }
+
+    return $this->redirectToRoute('client_index', [], Response::HTTP_SEE_OTHER);
+}
+
+#[Route('/clients/{id}/restaurer', name: 'client_restore', methods: ['POST'])]
+public function restore(Request $request, Client $client, EntityManagerInterface $em): Response
+{
+    if ($this->isCsrfTokenValid('restore'.$client->getId(), $request->getPayload()->getString('_token'))) {
+        $client->setDeletedAt(null);
+        $em->flush();
+        $this->toast(Toast::info('Suppression annulée'));
+    }
+
+    return $this->redirectToRoute('client_index', [], Response::HTTP_SEE_OTHER);
+}
+```
+
+- Le jeton est généré au moment de `$this->toast()` ; vérifiez-le avec le même identifiant (`'restore'.$id`).
+- Avec Turbo, le formulaire du toast est envoyé en arrière-plan : répondez par une redirection `303`
+  (comme ci-dessus) ou par `$this->toastStream(...)`.
+- Une action POST avec jeton ne peut pas passer par la méthode statique `ToastStream::response()` :
+  utilisez `$this->toastStream()` ou le service `Toaster`.
 
 ### Formulaire dans un dialogue, rouvert en cas d'erreur
 

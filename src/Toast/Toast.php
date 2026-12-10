@@ -19,6 +19,11 @@ use Symfony\Contracts\Translation\TranslatorTrait;
  * Le titre et la description acceptent un message traduisible :
  *
  *     Toast::success(new TranslatableMessage('invoice.validated', ['%number%' => 'FA-118']))
+ *
+ * Action POST protégée par CSRF (bouton « Annuler » après une suppression) :
+ *
+ *     Toast::success('Client supprimé')
+ *         ->action('Annuler', '/clients/42/restaurer', method: 'POST', csrfTokenId: 'restore-42')
  */
 final class Toast
 {
@@ -112,10 +117,18 @@ final class Toast
         return $this->duration(null);
     }
 
-    public function action(string $label, string $url): self
+    /**
+     * Ajoute un bouton. Le premier est mis en avant.
+     *
+     * - GET (par défaut) : un lien.
+     * - POST : un petit formulaire envoyé au clic (intercepté par Turbo s'il est présent).
+     *   Avec $csrfTokenId, un jeton CSRF est ajouté dans le champ _token : vérifiez-le avec
+     *   $this->isCsrfTokenValid($csrfTokenId, $request->getPayload()->getString('_token')).
+     */
+    public function action(string|TranslatableInterface $label, string $url, string $method = 'GET', ?string $csrfTokenId = null): self
     {
         $clone = clone $this;
-        $clone->actions[] = new ToastAction($label, $url);
+        $clone->actions[] = new ToastAction($label, $url, strtoupper($method), $csrfTokenId);
 
         return $clone;
     }
@@ -136,10 +149,36 @@ final class Toast
     }
 
     /**
+     * @return list<ToastAction>
+     */
+    public function getActions(): array
+    {
+        return $this->actions;
+    }
+
+    /**
+     * Génère les jetons CSRF des actions POST qui en demandent un.
+     *
+     * @internal utilisé par le Toaster
+     *
+     * @param \Closure(string): string $generate reçoit l'identifiant du jeton, renvoie sa valeur
+     */
+    public function withCsrfTokens(\Closure $generate): self
+    {
+        $clone = clone $this;
+        $clone->actions = array_map(
+            static fn (ToastAction $a): ToastAction => null !== $a->csrfTokenId && $a->needsToken() ? $a->withToken($generate($a->csrfTokenId)) : $a,
+            $this->actions,
+        );
+
+        return $clone;
+    }
+
+    /**
      * Données envoyées au navigateur. Les messages traduisibles sont traduits avec $translator ;
      * sans traducteur, seuls leurs paramètres sont remplacés.
      *
-     * @return array{type: string, title: string, description?: string, id?: string, duration?: int|null, actions?: list<array{label: string, url: string}>}
+     * @return array{type: string, title: string, description?: string, id?: string, duration?: int|null, actions?: list<array{label: string, url: string, method?: 'POST', token?: string}>}
      */
     public function toArray(?TranslatorInterface $translator = null, ?string $locale = null): array
     {
@@ -156,7 +195,8 @@ final class Toast
             $data['duration'] = $this->duration;
         }
         if ([] !== $this->actions) {
-            $data['actions'] = array_map(static fn (ToastAction $a): array => $a->toArray(), $this->actions);
+            $translate = static fn (string|TranslatableInterface $text): string => self::text($text, $translator, $locale);
+            $data['actions'] = array_map(static fn (ToastAction $a): array => $a->toArray($translate), $this->actions);
         }
 
         return $data;
@@ -182,9 +222,16 @@ final class Toast
             $toast = $toast->duration(null === $data['duration'] ? null : (int) $data['duration']);
         }
         foreach ((array) ($data['actions'] ?? []) as $action) {
-            if (\is_array($action) && isset($action['label'], $action['url'])) {
-                $toast = $toast->action((string) $action['label'], (string) $action['url']);
+            if (!\is_array($action) || !isset($action['label'], $action['url'])) {
+                continue;
             }
+            $method = 'POST' === ($action['method'] ?? null) ? 'POST' : 'GET';
+            $toast->actions[] = new ToastAction(
+                (string) $action['label'],
+                (string) $action['url'],
+                $method,
+                token: 'POST' === $method && isset($action['token']) ? (string) $action['token'] : null,
+            );
         }
 
         return $toast;

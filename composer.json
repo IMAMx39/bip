@@ -21,11 +21,13 @@
         "phpunit/phpunit": "^11.0",
         "symfony/asset-mapper": "^7.4 || ^8.0",
         "symfony/framework-bundle": "^7.4 || ^8.0",
+        "symfony/security-csrf": "^7.4 || ^8.0",
         "symfony/translation": "^7.4 || ^8.0",
         "symfony/twig-bundle": "^7.4 || ^8.0",
         "symfony/yaml": "^7.4 || ^8.0"
     },
     "suggest": {
+        "symfony/security-csrf": "Protéger par un jeton CSRF les actions POST des toasts (bouton Annuler…)",
         "symfony/translation": "Traduire les libellés de l'interface et les toasts (TranslatableMessage)",
         "symfony/ux-turbo": "Afficher des toasts depuis une réponse Turbo Stream et remplacer data-turbo-confirm"
     },

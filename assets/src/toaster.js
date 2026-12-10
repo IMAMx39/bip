@@ -4,7 +4,7 @@ import { label, setLabels } from './labels.js';
 
 /**
  * @typedef {'success'|'error'|'warning'|'info'|'loading'} ToastType
- * @typedef {{label: string, url?: string, onClick?: () => void}} ToastAction
+ * @typedef {{label: string, url?: string, method?: 'GET'|'POST', token?: string, onClick?: () => void}} ToastAction
  * @typedef {{
  *   type?: ToastType,
  *   title: string,
@@ -206,6 +206,10 @@ export class Toaster {
     renderAction(toast, action, index) {
         const primary = index === 0 ? ' bip-toast__action--primary' : '';
 
+        if (action.url && isSafeUrl(action.url) && String(action.method).toUpperCase() === 'POST') {
+            return this.renderPostAction(toast, action, primary);
+        }
+
         if (action.url && isSafeUrl(action.url)) {
             const link = document.createElement('a');
             link.className = `bip-toast__action${primary}`;
@@ -224,6 +228,44 @@ export class Toaster {
             this.remove(toast);
         });
         return button;
+    }
+
+    /**
+     * Action POST : petit formulaire (Turbo l'intercepte s'il est présent), jeton CSRF dans _token.
+     */
+    renderPostAction(toast, action, primary) {
+        const form = document.createElement('form');
+        form.method = 'post';
+        form.action = action.url;
+        form.className = 'bip-toast__action-form';
+
+        if (action.token) {
+            const token = document.createElement('input');
+            token.type = 'hidden';
+            token.name = '_token';
+            token.value = action.token;
+            form.append(token);
+        }
+
+        const button = document.createElement('button');
+        button.type = 'submit';
+        button.className = `bip-toast__action${primary}`;
+        button.textContent = action.label;
+        form.append(button);
+
+        form.addEventListener('submit', (event) => {
+            if (button.disabled) {
+                event.preventDefault(); // double clic : un seul envoi
+                return;
+            }
+            // Après l'envoi : retirer le formulaire pendant l'événement annulerait l'envoi natif
+            setTimeout(() => {
+                button.disabled = true;
+                this.remove(toast);
+            }, 0);
+        });
+
+        return form;
     }
 
     layout() {
