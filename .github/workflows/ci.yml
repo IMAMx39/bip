@@ -1,0 +1,42 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+jobs:
+    php:
+        name: PHP ${{ matrix.php }} / Symfony ${{ matrix.symfony }}
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                php: ['8.2', '8.3', '8.4']
+                symfony: ['7.1.*', '7.3.*']
+        steps:
+            - uses: actions/checkout@v4
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ matrix.php }}
+                  tools: flex
+            - name: Installer les dépendances
+              env:
+                  SYMFONY_REQUIRE: ${{ matrix.symfony }}
+              run: composer update --no-interaction --prefer-dist
+            - run: vendor/bin/phpunit
+            - run: vendor/bin/phpstan analyse --no-progress
+
+    js:
+        name: JavaScript
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: assets
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+            - run: npm install
+            - run: npm test

@@ -1,0 +1,8 @@
+parameters:
+    level: 8
+    paths:
+        - src
+    ignoreErrors:
+        # Trait fourni aux applications : il n'est utilisé que dans leurs contrôleurs (couvert par ToastTraitTest)
+        - identifier: trait.unused
+          path: src/Controller/ToastTrait.php

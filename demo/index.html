@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bip, démo</title>
+<link rel="stylesheet" href="../assets/src/styles/bip.css">
+<style>
+    body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #f6f6f4; color: #18181b; }
+    @media (prefers-color-scheme: dark) { body { background: #111113; color: #f4f4f5; } }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 20px; display: flex; flex-direction: column; gap: 28px; }
+    h1 { margin: 0; font-size: 36px; }
+    h2 { margin: 0 0 10px; font-size: 14px; color: #71717a; font-weight: 600; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+</style>
+</head>
+<body>
+<main>
+    <h1>Bip</h1>
+    <p>Démo du cœur JavaScript, sans Symfony : ouvrez ce fichier via un petit serveur (<code>php -S localhost:8000</code> à la racine du dépôt, puis <code>/demo/</code>).</p>
+
+    <section>
+        <h2>Toasts</h2>
+        <div class="row">
+            <button class="bip-button bip-button--primary" id="morph">Chargement → succès</button>
+            <button class="bip-button" data-type="success">Succès</button>
+            <button class="bip-button" data-type="error">Erreur</button>
+            <button class="bip-button" data-type="warning">Avertissement</button>
+            <button class="bip-button" data-type="info">Info</button>
+            <button class="bip-button" id="undo">Avec annulation</button>
+        </div>
+    </section>
+
+    <section>
+        <h2>Dialogues</h2>
+        <div class="row">
+            <button class="bip-button" id="confirm">confirm()</button>
+            <button class="bip-button" id="danger">confirm() destructif</button>
+            <button class="bip-button" id="open-dialog">Dialogue personnalisé</button>
+        </div>
+    </section>
+
+    <section class="stack">
+        <h2>Alertes (rendu identique à &lt;twig:Bip:Alert&gt;)</h2>
+        <div class="bip-alert bip-alert--warning" role="alert">
+            <svg class="bip-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>
+            <div class="bip-alert__body"><p class="bip-alert__title">Client au-dessus de son encours</p><div class="bip-alert__content">Encours autorisé 15 000 € · actuel 17 420 €.</div></div>
+        </div>
+        <div class="bip-alert bip-alert--success bip-alert--compact" role="status">
+            <svg class="bip-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>
+            <div class="bip-alert__body"><div class="bip-alert__content">Enregistré automatiquement à 15:42</div></div>
+        </div>
+    </section>
+</main>
+
+<dialog class="bip-dialog" id="contact" aria-labelledby="contact-title">
+    <div class="bip-dialog__scrim" data-bip-dismiss></div>
+    <div class="bip-dialog__panel">
+        <div class="bip-dialog__header"><h2 class="bip-dialog__title" id="contact-title">Nouveau contact</h2></div>
+        <p class="bip-dialog__text">Le contenu d'un &lt;twig:Bip:Dialog&gt; : formulaire, texte, ce que vous voulez.</p>
+        <div class="bip-dialog__footer">
+            <button type="button" class="bip-button" data-bip-dismiss>Annuler</button>
+            <button type="button" class="bip-button bip-button--primary" data-bip-dismiss="save">Créer</button>
+        </div>
+    </div>
+</dialog>
+
+<section id="bip-toaster"></section>
+
+<script type="module">
+    import { Toaster, AnimatedDialog, confirm, setActiveToaster, toast, watchPayloads } from '../assets/src/index.js';
+
+    setActiveToaster(new Toaster(document.getElementById('bip-toaster')));
+    watchPayloads();
+
+    const samples = {
+        success: ['Commande enregistrée', 'BC-2026-0412 · 3 lignes'],
+        error: ['Synchronisation échouée', 'Le terminal n\'a pas répondu.'],
+        warning: ['Stock bas', 'Il reste 4 unités de ART-1188.'],
+        info: ['Nouvelle version disponible', ''],
+    };
+    document.querySelectorAll('[data-type]').forEach((b) => b.addEventListener('click', () => {
+        const [title, description] = samples[b.dataset.type];
+        toast({ type: b.dataset.type, title, description });
+    }));
+
+    document.getElementById('morph').addEventListener('click', () => {
+        const id = toast.loading('Enregistrement…', { id: `save-${Date.now()}` });
+        setTimeout(() => toast.success('Facture FA-2026-118 validée', {
+            id,
+            description: 'Envoyée à compta@client.fr',
+            actions: [{ label: 'Ouvrir', url: '#' }],
+        }), 1400);
+    });
+
+    document.getElementById('undo').addEventListener('click', () => toast.info('3 lignes supprimées', {
+        actions: [{ label: 'Annuler', onClick: () => toast.success('Lignes restaurées') }],
+    }));
+
+    document.getElementById('confirm').addEventListener('click', async (e) => {
+        if (await confirm({ title: 'Valider la facture ?', message: 'Elle ne pourra plus être modifiée.', confirmLabel: 'Valider', trigger: e.currentTarget })) {
+            toast.success('Facture validée');
+        }
+    });
+    document.getElementById('danger').addEventListener('click', async (e) => {
+        const ok = await confirm({ title: 'Supprimer le client ?', message: 'Ses 42 devis seront supprimés.', confirmLabel: 'Supprimer', danger: true, trigger: e.currentTarget });
+        toast(ok ? { type: 'info', title: 'Client supprimé' } : { type: 'info', title: 'Suppression annulée' });
+    });
+
+    const contact = new AnimatedDialog(document.getElementById('contact'));
+    document.getElementById('open-dialog').addEventListener('click', (e) => contact.open(e.currentTarget));
+    document.getElementById('contact').addEventListener('bip:dialog:close', (e) => {
+        if (e.detail.returnValue === 'save') toast.success('Contact créé');
+    });
+</script>
+</body>
+</html>

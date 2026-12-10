@@ -1,0 +1,36 @@
+{#
+    <twig:Bip:Alert type="warning" title="Client au-dessus de son encours">
+        Encours autorisé 15 000 € · actuel 17 420 €.
+    </twig:Bip:Alert>
+
+    Props : type (success|error|warning|info), title, dismissible, compact.
+    Tout autre attribut (class, id, data-*) est transmis à l'élément racine.
+#}
+{% props type = 'info', title = null, dismissible = false, compact = false %}
+{% set type = type in ['success', 'error', 'warning', 'info'] ? type : 'info' %}
+<div {{ attributes.defaults({
+    class: 'bip-alert bip-alert--' ~ type ~ (compact ? ' bip-alert--compact' : ''),
+    role: type in ['error', 'warning'] ? 'alert' : 'status',
+    'data-controller': dismissible ? 'imamx95--bip--alert' : false,
+}) }}>
+    <svg class="bip-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        {%- if type == 'success' -%}
+            <circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>
+        {%- elseif type == 'error' -%}
+            <circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/>
+        {%- elseif type == 'warning' -%}
+            <path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>
+        {%- else -%}
+            <circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>
+        {%- endif -%}
+    </svg>
+    <div class="bip-alert__body">
+        {% if title %}<p class="bip-alert__title">{{ title }}</p>{% endif %}
+        <div class="bip-alert__content">{% block content %}{% endblock %}</div>
+    </div>
+    {% if dismissible %}
+        <button type="button" class="bip-alert__close" aria-label="Masquer" data-action="imamx95--bip--alert#dismiss">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+    {% endif %}
+</div>

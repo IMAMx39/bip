@@ -1,0 +1,164 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Imamx95\Bip\Tests\Integration;
+
+use Imamx95\Bip\Tests\Integration\Fixtures\TestKernel;
+use Imamx95\Bip\Toast\Toast;
+use Imamx95\Bip\Toast\Toaster;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\AssetMapper\AssetMapperInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Twig\Environment;
+
+final class BipBundleTest extends TestCase
+{
+    private TestKernel $kernel;
+
+    /** @param array<string, mixed> $config */
+    private function boot(array $config = []): ContainerInterface
+    {
+        $this->kernel = new TestKernel($config);
+        $this->kernel->boot();
+        $container = $this->kernel->getContainer()->get('test.service_container');
+
+        $request = new Request();
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        $container->get('request_stack')->push($request);
+
+        return $container;
+    }
+
+    protected function tearDown(): void
+    {
+        if (isset($this->kernel)) {
+            $this->kernel->shutdown();
+        }
+    }
+
+    private function render(ContainerInterface $container, string $template): string
+    {
+        $twig = $container->get('twig');
+        \assert($twig instanceof Environment);
+
+        return $twig->createTemplate($template)->render();
+    }
+
+    public function testToasterRendersQueuedToastsAndOptions(): void
+    {
+        $container = $this->boot();
+        $container->get(Toaster::class)->add(Toast::success('Commande enregistrée')->id('order'));
+
+        $html = $this->render($container, '{{ bip_toaster() }}');
+
+        self::assertStringContainsString('id="bip-toaster"', $html);
+        self::assertStringContainsString('data-turbo-permanent', $html);
+        self::assertStringContainsString('data-controller="imamx95--bip--toaster"', $html);
+        self::assertStringContainsString('data-position="bottom-right"', $html);
+        self::assertStringContainsString('&quot;maxVisible&quot;:5', $html);
+        self::assertStringContainsString('data-bip-payload="[{&quot;type&quot;:&quot;success&quot;,&quot;title&quot;:&quot;Commande enregistr', $html);
+
+        // consommé : un second rendu n'affiche plus rien
+        self::assertStringNotContainsString('data-bip-payload', $this->render($container, '{{ bip_toaster() }}'));
+    }
+
+    public function testConfigurationIsApplied(): void
+    {
+        $container = $this->boot([
+            'position' => 'top-center',
+            'max_visible' => 3,
+            'durations' => ['success' => 2500, 'warning' => null],
+        ]);
+
+        $html = $this->render($container, '{{ bip_toaster() }}');
+
+        self::assertStringContainsString('data-position="top-center"', $html);
+        self::assertStringContainsString('&quot;maxVisible&quot;:3', $html);
+        self::assertStringContainsString('&quot;success&quot;:2500', $html);
+        self::assertStringContainsString('&quot;warning&quot;:null', $html);
+        self::assertStringContainsString('&quot;loading&quot;:null', $html);
+    }
+
+    public function testInvalidDurationIsRejected(): void
+    {
+        $this->expectException(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);
+        $this->boot(['durations' => ['success' => -5]]);
+    }
+
+    public function testInvalidPositionIsRejectedAtCompileTime(): void
+    {
+        $this->expectException(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);
+        $this->boot(['position' => 'middle']);
+    }
+
+    public function testPositionCanBeOverriddenInTwig(): void
+    {
+        $html = $this->render($this->boot(), "{{ bip_toaster('top-left') }}");
+
+        self::assertStringContainsString('data-position="top-left"', $html);
+    }
+
+    public function testToastStreamFunction(): void
+    {
+        $container = $this->boot();
+        $twig = $container->get('twig');
+        $html = $twig->createTemplate('{{ bip_toast_stream(toast) }}')->render(['toast' => Toast::info('Mis à jour')]);
+
+        self::assertStringStartsWith('<turbo-stream action="append" target="bip-toaster">', $html);
+    }
+
+    public function testAlertComponent(): void
+    {
+        $html = $this->render($this->boot(), <<<'TWIG'
+            <twig:Bip:Alert type="warning" title="Stock bas" dismissible class="mb-4">Il reste 4 unités.</twig:Bip:Alert>
+            TWIG);
+
+        self::assertStringContainsString('class="bip-alert bip-alert--warning mb-4"', $html);
+        self::assertStringContainsString('role="alert"', $html);
+        self::assertStringContainsString('<p class="bip-alert__title">Stock bas</p>', $html);
+        self::assertStringContainsString('Il reste 4 unités.', $html);
+        self::assertStringContainsString('data-controller="imamx95--bip--alert"', $html);
+        self::assertStringContainsString('bip-alert__close', $html);
+    }
+
+    public function testAlertWithoutDismissHasNoController(): void
+    {
+        $html = $this->render($this->boot(), '<twig:Bip:Alert type="success">OK</twig:Bip:Alert>');
+
+        self::assertStringNotContainsString('data-controller', $html);
+        self::assertStringNotContainsString('bip-alert__close', $html);
+        self::assertStringContainsString('role="status"', $html);
+    }
+
+    public function testDialogComponent(): void
+    {
+        $html = $this->render($this->boot(), <<<'TWIG'
+            <twig:Bip:Dialog id="new-contact" title="Nouveau contact" size="lg" open>
+                <p>Formulaire</p>
+                <twig:block name="footer"><button type="button" data-bip-dismiss>Annuler</button></twig:block>
+            </twig:Bip:Dialog>
+            TWIG);
+
+        self::assertStringContainsString('<dialog', $html);
+        self::assertStringContainsString('id="new-contact"', $html);
+        self::assertStringContainsString('class="bip-dialog bip-dialog--lg"', $html);
+        self::assertStringContainsString('aria-labelledby="new-contact-title"', $html);
+        self::assertStringContainsString('data-imamx95--bip--dialog-open-value="true"', $html);
+        self::assertStringContainsString('<h2 class="bip-dialog__title" id="new-contact-title">Nouveau contact</h2>', $html);
+        self::assertStringContainsString('<p>Formulaire</p>', $html);
+        self::assertMatchesRegularExpression('#<div class="bip-dialog__footer">\s*<button type="button" data-bip-dismiss>Annuler</button>#', $html);
+    }
+
+    public function testAssetsAreExposedToAssetMapper(): void
+    {
+        $mapper = $this->boot()->get('asset_mapper');
+        \assert($mapper instanceof AssetMapperInterface);
+
+        self::assertNotNull($mapper->getAsset('@imamx95/bip/controllers/toaster_controller.js'));
+        self::assertNotNull($mapper->getAsset('@imamx95/bip/styles/bip.css'));
+    }
+}

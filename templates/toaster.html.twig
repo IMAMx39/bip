@@ -1,0 +1,19 @@
+{#
+    Rendu par {{ bip_toaster() }}.
+    - Le conteneur est permanent pour Turbo Drive : les toasts en cours survivent aux changements de page.
+    - Les toasts à afficher sont dans un <template data-bip-payload> séparé, rendu à chaque page :
+      le contrôleur le détecte, l'affiche puis le supprime (même mécanisme que pour les Turbo Streams).
+#}
+<section
+    id="{{ id }}"
+    class="bip-toaster"
+    data-position="{{ options.position }}"
+    data-turbo-permanent
+    data-controller="imamx95--bip--toaster"
+    data-imamx95--bip--toaster-options-value="{{ options|json_encode }}"
+    aria-live="polite"
+    aria-label="Notifications"
+></section>
+{% if payload is not empty %}
+    <template data-bip-payload="{{ payload|json_encode }}"></template>
+{% endif %}

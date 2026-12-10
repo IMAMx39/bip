@@ -1,0 +1,641 @@
+# Bip
+
+**Toasts, alertes et dialogues animés par ressorts pour Symfony UX.**
+
+[![Version](https://img.shields.io/packagist/v/imamx95/bip.svg)](https://packagist.org/packages/imamx95/bip)
+[![PHP](https://img.shields.io/packagist/dependency-v/imamx95/bip/php.svg)](https://packagist.org/packages/imamx95/bip)
+[![Licence](https://img.shields.io/packagist/l/imamx95/bip.svg)](LICENSE)
+
+![Toasts Bip en thème clair](docs/images/toasts.png)
+
+Vos `addFlash()` existants deviennent des toasts, **sans toucher aux contrôleurs**.
+Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes et les confirmations.
+
+- **Zéro migration** : les flashes `success`, `error`/`danger`, `warning`, `info`/`notice` s'affichent en toasts.
+- **Animations physiques** (ressort masse / raideur / amortissement) : une animation interrompue garde son élan.
+- **Transformation sur place** : un toast renvoyé avec le même `id` se transforme (chargement → succès).
+- **Turbo** : compatible Turbo Drive, Turbo Frames et Turbo Streams ; les toasts survivent aux navigations.
+- **Dialogues** sur `<dialog>` natif (focus piégé, Échap) et confirmation qui remplace `data-turbo-confirm`.
+- **Thème clair / sombre**, `prefers-reduced-motion` respecté, aucune dépendance JS hors Stimulus.
+
+> **Statut : 0.1.** L'API peut encore évoluer avant la 1.0.
+
+## Sommaire
+
+- [Prérequis](#prérequis)
+- [Installation](#installation)
+- [Démarrage rapide](#démarrage-rapide)
+- [Toasts](#toasts) : [flashes](#1-flashes-existants), [objet Toast](#2-lobjet-toast), [Turbo Stream](#3-depuis-une-réponse-turbo-stream), [JavaScript](#4-depuis-javascript)
+- [Alertes](#alertes)
+- [Dialogues](#dialogues)
+- [Confirmations](#confirmations)
+- [Recettes](#recettes)
+- [Configuration](#configuration)
+- [Personnaliser l'apparence](#personnaliser-lapparence)
+- [Comment ça marche](#comment-ça-marche)
+- [Développement](#développement)
+
+## Prérequis
+
+| | Version |
+|---|---|
+| PHP | 8.2 ou plus |
+| Symfony | 7.1 ou plus |
+| Symfony UX | StimulusBundle et TwigComponent 2.20 ou plus |
+| Assets | AssetMapper |
+| Turbo | facultatif (`symfony/ux-turbo`), pour les Turbo Streams et `data-turbo-confirm` |
+
+## Installation
+
+```bash
+composer require imamx95/bip
+```
+
+Avec **Symfony Flex**, le bundle et ses contrôleurs Stimulus sont activés automatiquement.
+Sans Flex, ajoutez-les à la main :
+
+```php
+// config/bundles.php
+return [
+    // …
+    Imamx95\Bip\BipBundle::class => ['all' => true],
+];
+```
+
+```json
+// assets/controllers.json
+{
+    "controllers": {
+        "@imamx95/bip": {
+            "toaster": { "enabled": true, "fetch": "eager", "autoimport": { "@imamx95/bip/styles/bip.css": true } },
+            "dialog": { "enabled": true, "fetch": "eager" },
+            "confirm": { "enabled": true, "fetch": "lazy" },
+            "alert": { "enabled": true, "fetch": "lazy" }
+        }
+    },
+    "entrypoints": []
+}
+```
+
+Ensuite, placez le conteneur **une seule fois** dans `templates/base.html.twig`, juste avant `</body>` :
+
+```twig
+    {{ bip_toaster() }}
+</body>
+```
+
+C'est tout : vos `addFlash()` s'affichent désormais en toasts.
+
+### API JavaScript (facultatif)
+
+Pour appeler `toast()` ou `confirm()` depuis vos propres scripts, déclarez le module dans `importmap.php` :
+
+```php
+// importmap.php
+return [
+    // …
+    '@imamx95/bip' => [
+        'path' => '@imamx95/bip/index.js',
+    ],
+];
+```
+
+## Démarrage rapide
+
+```php
+// Un contrôleur existant, inchangé
+$this->addFlash('success', 'Commande enregistrée');
+
+return $this->redirectToRoute('order_index');
+```
+
+La page suivante affiche un toast vert « Commande enregistrée », qui disparaît au bout de 4 secondes.
+
+## Toasts
+
+### 1. Flashes existants
+
+Aucune modification n'est nécessaire. Les types de flash sont convertis ainsi :
+
+| Flash Symfony | Toast |
+|---|---|
+| `success` | succès (vert) |
+| `error`, `danger` | erreur (rouge) |
+| `warning` | avertissement (orange) |
+| `info`, `notice` et tout autre type | info (bleu) |
+
+Pour garder vos flashes affichés à l'ancienne, passez `convert_flashes: false` (voir [Configuration](#configuration)).
+
+### 2. L'objet `Toast`
+
+Pour une description, des boutons ou une durée précise, utilisez l'objet `Toast` avec le `ToastTrait` :
+
+```php
+use Imamx95\Bip\Controller\ToastTrait;
+use Imamx95\Bip\Toast\Toast;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+
+final class InvoiceController extends AbstractController
+{
+    use ToastTrait;
+
+    #[Route('/factures/{id}/valider', name: 'invoice_validate', methods: ['POST'])]
+    public function validate(Invoice $invoice): Response
+    {
+        // …
+
+        $this->toast(
+            Toast::success('Facture validée')
+                ->description(sprintf('Envoyée à %s', $invoice->getEmail()))
+                ->action('Ouvrir', $this->generateUrl('invoice_show', ['id' => $invoice->getId()]))
+                ->action('Télécharger le PDF', $this->generateUrl('invoice_pdf', ['id' => $invoice->getId()]))
+        );
+
+        return $this->redirectToRoute('invoice_index');
+    }
+}
+```
+
+`Toast` est immuable : chaque méthode renvoie une nouvelle instance.
+
+| Méthode | Effet |
+|---|---|
+| `Toast::success()`, `::error()`, `::warning()`, `::info()`, `::loading()` | Crée un toast avec son titre |
+| `Toast::create(ToastType $type, string $titre)` | Idem, avec le type en paramètre |
+| `->description(?string $texte)` | Ligne secondaire sous le titre |
+| `->id(?string $id)` | Si un toast visible a le même id, il se transforme sur place |
+| `->duration(?int $ms)` | Durée d'affichage en millisecondes (`null` = jusqu'à fermeture) |
+| `->persistent()` | Reste affiché jusqu'à fermeture |
+| `->action(string $libellé, string $url)` | Bouton-lien ; le premier est mis en avant |
+
+#### Depuis un service
+
+Le service `Imamx95\Bip\Toast\Toaster` est injectable partout (gestionnaire de formulaire, listener, etc.) :
+
+```php
+use Imamx95\Bip\Toast\Toast;
+use Imamx95\Bip\Toast\Toaster;
+
+final class StockAlertNotifier
+{
+    public function __construct(private readonly Toaster $toaster)
+    {
+    }
+
+    public function notify(Product $product): void
+    {
+        if ($product->getStock() < 5) {
+            $this->toaster->add(
+                Toast::warning('Stock bas')
+                    ->description(sprintf('Il reste %d unités de %s.', $product->getStock(), $product->getReference()))
+                    ->persistent()
+            );
+        }
+    }
+}
+```
+
+Raccourcis : `$toaster->success($titre, $description)`, `->error()`, `->warning()`, `->info()`.
+
+Les toasts sont stockés en session, comme des flashes : ils survivent à une redirection et s'affichent au prochain rendu de `{{ bip_toaster() }}`.
+
+### 3. Depuis une réponse Turbo Stream
+
+Pour afficher un toast **sans recharger la page** :
+
+```php
+use Imamx95\Bip\Toast\Toast;
+use Imamx95\Bip\Turbo\ToastStream;
+
+#[Route('/panier/ajouter/{id}', methods: ['POST'])]
+public function addToCart(Product $product): Response
+{
+    // …
+
+    return ToastStream::response(Toast::success('Ajouté au panier')->description($product->getName()));
+}
+```
+
+`ToastStream::response()` accepte plusieurs toasts : `ToastStream::response($toast1, $toast2)`.
+
+Dans un template `*.stream.html.twig` qui met déjà la page à jour, ajoutez simplement :
+
+```twig
+{{ bip_toast_stream(toast) }}
+```
+
+Voir la recette [Ajouter une ligne en Turbo Stream](#ajouter-une-ligne-sans-recharger-turbo-stream).
+
+### 4. Depuis JavaScript
+
+```js
+import { toast } from '@imamx95/bip';
+
+toast.success('Enregistré');
+toast.error('Synchronisation échouée', { description: "Le terminal n'a pas répondu." });
+
+// Objet complet
+toast({ type: 'warning', title: 'Stock bas', duration: null });
+```
+
+**Chargement puis succès** : en réutilisant le même `id`, le toast se transforme au lieu d'en empiler un second.
+
+```js
+toast.loading('Génération du PDF…', { id: 'pdf-42' });
+
+try {
+    const url = await generatePdf(42);
+    toast.success('PDF prêt', { id: 'pdf-42', actions: [{ label: 'Ouvrir', url }] });
+} catch (e) {
+    toast.error('La génération a échoué', { id: 'pdf-42' });
+}
+```
+
+![Toast transformé de « chargement » en « succès »](docs/images/chargement-succes.png)
+
+**Action côté client** :
+
+```js
+toast.info('3 lignes supprimées', {
+    actions: [{ label: 'Annuler', onClick: () => restoreLines() }],
+});
+```
+
+**Fermer** : `toast.dismiss(id)` ferme un toast ; `toast.clear()` les ferme tous.
+
+**Sans import**, depuis n'importe quel script (y compris un script tiers) :
+
+```js
+window.dispatchEvent(new CustomEvent('bip:toast', {
+    detail: { type: 'error', title: 'Échec de connexion' },
+}));
+```
+
+| Option JS | Type | Description |
+|---|---|---|
+| `type` | `success`, `error`, `warning`, `info`, `loading` | Type du toast (`info` par défaut) |
+| `title` | `string` | Titre (obligatoire) |
+| `description` | `string` | Ligne secondaire |
+| `id` | `string` | Même id qu'un toast visible = transformation sur place |
+| `duration` | `number` ou `null` | Millisecondes ; `null` = jusqu'à fermeture |
+| `actions` | `{ label, url?, onClick? }[]` | Boutons ; le premier est mis en avant |
+
+Les toasts se mettent en pause au survol et au focus clavier.
+
+## Alertes
+
+Messages intégrés à la page, rendus par un composant Twig, sans JavaScript (sauf pour l'option `dismissible`) :
+
+```twig
+<twig:Bip:Alert type="warning" title="Client au-dessus de son encours">
+    Encours autorisé 15 000 € · actuel 17 420 €.
+</twig:Bip:Alert>
+
+<twig:Bip:Alert type="success" compact>Enregistré automatiquement à 15:42</twig:Bip:Alert>
+
+<twig:Bip:Alert type="info" dismissible>
+    Mode brouillon : le client ne voit pas encore ce devis.
+</twig:Bip:Alert>
+
+<twig:Bip:Alert type="error" title="Paiement refusé" class="mb-4" data-testid="payment-error">
+    La banque a rejeté la transaction. <a href="{{ path('checkout') }}">Réessayer</a>
+</twig:Bip:Alert>
+```
+
+| Prop | Valeurs | Défaut |
+|---|---|---|
+| `type` | `success`, `error`, `warning`, `info` | `info` |
+| `title` | texte | aucun |
+| `compact` | booléen | `false` |
+| `dismissible` | booléen (bouton de fermeture) | `false` |
+
+Les autres attributs (`class`, `id`, `data-*`…) sont transmis à l'élément racine.
+Les alertes `error` et `warning` reçoivent `role="alert"`, les autres `role="status"`.
+
+## Dialogues
+
+```twig
+<button type="button" class="bip-button" data-bip-open="new-contact">Nouveau contact</button>
+
+<twig:Bip:Dialog id="new-contact" title="Nouveau contact">
+    <p class="bip-dialog__text">Le contact sera ajouté à votre carnet partagé.</p>
+
+    <twig:block name="footer">
+        <button type="button" class="bip-button" data-bip-dismiss>Annuler</button>
+        <button type="button" class="bip-button bip-button--primary" data-bip-dismiss="save">Créer</button>
+    </twig:block>
+</twig:Bip:Dialog>
+```
+
+- Tout élément `data-bip-open="<id>"` ouvre le dialogue, avec une animation qui part du bouton.
+- Tout élément `data-bip-dismiss` le ferme. Sa valeur éventuelle est transmise dans l'événement `bip:dialog:close` (`event.detail.returnValue`).
+- Échap et clic sur le fond ferment aussi le dialogue ; le focus reste piégé à l'intérieur.
+
+| Prop | Valeurs | Défaut |
+|---|---|---|
+| `id` | identifiant unique (**obligatoire**) | |
+| `title` | texte | aucun |
+| `size` | `md`, `lg` | `md` |
+| `open` | booléen : ouvert dès le chargement | `false` |
+| `closable` | booléen : bouton × dans l'en-tête | `true` |
+
+Réagir à la fermeture :
+
+```js
+document.getElementById('new-contact').addEventListener('bip:dialog:close', (event) => {
+    if (event.detail.returnValue === 'save') {
+        // …
+    }
+});
+```
+
+Événements émis sur le `<dialog>` : `bip:dialog:open` et `bip:dialog:close`.
+
+Classes de bouton fournies : `bip-button`, `bip-button--primary`, `bip-button--danger`.
+
+## Confirmations
+
+![Confirmation destructive en thème sombre](docs/images/confirm-sombre.png)
+
+### Contrôleur Stimulus
+
+Sur un formulaire, un bouton ou un lien :
+
+```twig
+<form method="post" action="{{ path('client_delete', {id: client.id}) }}"
+      {{ stimulus_controller('imamx95/bip/confirm', {
+          title: 'Supprimer le client ?',
+          message: 'Ses devis et contacts seront supprimés.',
+          confirmLabel: 'Supprimer',
+          danger: true,
+      }) }}>
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ client.id) }}">
+    <button class="bip-button bip-button--danger">Supprimer</button>
+</form>
+```
+
+| Valeur | Défaut |
+|---|---|
+| `title` | `Confirmer ?` |
+| `message` | aucun |
+| `confirmLabel` | `Confirmer` |
+| `cancelLabel` | `Annuler` |
+| `danger` | `false` (bouton rouge si `true`) |
+
+### Avec Turbo : `data-turbo-confirm`
+
+Si Turbo est présent, `data-turbo-confirm` utilise automatiquement le dialogue Bip au lieu du `confirm()` du navigateur
+(désactivable avec `turbo_confirm: false`) :
+
+```twig
+<form method="post" action="{{ path('quote_delete', {id: quote.id}) }}"
+      data-turbo-confirm="Supprimer ce devis ?"
+      data-turbo-confirm-message="Cette action est irréversible."
+      data-turbo-confirm-label="Supprimer"
+      data-turbo-confirm-danger>
+    <button class="bip-button">Supprimer</button>
+</form>
+```
+
+| Attribut | Effet |
+|---|---|
+| `data-turbo-confirm` | Titre du dialogue |
+| `data-turbo-confirm-message` | Texte sous le titre |
+| `data-turbo-confirm-label` | Libellé du bouton de confirmation |
+| `data-turbo-confirm-danger` | Bouton de confirmation en rouge |
+
+### En JavaScript
+
+```js
+import { confirm, toast } from '@imamx95/bip';
+
+const ok = await confirm({
+    title: 'Valider la facture ?',
+    message: 'Elle ne pourra plus être modifiée.',
+    confirmLabel: 'Valider',
+});
+
+if (ok) {
+    await validateInvoice();
+    toast.success('Facture validée');
+}
+```
+
+`confirm()` accepte aussi `cancelLabel`, `danger` et `trigger` (l'élément d'où part l'animation).
+
+## Recettes
+
+### Supprimer avec confirmation, puis afficher un toast
+
+```php
+#[Route('/clients/{id}', name: 'client_delete', methods: ['POST'])]
+public function delete(Request $request, Client $client, EntityManagerInterface $em): Response
+{
+    if ($this->isCsrfTokenValid('delete'.$client->getId(), $request->getPayload()->getString('_token'))) {
+        $em->remove($client);
+        $em->flush();
+
+        $this->addFlash('success', sprintf('Client « %s » supprimé', $client->getName()));
+    }
+
+    return $this->redirectToRoute('client_index', [], Response::HTTP_SEE_OTHER);
+}
+```
+
+Côté template, le formulaire de la section [Confirmations](#contrôleur-stimulus) suffit : dialogue de confirmation, puis toast après la redirection.
+
+### Formulaire dans un dialogue, rouvert en cas d'erreur
+
+```php
+#[Route('/contacts', name: 'contact_index')]
+public function index(Request $request, EntityManagerInterface $em): Response
+{
+    $contact = new Contact();
+    $form = $this->createForm(ContactType::class, $contact);
+    $form->handleRequest($request);
+
+    if ($form->isSubmitted() && $form->isValid()) {
+        $em->persist($contact);
+        $em->flush();
+        $this->toast(Toast::success('Contact créé')->description($contact->getEmail()));
+
+        return $this->redirectToRoute('contact_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    // Formulaire invalide : Symfony répond en 422 et la page est réaffichée
+    return $this->render('contact/index.html.twig', ['form' => $form]);
+}
+```
+
+```twig
+{# templates/contact/index.html.twig #}
+<button type="button" class="bip-button bip-button--primary" data-bip-open="new-contact">Nouveau contact</button>
+
+<twig:Bip:Dialog id="new-contact" title="Nouveau contact" :open="form.vars.submitted and not form.vars.valid">
+    {{ form_start(form, {attr: {id: 'contact-form'}}) }}
+        {{ form_widget(form) }}
+    {{ form_end(form) }}
+
+    <twig:block name="footer">
+        <button type="button" class="bip-button" data-bip-dismiss>Annuler</button>
+        <button type="submit" form="contact-form" class="bip-button bip-button--primary">Créer</button>
+    </twig:block>
+</twig:Bip:Dialog>
+```
+
+Si le formulaire contient des erreurs, le dialogue s'ouvre de lui-même avec les messages d'erreur.
+
+### Ajouter une ligne sans recharger (Turbo Stream)
+
+```php
+use Imamx95\Bip\Toast\Toast;
+use Symfony\UX\Turbo\TurboBundle;
+
+#[Route('/devis/{id}/lignes', name: 'quote_line_add', methods: ['POST'])]
+public function addLine(Request $request, Quote $quote, EntityManagerInterface $em): Response
+{
+    $line = new QuoteLine($quote);
+    $form = $this->createForm(QuoteLineType::class, $line);
+    $form->handleRequest($request);
+
+    if ($form->isSubmitted() && $form->isValid()) {
+        $em->persist($line);
+        $em->flush();
+
+        if (TurboBundle::STREAM_FORMAT === $request->getPreferredFormat()) {
+            $request->setRequestFormat(TurboBundle::STREAM_FORMAT);
+
+            return $this->render('quote/line_added.stream.html.twig', [
+                'line' => $line,
+                'toast' => Toast::success('Ligne ajoutée')->description($line->getLabel()),
+            ]);
+        }
+
+        $this->addFlash('success', 'Ligne ajoutée');
+
+        return $this->redirectToRoute('quote_show', ['id' => $quote->getId()], Response::HTTP_SEE_OTHER);
+    }
+
+    return $this->render('quote/show.html.twig', ['quote' => $quote, 'form' => $form]);
+}
+```
+
+```twig
+{# templates/quote/line_added.stream.html.twig #}
+<turbo-stream action="append" target="quote-lines">
+    <template>{{ include('quote/_line.html.twig', {line: line}) }}</template>
+</turbo-stream>
+
+{{ bip_toast_stream(toast) }}
+```
+
+### Tâche longue : chargement puis résultat
+
+```twig
+<button type="button" class="bip-button" data-controller="export" data-action="export#run">
+    Exporter en CSV
+</button>
+```
+
+```js
+// assets/controllers/export_controller.js
+import { Controller } from '@hotwired/stimulus';
+import { toast } from '@imamx95/bip';
+
+export default class extends Controller {
+    async run() {
+        const id = `export-${Date.now()}`;
+        toast.loading('Export en cours…', { id });
+
+        const response = await fetch('/export/clients', { method: 'POST' });
+
+        if (response.ok) {
+            const { url } = await response.json();
+            toast.success('Export prêt', { id, actions: [{ label: 'Télécharger', url }] });
+        } else {
+            toast.error("L'export a échoué", { id, description: 'Réessayez dans quelques instants.' });
+        }
+    }
+}
+```
+
+## Configuration
+
+Toutes les clés sont facultatives ; voici les valeurs par défaut :
+
+```yaml
+# config/packages/bip.yaml
+bip:
+    position: bottom-right   # top-left, top-center, top-right, bottom-left, bottom-center, bottom-right
+    max_visible: 5           # nombre maximal de toasts affichés en même temps
+    convert_flashes: true    # afficher les addFlash() classiques en toasts
+    turbo_confirm: true      # utiliser le dialogue Bip pour data-turbo-confirm
+    durations:               # millisecondes, null = jusqu'à fermeture
+        success: 4000
+        info: 4000
+        warning: 6000
+        error: 8000
+        loading: null
+```
+
+La position peut aussi être choisie dans le template : `{{ bip_toaster('top-center') }}`.
+
+## Personnaliser l'apparence
+
+Toutes les couleurs et dimensions sont des variables CSS, à surcharger dans votre feuille de style :
+
+```css
+:root {
+    --bip-font: 'Inter', sans-serif;
+    --bip-radius: 10px;
+    --bip-accent: #0f766e;
+    --bip-toaster-width: 400px;
+    --bip-toaster-offset: 24px;
+}
+```
+
+| Variable | Rôle |
+|---|---|
+| `--bip-font` | Police |
+| `--bip-radius` | Arrondi des toasts, alertes et dialogues |
+| `--bip-accent`, `--bip-accent-contrast` | Couleur principale (bouton primaire) et texte sur cette couleur |
+| `--bip-danger` | Bouton destructif |
+| `--bip-surface`, `--bip-text`, `--bip-muted`, `--bip-border` | Fond, texte, texte secondaire, bordures |
+| `--bip-shadow`, `--bip-scrim` | Ombre portée, fond assombri des dialogues |
+| `--bip-success`, `--bip-error`, `--bip-warning`, `--bip-info` | Couleurs par type |
+| `--bip-success-soft`, `--bip-error-soft`, `--bip-warning-soft`, `--bip-info-soft` | Fonds clairs par type |
+| `--bip-toaster-width`, `--bip-toaster-offset` | Largeur de la pile et marge au bord de l'écran |
+
+**Thème sombre** : il suit `prefers-color-scheme`. Pour le forcer, ajoutez `data-theme="dark"` (ou `light`) sur `<html>`.
+
+**Animations réduites** : avec `prefers-reduced-motion: reduce`, les animations sont désactivées : toasts et dialogues apparaissent et disparaissent directement.
+
+## Comment ça marche
+
+- `{{ bip_toaster() }}` rend un conteneur `data-turbo-permanent` et, à côté, un `<template data-bip-payload>`
+  contenant les toasts de la requête.
+- Le contrôleur Stimulus `toaster` observe le document : chaque `template[data-bip-payload]` ajouté
+  (rendu de page, navigation Turbo, Turbo Stream) est lu, affiché puis supprimé.
+- Le conteneur étant permanent, les toasts en cours survivent aux navigations Turbo Drive.
+- Les toasts envoyés en JavaScript avant la connexion du contrôleur sont mis en attente, puis affichés.
+
+## Développement
+
+```bash
+composer install
+vendor/bin/phpunit
+vendor/bin/phpstan analyse
+
+cd assets && npm install && npm test
+```
+
+Démo du cœur JavaScript, sans Symfony : lancez `php -S localhost:8000` à la racine du dépôt,
+puis ouvrez `http://localhost:8000/demo/`.
+
+Les contributions sont les bienvenues : ouvrez une issue pour discuter d'un changement avant une pull request importante.
+
+## Licence
+
+[MIT](LICENSE)

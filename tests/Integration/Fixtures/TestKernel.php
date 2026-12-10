@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Imamx95\Bip\Tests\Integration\Fixtures;
+
+use Imamx95\Bip\BipBundle;
+use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
+use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
+use Symfony\Bundle\TwigBundle\TwigBundle;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\HttpKernel\Kernel;
+use Symfony\UX\StimulusBundle\StimulusBundle;
+use Symfony\UX\TwigComponent\TwigComponentBundle;
+
+final class TestKernel extends Kernel
+{
+    use MicroKernelTrait;
+
+    /**
+     * @param array<string, mixed> $bipConfig
+     */
+    public function __construct(private readonly array $bipConfig = [])
+    {
+        parent::__construct('test', true);
+    }
+
+    public function registerBundles(): iterable
+    {
+        yield new FrameworkBundle();
+        yield new TwigBundle();
+        yield new TwigComponentBundle();
+        yield new StimulusBundle();
+        yield new BipBundle();
+    }
+
+    public function getProjectDir(): string
+    {
+        return __DIR__;
+    }
+
+    public function getCacheDir(): string
+    {
+        return sys_get_temp_dir().'/bip-tests/'.md5(serialize($this->bipConfig)).'/cache';
+    }
+
+    public function getLogDir(): string
+    {
+        return sys_get_temp_dir().'/bip-tests/logs';
+    }
+
+    protected function configureContainer(ContainerConfigurator $container): void
+    {
+        $container->extension('framework', [
+            'secret' => 'test',
+            'test' => true,
+            'http_method_override' => false,
+            'session' => ['storage_factory_id' => 'session.storage.factory.mock_file'],
+            'asset_mapper' => ['paths' => []],
+            'handle_all_throwables' => true,
+            'php_errors' => ['log' => true],
+        ]);
+        $container->extension('twig', ['default_path' => __DIR__.'/templates']);
+        $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => []]);
+
+        if ([] !== $this->bipConfig) {
+            $container->extension('bip', $this->bipConfig);
+        }
+    }
+}

@@ -1,0 +1,38 @@
+{#
+    <button type="button" data-bip-open="new-contact">Nouveau contact</button>
+
+    <twig:Bip:Dialog id="new-contact" title="Nouveau contact">
+        {{ form(form) }}
+        <twig:block name="footer">
+            <button type="button" class="bip-button" data-bip-dismiss>Annuler</button>
+            <button type="submit" form="contact" class="bip-button bip-button--primary">Créer</button>
+        </twig:block>
+    </twig:Bip:Dialog>
+
+    Props : id (obligatoire), title, size (md|lg), open (ouvert au chargement), closable.
+    Tout élément portant data-bip-dismiss ferme le dialogue.
+#}
+{% props id, title = null, size = 'md', open = false, closable = true %}
+<dialog {{ attributes.defaults({
+    id: id,
+    class: 'bip-dialog bip-dialog--' ~ (size == 'lg' ? 'lg' : 'md'),
+    'aria-labelledby': title ? id ~ '-title' : false,
+    'data-controller': 'imamx95--bip--dialog',
+    'data-imamx95--bip--dialog-open-value': open ? 'true' : 'false',
+}) }}>
+    <div class="bip-dialog__scrim" data-bip-dismiss></div>
+    <div class="bip-dialog__panel">
+        {% if title or closable %}
+            <div class="bip-dialog__header">
+                {% if title %}<h2 class="bip-dialog__title" id="{{ id }}-title">{{ title }}</h2>{% endif %}
+                {% if closable %}
+                    <button type="button" class="bip-alert__close" data-bip-dismiss aria-label="Fermer">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </button>
+                {% endif %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+        <div class="bip-dialog__footer">{% block footer %}{% endblock %}</div>
+    </div>
+</dialog>

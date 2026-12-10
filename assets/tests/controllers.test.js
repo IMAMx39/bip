@@ -1,0 +1,83 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Application } from '@hotwired/stimulus';
+import ConfirmController from '../src/controllers/confirm_controller.js';
+import DialogController from '../src/controllers/dialog_controller.js';
+import ToasterController from '../src/controllers/toaster_controller.js';
+import { resetForTests } from '../src/index.js';
+
+let app;
+const tick = () => new Promise((r) => setTimeout(r, 0));
+
+beforeEach(() => {
+    app = Application.start();
+    app.register('imamx95--bip--confirm', ConfirmController);
+    app.register('imamx95--bip--dialog', DialogController);
+    app.register('imamx95--bip--toaster', ToasterController);
+});
+afterEach(() => { app.stop(); resetForTests(); });
+
+describe('toaster_controller', () => {
+    it('affiche les flashes rendus par Twig et garde son instance si Turbo déplace l\'élément', async () => {
+        document.body.innerHTML = `
+            <section id="bip-toaster" data-controller="imamx95--bip--toaster"
+                data-imamx95--bip--toaster-options-value='{"position":"top-right","maxVisible":5,"durations":{},"turboConfirm":false}'></section>
+            <template data-bip-payload='[{"type":"success","title":"Commande enregistrée"}]'></template>`;
+        await tick();
+
+        const root = document.getElementById('bip-toaster');
+        expect(root.dataset.position).toBe('top-right');
+        expect(root.textContent).toContain('Commande enregistrée');
+
+        const instance = root.bipToaster;
+        const fresh = document.createElement('div');
+        fresh.append(root); // simule le déplacement d'un élément data-turbo-permanent
+        document.body.replaceChildren(fresh);
+        await tick();
+        expect(root.bipToaster).toBe(instance);
+        expect(root.querySelectorAll('.bip-toast')).toHaveLength(1);
+    });
+});
+
+describe('confirm_controller', () => {
+    it('bloque l\'envoi du formulaire tant qu\'on n\'a pas confirmé', async () => {
+        document.body.innerHTML = `
+            <form data-controller="imamx95--bip--confirm" data-imamx95--bip--confirm-title-value="Supprimer ?">
+                <button type="submit">Supprimer</button>
+            </form>`;
+        await tick();
+        const form = document.querySelector('form');
+        const submitted = vi.fn((e) => e.preventDefault());
+        form.addEventListener('submit', submitted);
+
+        form.querySelector('button').click();
+        await tick();
+        expect(submitted).not.toHaveBeenCalled();
+
+        document.querySelector('[data-bip-dismiss="confirm"].bip-button').click();
+        await tick();
+        expect(submitted).toHaveBeenCalledOnce();
+    });
+});
+
+describe('dialog_controller', () => {
+    it('s\'ouvre depuis un bouton data-bip-open', async () => {
+        document.body.innerHTML = `
+            <button type="button" data-bip-open="contact">Ouvrir</button>
+            <dialog id="contact" class="bip-dialog" data-controller="imamx95--bip--dialog">
+                <div class="bip-dialog__scrim" data-bip-dismiss></div>
+                <div class="bip-dialog__panel">Contenu</div>
+            </dialog>`;
+        await tick();
+        document.querySelector('[data-bip-open]').click();
+        expect(document.getElementById('contact').open).toBe(true);
+    });
+
+    it('s\'ouvre au chargement avec open-value', async () => {
+        document.body.innerHTML = `
+            <dialog id="x" class="bip-dialog" data-controller="imamx95--bip--dialog" data-imamx95--bip--dialog-open-value="true">
+                <div class="bip-dialog__panel">Erreurs</div>
+            </dialog>`;
+        await tick();
+        expect(document.getElementById('x').open).toBe(true);
+    });
+});
