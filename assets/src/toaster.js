@@ -12,12 +12,14 @@ import { label, setLabels } from './labels.js';
  *   id?: string,
  *   duration?: number|null,
  *   actions?: ToastAction[],
+ *   progress?: number|null,
  * }} ToastData
  * @typedef {{
  *   position?: string,
  *   maxVisible?: number,
  *   durations?: Partial<Record<ToastType, number|null>>,
  *   gap?: number,
+ *   stack?: 'expanded'|'collapsed',
  *   spring?: {stiffness?: number, damping?: number},
  *   labels?: Partial<import('./labels.js').Labels>,
  * }} ToasterOptions
@@ -30,8 +32,14 @@ export const DEFAULT_OPTIONS = Object.freeze({
     maxVisible: 5,
     durations: { success: 4000, info: 4000, warning: 6000, error: 8000, loading: null },
     gap: 10,
+    stack: 'expanded',
     spring: {},
 });
+
+/** Pile repliée : décalage entre deux toasts, réduction par rang, nombre de toasts qui dépassent. */
+const PEEK = 14;
+const SHRINK = 0.05;
+const PEEKING = 3;
 
 let uid = 0;
 
@@ -46,7 +54,16 @@ export class Toaster {
     constructor(root, options = {}) {
         this.root = root;
         this.toasts = [];
+        this.expanded = false;
         this.configure(options);
+
+        // Pile repliée : dépliée au survol ou quand le focus clavier y entre
+        root.addEventListener('mouseenter', () => this.expand());
+        root.addEventListener('mouseleave', () => this.collapse());
+        root.addEventListener('focusin', () => this.expand());
+        root.addEventListener('focusout', (event) => {
+            if (!root.contains(event.relatedTarget)) this.collapse();
+        });
     }
 
     /** @param {ToasterOptions} options */
@@ -60,6 +77,19 @@ export class Toaster {
         setLabels(options.labels);
         this.root.dataset.position = this.options.position;
         this.root.classList.add('bip-toaster');
+        this.root.classList.toggle('bip-toaster--collapsible', this.collapsible);
+
+        if (!this.collapsible && this.expanded) {
+            this.collapse(true);
+        }
+        if (this.toasts?.length) {
+            this.layout();
+        }
+    }
+
+    /** Pile repliée en mode « collapsed » : un seul toast entier, les autres dépassent derrière. */
+    get collapsible() {
+        return this.options.stack === 'collapsed';
     }
 
     /**
@@ -71,7 +101,9 @@ export class Toaster {
         const normalized = normalize(data);
         const existing = this.toasts.find((t) => t.id === normalized.id);
 
-        if (existing) {
+        if (existing && isProgressUpdate(existing.data, normalized)) {
+            this.setProgress(existing.id, normalized.progress);
+        } else if (existing) {
             this.morph(existing, normalized);
         } else {
             this.create(normalized);
@@ -92,18 +124,61 @@ export class Toaster {
         [...this.toasts].forEach((t) => this.remove(t));
     }
 
+    /**
+     * Met à jour la barre de progression d'un toast (0 à 100) sans le réafficher.
+     * null retire la barre.
+     *
+     * @param {string} id
+     * @param {number|null} value
+     */
+    setProgress(id, value) {
+        const toast = this.toasts.find((t) => t.id === id);
+        if (!toast) return;
+
+        const progress = clampProgress(value);
+        if (progress === null || toast.progressBar === null) {
+            // apparition ou disparition de la barre : la hauteur change, on passe par morph
+            this.morph(toast, { ...toast.data, progress });
+            return;
+        }
+
+        toast.data = { ...toast.data, progress };
+        paintProgress(toast.progressBar, progress);
+    }
+
+    /** Déplie la pile (mode « collapsed ») et met les minuteries en pause. */
+    expand() {
+        if (!this.collapsible || this.expanded) return;
+        this.expanded = true;
+        this.root.classList.add('bip-toaster--expanded');
+        this.toasts.forEach((t) => this.pause(t));
+        this.layout();
+    }
+
+    /** Replie la pile et relance les minuteries. */
+    collapse(force = false) {
+        if (!this.expanded || (!force && !this.collapsible)) return;
+        this.expanded = false;
+        this.root.classList.remove('bip-toaster--expanded');
+        this.root.style.height = '';
+        this.toasts.forEach((t) => this.resume(t));
+        this.layout();
+    }
+
     // --- interne ---------------------------------------------------------
 
     create(data) {
         const el = document.createElement('div');
-        const toast = { id: data.id, el, data, timer: null, remaining: 0, startedAt: 0, leaving: false };
+        const toast = { id: data.id, el, data, timer: null, remaining: 0, startedAt: 0, leaving: false, progressBar: null };
         const spring = this.options.spring;
 
         this.render(toast, data);
         this.root.append(el);
 
+        toast.natural = el.offsetHeight;
         toast.y = new Spring(0, () => this.paint(toast), spring);
         toast.appear = new Spring(0, () => this.paint(toast), spring);
+        toast.depth = new Spring(0, () => this.paint(toast), spring);
         toast.width = new Spring(el.offsetWidth, (v) => { el.style.width = `${v}px`; }, spring);
         toast.height = new Spring(el.offsetHeight, (v) => { el.style.height = `${v}px`; }, spring);
 
@@ -138,7 +213,7 @@ export class Toaster {
         requestAnimationFrame(() => el.classList.remove('bip-toast--swapping'));
 
         toast.width.set(width);
-        toast.height.set(height);
+        toast.natural = height;
         this.layout();
         this.schedule(toast);
     }
@@ -148,11 +223,14 @@ export class Toaster {
         toast.leaving = true;
         clearTimeout(toast.timer);
         this.toasts = this.toasts.filter((t) => t !== toast);
+        if (this.toasts.length === 0) {
+            this.collapse();
+        }
         this.layout();
 
         toast.appear.onRest = (value) => {
             if (value !== 0) return;
-            [toast.y, toast.width, toast.height].forEach((s) => s.stop());
+            [toast.y, toast.width, toast.height, toast.depth].forEach((s) => s.stop());
             toast.el.remove();
         };
         toast.appear.set(0);
@@ -184,6 +262,22 @@ export class Toaster {
             description.className = 'bip-toast__description';
             description.textContent = data.description;
             body.append(description);
+        }
+
+        toast.progressBar = null;
+        if (data.progress !== null) {
+            const track = document.createElement('div');
+            track.className = 'bip-toast__progress';
+            track.setAttribute('role', 'progressbar');
+            track.setAttribute('aria-valuemin', '0');
+            track.setAttribute('aria-valuemax', '100');
+            track.setAttribute('aria-label', data.title);
+            const bar = document.createElement('span');
+            bar.className = 'bip-toast__progress-bar';
+            track.append(bar);
+            body.append(track);
+            toast.progressBar = track;
+            paintProgress(track, data.progress);
         }
 
         if (data.actions.length > 0) {
@@ -269,21 +363,38 @@ export class Toaster {
     }
 
     layout() {
+        const folded = this.collapsible && !this.expanded;
+        const front = this.toasts[0];
+        const count = this.toasts.length;
         let offset = 0;
-        for (const toast of this.toasts) {
-            toast.y.set(offset);
-            offset += toast.height.target + this.options.gap;
-        }
+
+        this.toasts.forEach((toast, index) => {
+            // Repliée : les toasts de derrière prennent la hauteur de celui de devant et dépassent de PEEK px
+            const height = folded && index > 0 ? front.natural : toast.natural;
+            toast.height.set(height);
+            toast.depth.set(folded ? index : 0);
+            toast.y.set(folded ? index * PEEK : offset);
+            toast.el.style.zIndex = String(count - index);
+            toast.el.inert = folded && index >= PEEKING;
+            toast.el.toggleAttribute('data-behind', folded && index > 0); // contenu masqué derrière le premier
+            offset += height + this.options.gap;
+        });
+
+        // Dépliée : le conteneur couvre toute la pile pour que le survol ne se perde pas entre deux toasts
+        this.root.style.height = this.expanded && count > 0 ? `${offset - this.options.gap}px` : '';
     }
 
     paint(toast) {
         const fromTop = this.options.position.startsWith('top');
         const direction = fromTop ? 1 : -1;
         const appear = toast.appear.value;
+        const depth = toast.depth.value;
         const y = direction * toast.y.value - direction * (1 - appear) * 28;
+        const scale = (0.9 + 0.1 * appear) * (1 - SHRINK * depth);
+        const opacity = Math.min(appear, PEEKING - depth);
 
-        toast.el.style.transform = `translateY(${y}px) scale(${0.9 + 0.1 * appear})`;
-        toast.el.style.opacity = String(Math.max(0, Math.min(1, appear)));
+        toast.el.style.transform = `translateY(${y}px) scale(${scale})`;
+        toast.el.style.opacity = String(Math.max(0, Math.min(1, opacity)));
     }
 
     duration(toast) {
@@ -300,6 +411,10 @@ export class Toaster {
         toast.remaining = duration;
         toast.startedAt = Date.now();
         toast.timer = setTimeout(() => this.remove(toast), duration);
+
+        if (this.expanded) {
+            this.pause(toast); // pile dépliée sous la souris : on attend qu'elle se replie
+        }
     }
 
     pause(toast) {
@@ -311,7 +426,7 @@ export class Toaster {
     }
 
     resume(toast) {
-        if (!toast.paused || toast.leaving) return;
+        if (!toast.paused || toast.leaving || this.expanded) return;
         toast.paused = false;
         toast.startedAt = Date.now();
         toast.timer = setTimeout(() => this.remove(toast), Math.max(1000, toast.remaining));
@@ -331,7 +446,30 @@ export function normalize(data) {
         id: data.id ? String(data.id) : `bip-${++uid}`,
         duration: data.duration,
         actions: Array.isArray(data.actions) ? data.actions.filter((a) => a && typeof a.label === 'string') : [],
+        progress: clampProgress(data.progress),
     };
+}
+
+/** @returns {number|null} */
+function clampProgress(value) {
+    const number = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
+    return typeof number === 'number' && Number.isFinite(number) ? Math.max(0, Math.min(100, number)) : null;
+}
+
+function paintProgress(track, progress) {
+    track.setAttribute('aria-valuenow', String(Math.round(progress)));
+    track.firstElementChild.style.transform = `scaleX(${progress / 100})`;
+}
+
+/** Même toast, seule la progression avance : pas besoin de le réafficher. */
+function isProgressUpdate(current, next) {
+    return current.progress !== null
+        && next.progress !== null
+        && current.type === next.type
+        && current.title === next.title
+        && current.description === next.description
+        && current.duration === next.duration
+        && JSON.stringify(current.actions) === JSON.stringify(next.actions);
 }
 
 function isSafeUrl(url) {

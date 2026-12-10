@@ -1,0 +1,143 @@
+{% extends '@WebProfiler/Profiler/layout.html.twig' %}
+
+{% macro icon() %}
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+{% endmacro %}
+
+{% macro toast_table(toasts, with_channel = false) %}
+    <table>
+        <thead>
+            <tr>
+                {% if with_channel %}<th>Canal</th>{% endif %}
+                <th>Type</th>
+                <th>Titre</th>
+                <th>Description</th>
+                <th>Id</th>
+                <th>Durée</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in toasts %}
+                {% set toast = with_channel ? entry.toast : entry %}
+                <tr>
+                    {% if with_channel %}<td class="font-normal"><span class="badge">{{ entry.channel }}</span></td>{% endif %}
+                    <td><span class="badge {{ {error: 'badge-error', warning: 'badge-warning', success: 'badge-success'}[toast.type] ?? '' }}">{{ toast.type }}</span></td>
+                    <td>{{ toast.title }}</td>
+                    <td class="text-muted">{{ toast.description ?? '' }}</td>
+                    <td class="font-normal">{{ toast.id ?? '' }}</td>
+                    <td class="font-normal">
+                        {%- if toast.duration is defined -%}
+                            {{ toast.duration is null ? 'jusqu\'à fermeture' : toast.duration ~ ' ms' }}
+                        {%- else -%}
+                            <span class="text-muted">par défaut</span>
+                        {%- endif -%}
+                        {%- if toast.progress is defined %} · {{ toast.progress }} %{% endif -%}
+                    </td>
+                    <td class="font-normal">
+                        {% for action in toast.actions ?? [] %}
+                            <div>{{ action.method ?? 'GET' }} <a href="{{ action.url }}">{{ action.label }}</a>{% if action.token is defined %} <span class="text-muted">(CSRF)</span>{% endif %}</div>
+                        {% endfor %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endmacro %}
+
+{% block toolbar %}
+    {% if collector.count > 0 %}
+        {% set icon %}
+            {{ _self.icon() }}
+            <span class="sf-toolbar-value">{{ collector.count }}</span>
+        {% endset %}
+
+        {% set text %}
+            <div class="sf-toolbar-info-piece">
+                <b>Affichés sur la page</b>
+                <span class="sf-toolbar-status">{{ collector.displayed|length }}</span>
+            </div>
+            <div class="sf-toolbar-info-piece">
+                <b>En attente (page suivante)</b>
+                <span class="sf-toolbar-status {{ collector.pending is not empty ? 'sf-toolbar-status-yellow' }}">{{ collector.pending|length }}</span>
+            </div>
+            <div class="sf-toolbar-info-piece">
+                <b>Envoyés pendant la requête</b>
+                <span class="sf-toolbar-status">{{ collector.sent|length }}</span>
+            </div>
+        {% endset %}
+
+        {{ include('@WebProfiler/Profiler/toolbar_item.html.twig', { link: profiler_url, status: collector.hasErrors ? 'red' : '' }) }}
+    {% endif %}
+{% endblock %}
+
+{% block menu %}
+    <span class="label {{ collector.count == 0 and collector.sent is empty ? 'disabled' }}">
+        <span class="icon">{{ _self.icon() }}</span>
+        <strong>Bip</strong>
+        {% if collector.count > 0 %}
+            <span class="count"><span>{{ collector.count }}</span></span>
+        {% endif %}
+    </span>
+{% endblock %}
+
+{% block panel %}
+    <h2>Toasts</h2>
+
+    <div class="metrics">
+        <div class="metric">
+            <span class="value">{{ collector.displayed|length }}</span>
+            <span class="label">Affichés sur la page</span>
+        </div>
+        <div class="metric">
+            <span class="value">{{ collector.pending|length }}</span>
+            <span class="label">En attente</span>
+        </div>
+        <div class="metric">
+            <span class="value">{{ collector.sent|length }}</span>
+            <span class="label">Envoyés pendant la requête</span>
+        </div>
+    </div>
+
+    <h3>Affichés sur la page</h3>
+    <p class="text-muted">Lus dans la session par <code>{{ '{{ bip_toaster() }}' }}</code>, y compris ceux ajoutés avant une redirection, et les flashes convertis.</p>
+    {% if collector.displayed is empty %}
+        <div class="empty"><p>Aucun toast affiché par <code>bip_toaster()</code> sur cette page.</p></div>
+    {% else %}
+        {{ _self.toast_table(collector.displayed) }}
+    {% endif %}
+
+    <h3>En attente pour la page suivante</h3>
+    <p class="text-muted">Ajoutés à la session mais pas encore affichés (réponse de redirection, page sans <code>{{ '{{ bip_toaster() }}' }}</code>…).</p>
+    {% if collector.pending is empty %}
+        <div class="empty"><p>Aucun toast en attente.</p></div>
+    {% else %}
+        {{ _self.toast_table(collector.pending) }}
+    {% endif %}
+
+    <h3>Envoyés pendant la requête</h3>
+    <p class="text-muted">
+        <code>session</code> : <code>toast()</code> / <code>Toaster::add()</code> ·
+        <code>turbo_stream</code> : réponse Turbo Stream ·
+        <code>live_component</code> : <code>LiveToastTrait</code> ·
+        <code>mercure</code> : <code>ToastPublisher::push()</code>
+    </p>
+    {% if collector.sent is empty %}
+        <div class="empty"><p>Aucun toast envoyé pendant cette requête.</p></div>
+    {% else %}
+        {{ _self.toast_table(collector.sent, true) }}
+    {% endif %}
+
+    <h3>Configuration</h3>
+    <table>
+        <thead><tr><th>Option</th><th>Valeur</th></tr></thead>
+        <tbody>
+            {% for name, value in collector.config %}
+                <tr>
+                    <td class="font-normal">{{ name }}</td>
+                    <td class="font-normal">{{ value is iterable ? value|json_encode : (value is same as(true) ? 'true' : (value is same as(false) ? 'false' : (value ?? 'null'))) }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

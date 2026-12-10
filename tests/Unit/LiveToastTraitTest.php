@@ -25,9 +25,11 @@ final class LiveToastTraitTest extends TestCase
                 $this->toast(Toast::success(new TranslatableMessage('Devis %n% enregistré', ['%n%' => 'D-12']))->id('quote'));
             }
         };
-        $component->setBipLiveToast($responder, new Toaster(new RequestStack()));
+        $toaster = new Toaster(new RequestStack(), collect: true);
+        $component->setBipLiveToast($responder, $toaster);
 
         $component->save();
+        self::assertSame(['live_component'], array_column($toaster->getJournal()['sent'], 'channel'));
 
         self::assertSame(
             [['event' => 'bip:toast', 'payload' => ['type' => 'success', 'title' => 'Devis D-12 enregistré', 'id' => 'quote']]],

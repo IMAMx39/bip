@@ -42,6 +42,7 @@ Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes
 - [Recettes](#recettes)
 - [Traduction](#traduction)
 - [Tests](#tests)
+- [Profiler](#profiler)
 - [Configuration](#configuration)
 - [Personnaliser l'apparence](#personnaliser-lapparence)
 - [Comment ça marche](#comment-ça-marche)
@@ -181,6 +182,7 @@ final class InvoiceController extends AbstractController
 | `->id(?string $id)` | Si un toast visible a le même id, il se transforme sur place |
 | `->duration(?int $ms)` | Durée d'affichage en millisecondes (`null` = jusqu'à fermeture) |
 | `->persistent()` | Reste affiché jusqu'à fermeture |
+| `->progress(?float $pourcentage)` | Barre de progression, de 0 à 100 (voir [Import avec progression](#import-avec-progression-messenger--mercure)) |
 | `->action(string $libellé, string $url)` | Bouton-lien ; le premier est mis en avant |
 | `->action($libellé, $url, method: 'POST', csrfTokenId: 'id')` | Bouton qui envoie un formulaire POST, avec jeton CSRF (voir [Annuler une suppression](#supprimer-puis-annuler-depuis-le-toast)) |
 
@@ -290,6 +292,24 @@ await toast.promise(generatePdf(42), {
 - `toast.promise()` renvoie la promesse d'origine : vous gardez son résultat et ses erreurs.
 - Options : `id` (sinon généré), `httpErrors` (`true` par défaut).
 
+**Barre de progression** : `progress` (0 à 100) ajoute une barre, `toast.progress(id, valeur)` la fait avancer
+sans réafficher le toast.
+
+```js
+const id = toast.loading('Import des articles…', { progress: 0 });
+
+for (const [index, lot] of lots.entries()) {
+    await importer(lot);
+    toast.progress(id, ((index + 1) / lots.length) * 100);
+}
+
+toast.success(`${lots.length} lots importés`, { id });
+```
+
+Renvoyer le même toast (même `id`, même titre) avec une autre valeur de `progress` ne fait aussi qu'avancer la barre :
+c'est ce qui se passe avec des mises à jour envoyées par Mercure ou en Turbo Stream.
+`toast.progress(id, null)` retire la barre ; le passage en succès ou en erreur la retire aussi.
+
 **Action côté client** :
 
 ```js
@@ -316,6 +336,7 @@ window.dispatchEvent(new CustomEvent('bip:toast', {
 | `id` | `string` | Même id qu'un toast visible = transformation sur place |
 | `duration` | `number` ou `null` | Millisecondes ; `null` = jusqu'à fermeture |
 | `actions` | `{ label, url?, method?, token?, onClick? }[]` | Boutons ; le premier est mis en avant. `method: 'POST'` envoie un formulaire, avec `token` dans le champ `_token` |
+| `progress` | `number` ou `null` | Barre de progression, de 0 à 100 |
 
 Les toasts se mettent en pause au survol et au focus clavier.
 
@@ -459,6 +480,47 @@ if (ok) {
 ```
 
 `confirm()` accepte aussi `cancelLabel`, `danger` et `trigger` (l'élément d'où part l'animation).
+
+### Saisir une valeur : `prompt()`
+
+Remplace `window.prompt()` : renvoie la valeur saisie, ou `null` si l'utilisateur annule.
+
+```js
+import { prompt, toast } from '@imamx95/bip';
+
+const motif = await prompt({
+    title: 'Refuser le devis',
+    label: 'Motif du refus',
+    required: true,
+    multiline: true,
+});
+
+if (motif !== null) {
+    await refuserDevis(42, motif);
+    toast.info('Devis refusé');
+}
+```
+
+| Option | Description |
+|---|---|
+| `title`, `message` | Titre et texte du dialogue |
+| `label`, `placeholder`, `value` | Libellé, texte indicatif et valeur initiale du champ |
+| `type` | `text` (par défaut), `email`, `number`, `password`, `search`, `tel`, `url`, `date` |
+| `multiline` | Zone de texte sur plusieurs lignes ; Ctrl + Entrée (⌘ + Entrée) valide |
+| `required`, `maxLength` | Champ obligatoire, longueur maximale |
+| `validate` | `(valeur) => message d'erreur` ; ne rien renvoyer si la valeur convient |
+| `confirmLabel`, `cancelLabel`, `trigger` | Comme pour `confirm()` |
+
+Les erreurs s'affichent sous le champ, sans fermer le dialogue :
+
+```js
+const quantite = await prompt({
+    title: 'Quantité à commander',
+    type: 'number',
+    value: '1',
+    validate: (v) => (Number(v) > 0 ? null : 'La quantité doit être positive.'),
+});
+```
 
 ## Temps réel (Mercure)
 
@@ -779,6 +841,37 @@ export default class extends Controller {
 }
 ```
 
+### Import avec progression (Messenger + Mercure)
+
+Le contrôleur lance l'import et affiche un toast de chargement ; le worker fait avancer sa barre.
+Il faut la configuration de [Temps réel (Mercure)](#temps-réel-mercure).
+
+```php
+// Contrôleur
+$this->toast(Toast::loading('Import des articles…')->id('import-'.$importId)->progress(0));
+$bus->dispatch(new ImportArticles($importId, $user->getId()));
+```
+
+```php
+// Gestionnaire du message, dans le worker
+public function __invoke(ImportArticles $message): void
+{
+    $user = $this->users->find($message->userId);
+    $toast = Toast::loading('Import des articles…')->id('import-'.$message->importId);
+
+    $lots = $this->reader->lots($message->importId);
+    foreach ($lots as $index => $lot) {
+        $this->importer->import($lot);
+        $this->toasts->push($user, $toast->progress(($index + 1) / \count($lots) * 100));
+    }
+
+    $this->toasts->push($user, Toast::success(\sprintf('%d articles importés', $this->reader->count($message->importId)))->id('import-'.$message->importId));
+}
+```
+
+Chaque `push()` du même toast ne fait qu'avancer la barre. Espacez-les (par lot plutôt que par ligne) :
+chaque appel est une requête au hub Mercure.
+
 ## Traduction
 
 ### Libellés de l'interface
@@ -807,6 +900,7 @@ bip.cancel: Retour
 | `bip.cancel` | Cancel | Annuler |
 | `bip.confirm_title` | Confirm? | Confirmer ? |
 | `bip.notifications` | Notifications | Notifications |
+| `bip.required` | This field is required. | Ce champ est obligatoire. |
 
 Dans vos templates, `{{ bip_label('cancel') }}` renvoie le libellé traduit,
 par exemple pour le bouton Annuler d'un `<twig:Bip:Dialog>`.
@@ -888,6 +982,18 @@ final class InvoiceControllerTest extends WebTestCase
 - Les toasts s'affichent au rendu : après une redirection, appelez `$client->followRedirect()` avant de vérifier.
 - En cas d'échec, le message liste les toasts réellement affichés.
 
+## Profiler
+
+En environnement de développement, avec le WebProfilerBundle, la barre de débogage compte les toasts de la requête
+et le panneau **Bip** les détaille :
+
+- **Affichés sur la page** : lus par `{{ bip_toaster() }}`, y compris ceux ajoutés avant une redirection et les flashes convertis ;
+- **En attente pour la page suivante** : ajoutés à la session mais pas encore affichés (réponse de redirection, page sans `bip_toaster()`) ;
+- **Envoyés pendant la requête**, avec leur canal : `session`, `turbo_stream`, `live_component` ou `mercure` ;
+- la configuration de Bip.
+
+Rien à configurer : le panneau apparaît dès que le Profiler est activé.
+
 ## Configuration
 
 Toutes les clés sont facultatives ; voici les valeurs par défaut :
@@ -897,6 +1003,7 @@ Toutes les clés sont facultatives ; voici les valeurs par défaut :
 bip:
     position: bottom-right   # top-left, top-center, top-right, bottom-left, bottom-center, bottom-right
     max_visible: 5           # nombre maximal de toasts affichés en même temps
+    stack: expanded          # expanded : toasts empilés ; collapsed : pile repliée, dépliée au survol
     convert_flashes: true    # afficher les addFlash() classiques en toasts
     flash_translation_domain: null  # domaine pour traduire les addFlash(), par exemple messages ; null = pas de traduction
     turbo_confirm: true      # utiliser le dialogue Bip pour data-turbo-confirm
@@ -920,6 +1027,11 @@ bip:
 ```
 
 La position peut aussi être choisie dans le template : `{{ bip_toaster('top-center') }}`.
+
+**Pile repliée** (`stack: collapsed`) : seul le dernier toast est affiché en entier, les deux précédents
+dépassent derrière lui. Au survol ou au focus clavier, la pile se déplie et toutes les minuteries
+se mettent en pause ; elles repartent quand la pile se replie. En JavaScript seul :
+`new Toaster(element, { stack: 'collapsed' })`.
 
 ## Personnaliser l'apparence
 

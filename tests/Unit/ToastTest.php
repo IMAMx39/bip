@@ -75,4 +75,22 @@ final class ToastTest extends TestCase
         self::assertSame(ToastType::Info, ToastType::fromFlashType('notice'));
         self::assertSame(ToastType::Success, ToastType::fromFlashType('SUCCESS'));
     }
+
+    public function testProgress(): void
+    {
+        $toast = Toast::loading('Import des articles…')->id('import')->progress(40);
+
+        self::assertSame(40, $toast->getProgress());
+        self::assertSame(['type' => 'loading', 'title' => 'Import des articles…', 'id' => 'import', 'progress' => 40], $toast->toArray());
+        self::assertSame(12.5, Toast::fromArray(['type' => 'loading', 'title' => 'Import', 'progress' => 12.5])->getProgress());
+        self::assertSame(100, Toast::fromArray(['type' => 'loading', 'title' => 'Import', 'progress' => '140'])->getProgress());
+        self::assertNull(Toast::fromArray(['type' => 'loading', 'title' => 'Import', 'progress' => 'beaucoup'])->getProgress());
+        self::assertArrayNotHasKey('progress', $toast->progress(null)->toArray());
+    }
+
+    public function testProgressOutOfRangeIsRejected(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        Toast::loading('Import')->progress(101);
+    }
 }

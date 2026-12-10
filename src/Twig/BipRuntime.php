@@ -40,10 +40,11 @@ final class BipRuntime implements RuntimeExtensionInterface
         'forbidden' => ['bip.error.forbidden', 'You are not allowed to do this.'],
         'offline' => ['bip.offline', 'You are offline.'],
         'online' => ['bip.online', 'Back online.'],
+        'required' => ['bip.required', 'This field is required.'],
     ];
 
     /**
-     * @param array{position: string, max_visible: int, durations: array<string, int|null>, turbo_confirm: bool, auto_errors?: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool}} $options
+     * @param array{position: string, max_visible: int, stack?: string, durations: array<string, int|null>, turbo_confirm: bool, auto_errors?: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool}} $options
      */
     public function __construct(
         private readonly Environment $twig,
@@ -73,6 +74,7 @@ final class BipRuntime implements RuntimeExtensionInterface
             'options' => [
                 'position' => $position,
                 'maxVisible' => $this->options['max_visible'],
+                'stack' => $this->options['stack'] ?? 'expanded',
                 'durations' => $this->options['durations'],
                 'turboConfirm' => $this->options['turbo_confirm'],
                 'labels' => $this->labels(),

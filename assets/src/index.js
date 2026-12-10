@@ -4,7 +4,7 @@ import { uninstallAutoErrors } from './auto_errors.js';
 
 export { Spring, DEFAULT_SPRING, prefersReducedMotion } from './spring.js';
 export { Toaster, normalize, TYPES, DEFAULT_OPTIONS } from './toaster.js';
-export { AnimatedDialog, confirm } from './dialog.js';
+export { AnimatedDialog, confirm, prompt } from './dialog.js';
 export { setLabels, label, DEFAULT_LABELS } from './labels.js';
 
 /** @type {Toaster|null} */
@@ -52,6 +52,16 @@ toast.info = (title, extra = {}) => toast({ ...extra, type: 'info', title });
 toast.loading = (title, extra = {}) => toast({ ...extra, type: 'loading', title });
 toast.dismiss = (id) => active?.dismiss(id);
 toast.clear = () => active?.clear();
+
+/**
+ * Fait avancer la barre de progression d'un toast (0 à 100), sans le réafficher :
+ *
+ *     const id = toast.loading('Import des articles…', { progress: 0 });
+ *     toast.progress(id, 40);
+ *
+ * null retire la barre.
+ */
+toast.progress = (id, value) => active?.setProgress(id, value);
 
 let promiseId = 0;
 

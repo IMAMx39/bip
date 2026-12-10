@@ -55,8 +55,13 @@ final class ToastPublisher
             return;
         }
 
+        $topic = $this->topicFor($user);
+        foreach ($payloads as $data) {
+            $this->toaster->record($data, 'mercure');
+        }
+
         $this->hubs->getHub($this->hub)->publish(new Update(
-            $this->topicFor($user),
+            $topic,
             json_encode($payloads, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES),
             private: true,
         ));

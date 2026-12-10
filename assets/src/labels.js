@@ -18,6 +18,7 @@
  *   forbidden: string,
  *   offline: string,
  *   online: string,
+ *   required: string,
  * }} Labels
  */
 
@@ -36,6 +37,7 @@ export const DEFAULT_LABELS = Object.freeze({
     forbidden: 'You are not allowed to do this.',
     offline: 'You are offline.',
     online: 'Back online.',
+    required: 'This field is required.',
 });
 
 /** @type {Labels} */

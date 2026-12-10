@@ -104,28 +104,9 @@ function originOf(trigger) {
 let titleId = 0;
 
 /**
- * Remplace window.confirm() par un dialogue animé. Résout true si l'utilisateur confirme.
- *
- * @param {{
- *   title: string,
- *   message?: string,
- *   confirmLabel?: string,
- *   cancelLabel?: string,
- *   danger?: boolean,
- *   trigger?: Element|null,
- * }} options
- * @returns {Promise<boolean>}
+ * Coquille commune de confirm() et prompt() : <dialog>, fond, panneau, titre et message.
  */
-export function confirm(options) {
-    const {
-        title,
-        message = '',
-        confirmLabel = label('confirm'),
-        cancelLabel = label('cancel'),
-        danger = false,
-        trigger = null,
-    } = options;
-
+function createShell(title, message) {
     const dialog = document.createElement('dialog');
     const id = `bip-confirm-title-${++titleId}`;
     dialog.className = 'bip-dialog';
@@ -151,24 +132,55 @@ export function confirm(options) {
         panel.append(text);
     }
 
+    dialog.append(scrim, panel);
+
+    return { dialog, panel };
+}
+
+function button(text, className, dismiss = null) {
+    const el = document.createElement('button');
+    el.type = dismiss === null ? 'submit' : 'button';
+    el.className = className;
+    el.textContent = text;
+    if (dismiss !== null) {
+        el.dataset.bipDismiss = dismiss;
+    }
+    return el;
+}
+
+/**
+ * Remplace window.confirm() par un dialogue animé. Résout true si l'utilisateur confirme.
+ *
+ * @param {{
+ *   title: string,
+ *   message?: string,
+ *   confirmLabel?: string,
+ *   cancelLabel?: string,
+ *   danger?: boolean,
+ *   trigger?: Element|null,
+ * }} options
+ * @returns {Promise<boolean>}
+ */
+export function confirm(options) {
+    const {
+        title,
+        message = '',
+        confirmLabel = label('confirm'),
+        cancelLabel = label('cancel'),
+        danger = false,
+        trigger = null,
+    } = options;
+
+    const { dialog, panel } = createShell(title, message);
+
     const footer = document.createElement('div');
     footer.className = 'bip-dialog__footer';
 
-    const cancel = document.createElement('button');
-    cancel.type = 'button';
-    cancel.className = 'bip-button';
-    cancel.textContent = cancelLabel;
-    cancel.dataset.bipDismiss = 'cancel';
-
-    const ok = document.createElement('button');
-    ok.type = 'button';
-    ok.className = `bip-button ${danger ? 'bip-button--danger' : 'bip-button--primary'}`;
-    ok.textContent = confirmLabel;
-    ok.dataset.bipDismiss = 'confirm';
+    const cancel = button(cancelLabel, 'bip-button', 'cancel');
+    const ok = button(confirmLabel, `bip-button ${danger ? 'bip-button--danger' : 'bip-button--primary'}`, 'confirm');
 
     footer.append(cancel, ok);
     panel.append(footer);
-    dialog.append(scrim, panel);
     document.body.append(dialog);
 
     const animated = new AnimatedDialog(dialog);
@@ -183,4 +195,170 @@ export function confirm(options) {
         animated.open(trigger);
         (danger ? cancel : ok).focus();
     });
+}
+
+let fieldId = 0;
+
+/**
+ * Remplace window.prompt() par un dialogue animé avec un champ de saisie.
+ * Résout la valeur saisie, ou null si l'utilisateur annule.
+ *
+ *     const motif = await prompt({ title: 'Motif du refus', required: true, multiline: true });
+ *     if (motif === null) return;
+ *
+ * validate(valeur) renvoie un message d'erreur, ou rien si la valeur convient.
+ *
+ * @param {{
+ *   title: string,
+ *   message?: string,
+ *   label?: string,
+ *   value?: string,
+ *   placeholder?: string,
+ *   type?: 'text'|'email'|'number'|'password'|'search'|'tel'|'url'|'date',
+ *   multiline?: boolean,
+ *   required?: boolean,
+ *   maxLength?: number,
+ *   validate?: ((value: string) => string|null|undefined|false),
+ *   confirmLabel?: string,
+ *   cancelLabel?: string,
+ *   trigger?: Element|null,
+ * }} options
+ * @returns {Promise<string|null>}
+ */
+export function prompt(options) {
+    const {
+        title,
+        message = '',
+        label: fieldLabel = '',
+        value = '',
+        placeholder = '',
+        type = 'text',
+        multiline = false,
+        required = false,
+        maxLength = null,
+        validate = null,
+        confirmLabel = label('confirm'),
+        cancelLabel = label('cancel'),
+        trigger = null,
+    } = options;
+
+    const { dialog, panel } = createShell(title, message);
+    const id = `bip-prompt-field-${++fieldId}`;
+
+    const form = document.createElement('form');
+    form.className = 'bip-dialog__form';
+    form.noValidate = true; // messages d'erreur affichés dans le dialogue, pas en bulle
+
+    const field = document.createElement('div');
+    field.className = 'bip-field';
+
+    if (fieldLabel) {
+        const labelEl = document.createElement('label');
+        labelEl.className = 'bip-field__label';
+        labelEl.htmlFor = id;
+        labelEl.textContent = fieldLabel;
+        field.append(labelEl);
+    }
+
+    const input = document.createElement(multiline ? 'textarea' : 'input');
+    input.id = id;
+    input.className = 'bip-field__input';
+    input.name = 'value';
+    if (!multiline) {
+        input.type = type;
+    } else {
+        input.rows = 4;
+    }
+    input.value = value;
+    input.placeholder = placeholder;
+    input.required = required;
+    if (maxLength !== null) {
+        input.maxLength = maxLength;
+    }
+    if (!fieldLabel) {
+        input.setAttribute('aria-labelledby', dialog.getAttribute('aria-labelledby'));
+    }
+
+    const error = document.createElement('p');
+    error.className = 'bip-field__error';
+    error.id = `${id}-error`;
+    error.hidden = true;
+
+    field.append(input, error);
+
+    const footer = document.createElement('div');
+    footer.className = 'bip-dialog__footer';
+    footer.append(
+        button(cancelLabel, 'bip-button', 'cancel'),
+        button(confirmLabel, 'bip-button bip-button--primary'),
+    );
+
+    form.append(field, footer);
+    panel.append(form);
+    document.body.append(dialog);
+
+    const showError = (text) => {
+        error.textContent = text ?? '';
+        error.hidden = !text;
+        if (text) {
+            input.setAttribute('aria-invalid', 'true');
+            input.setAttribute('aria-describedby', error.id);
+        } else {
+            input.removeAttribute('aria-invalid');
+            input.removeAttribute('aria-describedby');
+        }
+    };
+
+    const animated = new AnimatedDialog(dialog);
+
+    return new Promise((resolve) => {
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            if (!animated.isOpen) return;
+
+            const problem = validationError(input) || (validate ? validate(input.value) : null);
+            if (problem) {
+                showError(problem);
+                input.focus();
+                return;
+            }
+
+            showError(null);
+            animated.close('confirm');
+        });
+
+        input.addEventListener('input', () => {
+            if (!error.hidden) showError(null);
+        });
+
+        // Entrée dans un champ multiligne : retour à la ligne ; Ctrl/Cmd + Entrée valide
+        if (multiline) {
+            input.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+                    event.preventDefault();
+                    form.requestSubmit();
+                }
+            });
+        }
+
+        dialog.addEventListener('bip:dialog:close', (event) => {
+            resolve(event.detail.returnValue === 'confirm' ? input.value : null);
+            animated.destroy();
+            dialog.remove();
+        }, { once: true });
+
+        animated.open(trigger);
+        input.focus();
+        input.select?.();
+    });
+}
+
+function validationError(input) {
+    if (input.required && input.value.trim() === '') {
+        return label('required');
+    }
+    if (typeof input.checkValidity === 'function' && !input.checkValidity()) {
+        return input.validationMessage || label('required');
+    }
+    return null;
 }

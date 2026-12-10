@@ -31,6 +31,7 @@ final class Toast
     private ?string $id = null;
     private ?int $duration = null;
     private bool $durationSet = false;
+    private int|float|null $progress = null;
 
     private static ?TranslatorInterface $fallbackTranslator = null;
 
@@ -118,6 +119,25 @@ final class Toast
     }
 
     /**
+     * Barre de progression, de 0 à 100. null = pas de barre.
+     *
+     * Renvoyer le même toast (même id) avec une autre valeur fait seulement avancer la barre :
+     *
+     *     $publisher->push($user, Toast::loading('Import des articles…')->id('import-7')->progress(40));
+     */
+    public function progress(int|float|null $percent): self
+    {
+        if (null !== $percent && ($percent < 0 || $percent > 100 || is_nan((float) $percent))) {
+            throw new \InvalidArgumentException(\sprintf('La progression doit être comprise entre 0 et 100, %s donné.', $percent));
+        }
+
+        $clone = clone $this;
+        $clone->progress = $percent;
+
+        return $clone;
+    }
+
+    /**
      * Ajoute un bouton. Le premier est mis en avant.
      *
      * - GET (par défaut) : un lien.
@@ -146,6 +166,11 @@ final class Toast
     public function getDescription(): string|TranslatableInterface|null
     {
         return $this->description;
+    }
+
+    public function getProgress(): int|float|null
+    {
+        return $this->progress;
     }
 
     /**
@@ -178,7 +203,7 @@ final class Toast
      * Données envoyées au navigateur. Les messages traduisibles sont traduits avec $translator ;
      * sans traducteur, seuls leurs paramètres sont remplacés.
      *
-     * @return array{type: string, title: string, description?: string, id?: string, duration?: int|null, actions?: list<array{label: string, url: string, method?: 'POST', token?: string}>}
+     * @return array{type: string, title: string, description?: string, id?: string, duration?: int|null, progress?: int|float, actions?: list<array{label: string, url: string, method?: 'POST', token?: string}>}
      */
     public function toArray(?TranslatorInterface $translator = null, ?string $locale = null): array
     {
@@ -193,6 +218,9 @@ final class Toast
         }
         if ($this->durationSet) {
             $data['duration'] = $this->duration;
+        }
+        if (null !== $this->progress) {
+            $data['progress'] = $this->progress;
         }
         if ([] !== $this->actions) {
             $translate = static fn (string|TranslatableInterface $text): string => self::text($text, $translator, $locale);
@@ -220,6 +248,10 @@ final class Toast
         }
         if (\array_key_exists('duration', $data)) {
             $toast = $toast->duration(null === $data['duration'] ? null : (int) $data['duration']);
+        }
+        $progress = $data['progress'] ?? null;
+        if (\is_int($progress) || \is_float($progress) || (\is_string($progress) && is_numeric($progress))) {
+            $toast = $toast->progress(max(0, min(100, \is_string($progress) ? (float) $progress : $progress)));
         }
         foreach ((array) ($data['actions'] ?? []) as $action) {
             if (!\is_array($action) || !isset($action['label'], $action['url'])) {

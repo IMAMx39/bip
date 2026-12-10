@@ -54,6 +54,10 @@
                 <source>bip.online</source>
                 <target>Connessione ripristinata.</target>
             </trans-unit>
+            <trans-unit id="bip.required">
+                <source>bip.required</source>
+                <target>Questo campo è obbligatorio.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

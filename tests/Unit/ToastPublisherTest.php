@@ -53,7 +53,9 @@ final class ToastPublisherTest extends TestCase
 
     public function testSeveralToastsAndAStringIdentifier(): void
     {
-        $this->publisher(topic: 'app/{user}/notifications')->push('42', [Toast::info('Un'), Toast::info('Deux')]);
+        $toaster = new Toaster(new RequestStack(), collect: true);
+        $this->publisher($toaster, 'app/{user}/notifications')->push('42', [Toast::info('Un'), Toast::info('Deux')]);
+        self::assertSame(['mercure', 'mercure'], array_column($toaster->getJournal()['sent'], 'channel'));
 
         self::assertSame(['app/42/notifications'], $this->published[0]->getTopics());
         self::assertCount(2, json_decode($this->published[0]->getData(), true));

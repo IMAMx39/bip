@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -20,13 +21,20 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Les messages traduisibles sont traduits dès l'ajout, dans la langue de la requête en cours,
  * et les jetons CSRF des actions POST sont générés à ce moment-là.
  */
-final class Toaster
+final class Toaster implements ResetInterface
 {
     public const FLASH_KEY = '_bip_toast';
+
+    /** @var list<array{channel: string, toast: array<string, mixed>}> */
+    private array $sent = [];
+
+    /** @var list<array<string, mixed>> */
+    private array $displayed = [];
 
     /**
      * @param bool        $convertFlashes         convertir aussi les flashes classiques (addFlash) en toasts
      * @param string|null $flashTranslationDomain domaine utilisé pour traduire les flashes classiques ; null = pas de traduction
+     * @param bool        $collect                garder la trace des toasts de la requête pour le Profiler
      */
     public function __construct(
         private readonly RequestStack $requestStack,
@@ -34,12 +42,20 @@ final class Toaster
         private readonly ?TranslatorInterface $translator = null,
         private readonly ?string $flashTranslationDomain = null,
         private readonly ?CsrfTokenManagerInterface $csrfTokenManager = null,
+        private readonly bool $collect = false,
     ) {
     }
 
     public function add(Toast $toast): void
     {
-        $this->flashBag()?->add(self::FLASH_KEY, $this->normalize($toast));
+        $bag = $this->flashBag();
+        if (null === $bag) {
+            return;
+        }
+
+        $data = $this->normalize($toast);
+        $bag->add(self::FLASH_KEY, $data);
+        $this->record($data, 'session');
     }
 
     public function success(string|TranslatableInterface $title, string|TranslatableInterface|null $description = null): void
@@ -77,7 +93,12 @@ final class Toaster
      */
     public function stream(Toast ...$toasts): string
     {
-        return ToastStream::renderPayloads(array_map($this->normalize(...), $toasts));
+        $payloads = array_map($this->normalize(...), $toasts);
+        foreach ($payloads as $data) {
+            $this->record($data, 'turbo_stream');
+        }
+
+        return ToastStream::renderPayloads($payloads);
     }
 
     /**
@@ -117,7 +138,65 @@ final class Toaster
             }
         }
 
+        if ($this->collect) {
+            foreach ($toasts as $toast) {
+                $this->displayed[] = $toast->toArray();
+            }
+        }
+
         return $toasts;
+    }
+
+    /**
+     * Garde la trace d'un toast envoyé, pour le Profiler.
+     *
+     * @internal
+     *
+     * @param array<string, mixed> $data    toast normalisé
+     * @param string               $channel session, turbo_stream, live_component, mercure…
+     */
+    public function record(array $data, string $channel): void
+    {
+        if ($this->collect) {
+            $this->sent[] = ['channel' => $channel, 'toast' => $data];
+        }
+    }
+
+    /**
+     * Toasts envoyés pendant la requête, et toasts affichés par {{ bip_toaster() }}.
+     *
+     * @internal utilisé par le Profiler
+     *
+     * @return array{sent: list<array{channel: string, toast: array<string, mixed>}>, displayed: list<array<string, mixed>>}
+     */
+    public function getJournal(): array
+    {
+        return ['sent' => $this->sent, 'displayed' => $this->displayed];
+    }
+
+    /**
+     * Toasts en file dans la session, sans les retirer. La session doit déjà être démarrée.
+     *
+     * @internal utilisé par le Profiler
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function peek(): array
+    {
+        $pending = [];
+        foreach ($this->flashBag()?->peek(self::FLASH_KEY) ?? [] as $data) {
+            if (\is_array($data)) {
+                $pending[] = $data;
+            }
+        }
+
+        return $pending;
+    }
+
+    public function reset(): void
+    {
+        $this->sent = [];
+        $this->displayed = [];
     }
 
     private function withCsrfTokens(Toast $toast): Toast

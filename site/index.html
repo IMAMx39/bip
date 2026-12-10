@@ -77,6 +77,7 @@
                 </div>
                 <div class="row">
                     <button class="bip-button bip-button--primary" id="morph">Chargement → succès</button>
+                    <button class="bip-button" id="progress">Progression</button>
                     <button class="bip-button" id="undo">Avec annulation</button>
                     <button class="bip-button" id="burst">Rafale ×6</button>
                     <button class="bip-button" id="clear">Tout fermer</button>
@@ -87,6 +88,7 @@
                 <h3>Dialogues et confirmations</h3>
                 <div class="row">
                     <button class="bip-button" id="confirm">confirm()</button>
+                    <button class="bip-button" id="prompt">prompt()</button>
                     <button class="bip-button bip-button--danger" id="danger">Suppression</button>
                     <button class="bip-button" id="open-dialog">Dialogue personnalisé</button>
                 </div>
@@ -103,6 +105,13 @@
                         <option value="bottom-left">En bas à gauche</option>
                         <option value="bottom-center">En bas au centre</option>
                         <option value="bottom-right" selected>En bas à droite</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Pile</span>
+                    <select id="stack">
+                        <option value="expanded" selected>Dépliée</option>
+                        <option value="collapsed">Repliée (dépliée au survol)</option>
                     </select>
                 </label>
                 <label class="field">

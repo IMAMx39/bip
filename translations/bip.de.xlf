@@ -54,6 +54,10 @@
                 <source>bip.online</source>
                 <target>Wieder online.</target>
             </trans-unit>
+            <trans-unit id="bip.required">
+                <source>bip.required</source>
+                <target>Dieses Feld ist erforderlich.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

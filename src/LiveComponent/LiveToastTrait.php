@@ -47,6 +47,8 @@ trait LiveToastTrait
             throw new \LogicException(\sprintf('LiveToastTrait n\'a pas été initialisé dans "%s". Le composant est-il autowiré ?', static::class));
         }
 
-        $this->bipLiveResponder->dispatchBrowserEvent('bip:toast', $this->bipLiveToaster->normalize($toast));
+        $data = $this->bipLiveToaster->normalize($toast);
+        $this->bipLiveToaster->record($data, 'live_component');
+        $this->bipLiveResponder->dispatchBrowserEvent('bip:toast', $data);
     }
 }

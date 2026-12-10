@@ -87,6 +87,18 @@ final class BipBundleTest extends TestCase
         self::assertStringContainsString('&quot;loading&quot;:null', $html);
     }
 
+    public function testStackOption(): void
+    {
+        self::assertStringContainsString('&quot;stack&quot;:&quot;expanded&quot;', $this->render($this->boot(), '{{ bip_toaster() }}'));
+        self::assertStringContainsString('&quot;stack&quot;:&quot;collapsed&quot;', $this->render($this->boot(['stack' => 'collapsed']), '{{ bip_toaster() }}'));
+    }
+
+    public function testInvalidStackIsRejected(): void
+    {
+        $this->expectException(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);
+        $this->boot(['stack' => 'pile']);
+    }
+
     public function testInvalidDurationIsRejected(): void
     {
         $this->expectException(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);

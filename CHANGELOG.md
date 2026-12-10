@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4 (en développement, branche feat/v0.4)
+
+### Ajouts
+
+- **Panneau Profiler** : toasts affichés sur la page, en attente pour la page suivante, et envoyés pendant la requête avec leur canal (session, Turbo Stream, Live Component, Mercure) ; compteur dans la barre de débogage.
+- **Barre de progression** : `Toast::progress()` et option JS `progress` (0 à 100) ; `toast.progress(id, valeur)` fait avancer la barre sans réafficher le toast. Le même toast renvoyé avec une autre progression (Mercure, Turbo Stream) ne fait qu'avancer la barre.
+- **`prompt()`** : dialogue de saisie qui remplace `window.prompt()` (champ obligatoire, type, multiligne, validation).
+- **Pile repliée** : option `stack: collapsed` ; la pile se déplie au survol ou au focus clavier et met les minuteries en pause.
+- Nouveau libellé traduit `bip.required`.
+
 ## 0.3 (en développement, branche feat/v0.3)
 
 ### Ajouts

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Imamx95\Bip;
 
+use Imamx95\Bip\DataCollector\BipDataCollector;
 use Imamx95\Bip\Mercure\ToastPublisher;
 use Imamx95\Bip\Toast\Toaster;
 use Imamx95\Bip\Twig\BipExtension;
 use Imamx95\Bip\Twig\BipRuntime;
+use Symfony\Bundle\FrameworkBundle\DataCollector\AbstractDataCollector;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -16,6 +18,7 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use Symfony\Component\Mercure\Authorization;
 use Symfony\Component\Mercure\HubRegistry;
 
+use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 final class BipBundle extends AbstractBundle
@@ -42,6 +45,11 @@ final class BipBundle extends AbstractBundle
             ->min(1)
             ->defaultValue(5)
             ->info('Nombre maximum de toasts visibles en même temps.');
+
+        $children->enumNode('stack')
+            ->values(['expanded', 'collapsed'])
+            ->defaultValue('expanded')
+            ->info('expanded : toasts empilés les uns au-dessus des autres. collapsed : pile repliée, dépliée au survol.');
 
         $children->booleanNode('convert_flashes')
             ->defaultTrue()
@@ -99,7 +107,7 @@ final class BipBundle extends AbstractBundle
     }
 
     /**
-     * @param array{position: string, max_visible: int, convert_flashes: bool, flash_translation_domain: string|null, turbo_confirm: bool, auto_errors: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool}, mercure: array{enabled: bool, topic: string, hub: string|null}, durations: array<string, int|null>} $config
+     * @param array{position: string, max_visible: int, stack: string, convert_flashes: bool, flash_translation_domain: string|null, turbo_confirm: bool, auto_errors: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool}, mercure: array{enabled: bool, topic: string, hub: string|null}, durations: array<string, int|null>} $config
      */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
@@ -112,8 +120,30 @@ final class BipBundle extends AbstractBundle
                 service('translator')->nullOnInvalid(),
                 $config['flash_translation_domain'],
                 service('security.csrf.token_manager')->nullOnInvalid(),
-            ]);
+                param('kernel.debug'),
+            ])
+            ->tag('kernel.reset', ['method' => 'reset']);
         $services->alias('bip.toaster', Toaster::class)->public();
+
+        // Panneau du Profiler (utilisé seulement si le Profiler est activé)
+        if (class_exists(AbstractDataCollector::class)) {
+            $services->set(BipDataCollector::class)
+                ->args([
+                    service(Toaster::class),
+                    [
+                        'position' => $config['position'],
+                        'max_visible' => $config['max_visible'],
+                        'stack' => $config['stack'],
+                        'convert_flashes' => $config['convert_flashes'],
+                        'flash_translation_domain' => $config['flash_translation_domain'],
+                        'turbo_confirm' => $config['turbo_confirm'],
+                        'auto_errors' => $config['auto_errors']['enabled'] ? $config['auto_errors'] : false,
+                        'mercure' => $config['mercure']['enabled'] ? $config['mercure'] : false,
+                        'durations' => $config['durations'],
+                    ],
+                ])
+                ->tag('data_collector', ['template' => BipDataCollector::getTemplate(), 'id' => 'bip']);
+        }
 
         if ($config['mercure']['enabled']) {
             if (!class_exists(HubRegistry::class)) {
@@ -140,6 +170,7 @@ final class BipBundle extends AbstractBundle
                 [
                     'position' => $config['position'],
                     'max_visible' => $config['max_visible'],
+                    'stack' => $config['stack'],
                     'durations' => $config['durations'],
                     'turbo_confirm' => $config['turbo_confirm'],
                     'auto_errors' => $config['auto_errors'],

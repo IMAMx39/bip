@@ -69,4 +69,30 @@ final class ToasterTest extends TestCase
 
         self::assertSame([], $toaster->consume());
     }
+
+    public function testJournalIsKeptForTheProfilerOnlyWhenCollecting(): void
+    {
+        $toaster = new Toaster($this->requestStack);
+        $toaster->add(Toast::success('A'));
+        $toaster->stream(Toast::info('B'));
+        $toaster->consume();
+        self::assertSame(['sent' => [], 'displayed' => []], $toaster->getJournal());
+
+        $toaster = new Toaster($this->requestStack, collect: true);
+        $toaster->add(Toast::success('A'));
+        $toaster->stream(Toast::info('B'));
+        $toaster->record(['type' => 'info', 'title' => 'C'], 'mercure');
+
+        self::assertSame(['A'], array_column($toaster->peek(), 'title'));
+        self::assertSame(['A'], array_column($toaster->peek(), 'title')); // peek() ne consomme pas
+
+        $toaster->consume();
+        $journal = $toaster->getJournal();
+        self::assertSame(['session', 'turbo_stream', 'mercure'], array_column($journal['sent'], 'channel'));
+        self::assertSame(['A'], array_column($journal['displayed'], 'title'));
+        self::assertSame([], $toaster->peek());
+
+        $toaster->reset();
+        self::assertSame(['sent' => [], 'displayed' => []], $toaster->getJournal());
+    }
 }

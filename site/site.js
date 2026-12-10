@@ -1,6 +1,6 @@
-import { Toaster, AnimatedDialog, confirm, setActiveToaster, setLabels, toast } from './assets/src/index.js';
+import { Toaster, AnimatedDialog, confirm, prompt, setActiveToaster, setLabels, toast } from './assets/src/index.js';
 
-setLabels({ close: 'Fermer', dismiss: 'Masquer', confirm: 'Confirmer', cancel: 'Annuler', confirmTitle: 'Confirmer ?' });
+setLabels({ close: 'Fermer', dismiss: 'Masquer', confirm: 'Confirmer', cancel: 'Annuler', confirmTitle: 'Confirmer ?', required: 'Ce champ est obligatoire.' });
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -8,7 +8,7 @@ const $ = (selector) => document.querySelector(selector);
 const toaster = new Toaster($('#bip-toaster'));
 setActiveToaster(toaster);
 
-const settings = { position: 'bottom-right', spring: { stiffness: 380, damping: 30 } };
+const settings = { position: 'bottom-right', stack: 'expanded', spring: { stiffness: 380, damping: 30 } };
 const applySettings = () => toaster.configure(settings);
 
 $('#position').addEventListener('change', (e) => {
@@ -16,6 +16,14 @@ $('#position').addEventListener('change', (e) => {
     settings.position = e.target.value;
     applySettings();
     toast.info('Position modifiée', { description: e.target.selectedOptions[0].textContent });
+});
+
+$('#stack').addEventListener('change', (e) => {
+    settings.stack = e.target.value;
+    applySettings();
+    if (settings.stack === 'collapsed') {
+        $('#burst').click();
+    }
 });
 
 for (const key of ['stiffness', 'damping']) {
@@ -67,6 +75,20 @@ $('#morph').addEventListener('click', () => toast.promise(wait(1400), {
     },
 }));
 
+$('#progress').addEventListener('click', () => {
+    const id = toast.loading('Import des articles…', { progress: 0, description: '240 articles' });
+    let percent = 0;
+    const timer = setInterval(() => {
+        percent += 10;
+        if (percent < 100) {
+            toast.progress(id, percent);
+            return;
+        }
+        clearInterval(timer);
+        toast.success('240 articles importés', { id });
+    }, 250);
+});
+
 $('#undo').addEventListener('click', () => toast.info('3 lignes supprimées', {
     actions: [{ label: 'Annuler', onClick: () => toast.success('Lignes restaurées') }],
 }));
@@ -101,6 +123,19 @@ $('#danger').addEventListener('click', async (e) => {
         trigger: e.currentTarget,
     });
     toast.info(ok ? 'Client supprimé' : 'Suppression annulée');
+});
+
+$('#prompt').addEventListener('click', async (e) => {
+    const reason = await prompt({
+        title: 'Refuser le devis',
+        label: 'Motif du refus',
+        placeholder: 'Ex. : prix trop élevé',
+        required: true,
+        multiline: true,
+        confirmLabel: 'Refuser',
+        trigger: e.currentTarget,
+    });
+    if (reason !== null) toast.info('Devis refusé', { description: reason });
 });
 
 const contact = new AnimatedDialog($('#contact'));
