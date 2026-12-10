@@ -7,6 +7,7 @@ on:
             - 'site/**'
             - 'assets/src/**'
             - 'docs/images/**'
+            - 'docs/art/**'
             - '.github/workflows/pages.yml'
     workflow_dispatch:
 
@@ -33,6 +34,7 @@ jobs:
                   cp -r site/. _site/
                   cp -r assets/src _site/assets/src
                   cp -r docs/images _site/images
+                  cp -r docs/art _site/art
                   touch _site/.nojekyll
             - uses: actions/configure-pages@v5
             - uses: actions/upload-pages-artifact@v3
