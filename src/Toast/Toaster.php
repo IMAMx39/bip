@@ -31,6 +31,9 @@ final class Toaster implements ResetInterface
     /** @var list<array<string, mixed>> */
     private array $displayed = [];
 
+    /** @var list<array<string, mixed>> toasts mis en file pendant la requête et pas encore lus */
+    private array $queued = [];
+
     /**
      * @param bool        $convertFlashes         convertir aussi les flashes classiques (addFlash) en toasts
      * @param string|null $flashTranslationDomain domaine utilisé pour traduire les flashes classiques ; null = pas de traduction
@@ -56,6 +59,9 @@ final class Toaster implements ResetInterface
         $data = $this->normalize($toast);
         $bag->add(self::FLASH_KEY, $data);
         $this->record($data, 'session');
+        if ($this->collect) {
+            $this->queued[] = $data;
+        }
     }
 
     public function success(string|TranslatableInterface $title, string|TranslatableInterface|null $description = null): void
@@ -138,6 +144,7 @@ final class Toaster implements ResetInterface
             }
         }
 
+        $this->queued = [];
         if ($this->collect) {
             foreach ($toasts as $toast) {
                 $this->displayed[] = $toast->toArray();
@@ -167,11 +174,11 @@ final class Toaster implements ResetInterface
      *
      * @internal utilisé par le Profiler
      *
-     * @return array{sent: list<array{channel: string, toast: array<string, mixed>}>, displayed: list<array<string, mixed>>}
+     * @return array{sent: list<array{channel: string, toast: array<string, mixed>}>, displayed: list<array<string, mixed>>, queued: list<array<string, mixed>>}
      */
     public function getJournal(): array
     {
-        return ['sent' => $this->sent, 'displayed' => $this->displayed];
+        return ['sent' => $this->sent, 'displayed' => $this->displayed, 'queued' => $this->queued];
     }
 
     /**
@@ -197,6 +204,7 @@ final class Toaster implements ResetInterface
     {
         $this->sent = [];
         $this->displayed = [];
+        $this->queued = [];
     }
 
     private function withCsrfTokens(Toast $toast): Toast

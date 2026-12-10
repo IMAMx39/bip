@@ -30,8 +30,10 @@ final class BipDataCollector extends AbstractDataCollector
     {
         $journal = $this->toaster->getJournal();
 
-        // Ne pas démarrer une session pour le Profiler
-        $pending = $request->hasSession() && $request->getSession()->isStarted() ? $this->toaster->peek() : [];
+        // Session encore ouverte : file complète (toasts des requêtes précédentes compris).
+        // Sinon (déjà enregistrée, selon la version de Symfony) : toasts mis en file par cette requête.
+        // Jamais de session démarrée pour le Profiler.
+        $pending = $request->hasSession() && $request->getSession()->isStarted() ? $this->toaster->peek() : $journal['queued'];
 
         $this->data = [
             'sent' => $journal['sent'],
