@@ -642,9 +642,6 @@ cd assets && npm install && npm test
 Démo du cœur JavaScript, sans Symfony : lancez `php -S localhost:8000` à la racine du dépôt,
 puis ouvrez `http://localhost:8000/demo/`.
 
-Page de présentation (GitHub Pages) : sources dans `site/`, déployée par `.github/workflows/pages.yml` à chaque push sur `main`.
-Logos et favicons (trois coloris) : `docs/art/`, voir `docs/art/README.md`.
-
 Les contributions sont les bienvenues : ouvrez une issue pour discuter d'un changement avant une pull request importante.
 
 ## Licence
