@@ -52,6 +52,69 @@ toast.loading = (title, extra = {}) => toast({ ...extra, type: 'loading', title 
 toast.dismiss = (id) => active?.dismiss(id);
 toast.clear = () => active?.clear();
 
+let promiseId = 0;
+
+/**
+ * Affiche un toast de chargement le temps d'une promesse, puis le transforme en succès ou en erreur.
+ *
+ *     await toast.promise(fetch('/export', { method: 'POST' }), {
+ *         loading: 'Export en cours…',
+ *         success: 'Export prêt',
+ *         error: (e) => ({ title: "L'export a échoué", description: e.message }),
+ *     });
+ *
+ * Chaque message est une chaîne, un objet ToastData ou une fonction qui reçoit le résultat (ou l'erreur).
+ * Sans message success / error, le toast de chargement se ferme simplement.
+ * Une Response de fetch() dont le statut n'est pas 2xx compte comme une erreur (httpErrors: false pour l'éviter).
+ * Renvoie la promesse d'origine : son résultat et ses erreurs restent à l'appelant.
+ *
+ * @template T
+ * @param {Promise<T>|(() => Promise<T>)} promise
+ * @param {{
+ *   loading: string|import('./toaster.js').ToastData,
+ *   success?: string|Partial<import('./toaster.js').ToastData>|((value: T) => string|Partial<import('./toaster.js').ToastData>),
+ *   error?: string|Partial<import('./toaster.js').ToastData>|((error: any) => string|Partial<import('./toaster.js').ToastData>),
+ *   id?: string,
+ *   httpErrors?: boolean,
+ * }} messages
+ * @returns {Promise<T>}
+ */
+toast.promise = (promise, { loading, success, error, id, httpErrors = true } = {}) => {
+    const running = typeof promise === 'function' ? promise() : promise;
+    const toastId = id ?? `bip-promise-${++promiseId}`;
+
+    toast({ ...asToast(loading), type: 'loading', id: toastId });
+
+    const finish = (message, type, arg) => {
+        if (message === undefined || message === null) {
+            toast.dismiss(toastId);
+            return;
+        }
+        toast({ type, ...asToast(typeof message === 'function' ? message(arg) : message), id: toastId });
+    };
+
+    Promise.resolve(running).then(
+        (value) => {
+            if (httpErrors && isFailedResponse(value)) {
+                finish(error, 'error', value);
+            } else {
+                finish(success, 'success', value);
+            }
+        },
+        (reason) => finish(error, 'error', reason),
+    );
+
+    return running;
+};
+
+function asToast(message) {
+    return typeof message === 'string' ? { title: message } : { ...message };
+}
+
+function isFailedResponse(value) {
+    return typeof Response !== 'undefined' && value instanceof Response && !value.ok;
+}
+
 /**
  * Lit les <template data-bip-payload="[…]"> présents dans la page ou ajoutés plus tard
  * (rendu Twig, navigation Turbo Drive, Turbo Stream), affiche leurs toasts puis les supprime.

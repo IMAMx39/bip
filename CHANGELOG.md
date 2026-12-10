@@ -12,6 +12,8 @@
 - JavaScript : `setLabels()`, `label()`, `DEFAULT_LABELS`.
 - **Actions POST dans les toasts** : `->action('Annuler', $url, method: 'POST', csrfTokenId: 'restore42')` affiche un bouton qui envoie un formulaire POST avec jeton CSRF (champ `_token`), intercepté par Turbo s'il est présent. Le jeton est généré par le `Toaster` (`symfony/security-csrf`). Côté JS : `actions: [{ label, url, method: 'POST', token }]`.
 - Le libellé d'une action accepte un `TranslatableMessage`.
+- **Helpers de test** : `BipAssertionsTrait` pour `WebTestCase` (`assertToastDisplayed()`, `assertNoToast()`, `assertToastCount()`, `getDisplayedToasts()`), sur les pages rendues comme sur les réponses Turbo Stream.
+- **`toast.promise()`** en JavaScript : toast de chargement transformé en succès ou en erreur selon la promesse ; une `Response` non 2xx compte comme une erreur.
 
 ### Changements de comportement
 

@@ -200,9 +200,11 @@ $this-&gt;toast(
 &lt;/form&gt;</code></pre>
 <pre class="code" data-panel="js" hidden><code><span class="k">import</span> { toast, confirm } <span class="k">from</span> <span class="s">'@imamx95/bip'</span>;
 
-toast.loading(<span class="s">'Génération du PDF…'</span>, { id: <span class="s">'pdf-42'</span> });
-<span class="k">const</span> url = <span class="k">await</span> generatePdf(<span class="n">42</span>);
-toast.success(<span class="s">'PDF prêt'</span>, { id: <span class="s">'pdf-42'</span>, actions: [{ label: <span class="s">'Ouvrir'</span>, url }] });
+<span class="k">await</span> toast.promise(generatePdf(<span class="n">42</span>), {
+    loading: <span class="s">'Génération du PDF…'</span>,
+    success: (url) =&gt; ({ title: <span class="s">'PDF prêt'</span>, actions: [{ label: <span class="s">'Ouvrir'</span>, url }] }),
+    error: <span class="s">'La génération a échoué'</span>,
+});
 
 <span class="k">if</span> (<span class="k">await</span> confirm({ title: <span class="s">'Valider la facture ?'</span>, confirmLabel: <span class="s">'Valider'</span> })) {
     toast.success(<span class="s">'Facture validée'</span>);

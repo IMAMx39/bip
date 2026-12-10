@@ -8,8 +8,10 @@ use Imamx95\Bip\BipBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\TwigBundle\TwigBundle;
+use Imamx95\Bip\Tests\Integration\Fixtures\Controller\ToastController;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
+use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\UX\StimulusBundle\StimulusBundle;
 use Symfony\UX\TwigComponent\TwigComponentBundle;
 
@@ -69,8 +71,22 @@ final class TestKernel extends Kernel
         $container->extension('twig', ['default_path' => __DIR__.'/templates']);
         $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => []]);
 
+        $container->services()
+            ->set(ToastController::class)
+            ->autowire()
+            ->autoconfigure()
+            ->public()
+            ->tag('controller.service_arguments');
+
         if ([] !== $this->bipConfig) {
             $container->extension('bip', $this->bipConfig);
         }
+    }
+
+    protected function configureRoutes(RoutingConfigurator $routes): void
+    {
+        $routes->add('save', '/save')->controller([ToastController::class, 'save']);
+        $routes->add('page', '/page')->controller([ToastController::class, 'page']);
+        $routes->add('stream', '/stream')->controller([ToastController::class, 'addToCart']);
     }
 }

@@ -38,6 +38,7 @@ Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes
 - [Confirmations](#confirmations)
 - [Recettes](#recettes)
 - [Traduction](#traduction)
+- [Tests](#tests)
 - [Configuration](#configuration)
 - [Personnaliser l'apparence](#personnaliser-lapparence)
 - [Comment ça marche](#comment-ça-marche)
@@ -269,6 +270,22 @@ try {
 ```
 
 ![Toast transformé de « chargement » en « succès »](docs/images/chargement-succes.png)
+
+**Avec une promesse** : `toast.promise()` fait la même chose en une ligne.
+
+```js
+await toast.promise(generatePdf(42), {
+    loading: 'Génération du PDF…',
+    success: (url) => ({ title: 'PDF prêt', actions: [{ label: 'Ouvrir', url }] }),
+    error: (e) => ({ title: 'La génération a échoué', description: e.message }),
+});
+```
+
+- Chaque message est une chaîne, un objet (comme pour `toast()`) ou une fonction qui reçoit le résultat ou l'erreur.
+- Sans message `success` (ou `error`), le toast de chargement se ferme simplement.
+- Une `Response` de `fetch()` dont le statut n'est pas 2xx compte comme une erreur (`httpErrors: false` pour l'éviter).
+- `toast.promise()` renvoie la promesse d'origine : vous gardez son résultat et ses erreurs.
+- Options : `id` (sinon généré), `httpErrors` (`true` par défaut).
 
 **Action côté client** :
 
@@ -611,17 +628,17 @@ import { toast } from '@imamx95/bip';
 
 export default class extends Controller {
     async run() {
-        const id = `export-${Date.now()}`;
-        toast.loading('Export en cours…', { id });
-
-        const response = await fetch('/export/clients', { method: 'POST' });
-
-        if (response.ok) {
-            const { url } = await response.json();
-            toast.success('Export prêt', { id, actions: [{ label: 'Télécharger', url }] });
-        } else {
-            toast.error("L'export a échoué", { id, description: 'Réessayez dans quelques instants.' });
-        }
+        await toast.promise(
+            fetch('/export/clients', { method: 'POST' }).then((response) => {
+                if (!response.ok) throw new Error('Réessayez dans quelques instants.');
+                return response.json();
+            }),
+            {
+                loading: 'Export en cours…',
+                success: ({ url }) => ({ title: 'Export prêt', actions: [{ label: 'Télécharger', url }] }),
+                error: (e) => ({ title: "L'export a échoué", description: e.message }),
+            },
+        );
     }
 }
 ```
@@ -696,6 +713,44 @@ import { setLabels } from '@imamx95/bip';
 
 setLabels({ close: 'Fermer', confirm: 'Confirmer', cancel: 'Annuler', confirmTitle: 'Confirmer ?' });
 ```
+
+## Tests
+
+`BipAssertionsTrait` vérifie les toasts affichés dans vos tests fonctionnels (`WebTestCase`) :
+
+```php
+use Imamx95\Bip\Test\BipAssertionsTrait;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+
+final class InvoiceControllerTest extends WebTestCase
+{
+    use BipAssertionsTrait;
+
+    public function testValidate(): void
+    {
+        $client = static::createClient();
+        $client->request('POST', '/factures/118/valider');
+        $client->followRedirect();
+
+        self::assertToastDisplayed('success', 'Facture validée');
+        self::assertToastDisplayed('success', 'Facture validée', 'Envoyée à compta@client.fr');
+        self::assertToastCount(1);
+        self::assertNoToast('error');
+    }
+}
+```
+
+| Méthode | Vérifie |
+|---|---|
+| `assertToastDisplayed(?type, ?titre, ?description)` | Qu'un toast correspondant est affiché (`null` = n'importe quelle valeur) |
+| `assertNoToast(?type)` | Qu'aucun toast (de ce type) n'est affiché |
+| `assertToastCount(n, ?type)` | Le nombre de toasts (de ce type) |
+| `getDisplayedToasts(?réponse)` | Renvoie les toasts affichés, pour vos propres vérifications |
+
+- Les assertions portent sur la **dernière réponse** du client de test : page rendue avec `{{ bip_toaster() }}`,
+  ou réponse Turbo Stream. Les `addFlash()` convertis en toasts sont pris en compte.
+- Les toasts s'affichent au rendu : après une redirection, appelez `$client->followRedirect()` avant de vérifier.
+- En cas d'échec, le message liste les toasts réellement affichés.
 
 ## Configuration
 

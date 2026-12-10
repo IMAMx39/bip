@@ -56,14 +56,16 @@ document.querySelectorAll('[data-type]').forEach((button) => button.addEventList
     toast({ type: button.dataset.type, title, description });
 }));
 
-$('#morph').addEventListener('click', () => {
-    const id = toast.loading('Enregistrement…', { id: `save-${Date.now()}` });
-    setTimeout(() => toast.success('Facture FA-2026-118 validée', {
-        id,
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+$('#morph').addEventListener('click', () => toast.promise(wait(1400), {
+    loading: 'Enregistrement…',
+    success: {
+        title: 'Facture FA-2026-118 validée',
         description: 'Envoyée à compta@client.fr',
         actions: [{ label: 'Ouvrir', url: '#demo' }],
-    }), 1400);
-});
+    },
+}));
 
 $('#undo').addEventListener('click', () => toast.info('3 lignes supprimées', {
     actions: [{ label: 'Annuler', onClick: () => toast.success('Lignes restaurées') }],
