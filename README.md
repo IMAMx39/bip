@@ -41,7 +41,7 @@ Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes
 |---|---|
 | PHP | 8.2 ou plus (8.4 ou plus avec Symfony 8) |
 | Symfony | 7.4 LTS ou 8.x |
-| Symfony UX | StimulusBundle et TwigComponent 2.20 ou plus |
+| Symfony UX | StimulusBundle et TwigComponent 2.20 ou plus, ou 3.x |
 | Assets | AssetMapper |
 | Turbo | facultatif (`symfony/ux-turbo`), pour les Turbo Streams et `data-turbo-confirm` |
 

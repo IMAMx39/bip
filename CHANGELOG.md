@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — 2026-12-10
+
+- Compatibilité Symfony UX 3.x (`symfony/stimulus-bundle` et `symfony/ux-twig-component`) : l'installation échouait sur un projet Symfony 8.2 neuf.
+- Symfony 8.2 : le CSS et les contrôleurs Stimulus sont de nouveau déclarés auprès d'AssetMapper, devenu un bundle à part (`AssetMapperBundle`, clé `asset_mapper:`).
+
 ## 0.1.0 — 2026-12-10
 
 Première version publique. Compatible Symfony 7.4 LTS et 8.x, PHP 8.2 ou plus.

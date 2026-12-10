@@ -93,12 +93,17 @@ final class BipBundle extends AbstractBundle
 
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        if ($this->isAssetMapperAvailable($builder)) {
-            $builder->prependExtensionConfig('framework', [
-                'asset_mapper' => [
-                    'paths' => [__DIR__.'/../assets/src' => '@imamx95/bip'],
-                ],
-            ]);
+        if (!$this->isAssetMapperAvailable($builder)) {
+            return;
+        }
+
+        $paths = [__DIR__.'/../assets/src' => '@imamx95/bip'];
+
+        // Symfony 8.2+ : AssetMapper a son propre bundle et sa propre clé de configuration
+        if ($builder->hasExtension('asset_mapper')) {
+            $builder->prependExtensionConfig('asset_mapper', ['paths' => $paths]);
+        } else {
+            $builder->prependExtensionConfig('framework', ['asset_mapper' => ['paths' => $paths]]);
         }
     }
 
@@ -113,12 +118,14 @@ final class BipBundle extends AbstractBundle
             return false;
         }
 
-        // Même vérification que les paquets officiels Symfony UX
+        // Même vérification que les paquets officiels Symfony UX (3.8)
         $bundlesMetadata = $builder->getParameter('kernel.bundles_metadata');
         if (!\is_array($bundlesMetadata) || !isset($bundlesMetadata['FrameworkBundle'])) {
             return false;
         }
 
-        return is_file($bundlesMetadata['FrameworkBundle']['path'].'/Resources/config/asset_mapper.php');
+        // Symfony 8.2+ : AssetMapperBundle ; avant : configuration fournie par FrameworkBundle
+        return isset($bundlesMetadata['AssetMapperBundle'])
+            || is_file($bundlesMetadata['FrameworkBundle']['path'].'/Resources/config/asset_mapper.php');
     }
 }
