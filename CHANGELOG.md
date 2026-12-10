@@ -1,5 +1,21 @@
 # Changelog
 
+## Non publié
+
+### Ajouts
+
+- **Traduction** : libellés de l'interface traduits (anglais, français, allemand, espagnol, italien, néerlandais, portugais ; domaine `bip`), selon la langue de la requête.
+- `Toast` accepte un `TranslatableMessage` pour le titre et la description, traduit au moment de l'ajout.
+- Option `flash_translation_domain` pour traduire les `addFlash()` convertis en toasts.
+- Fonction Twig `bip_label()`.
+- `ToastTrait::toastStream()` et `Toaster::streamResponse()` / `Toaster::stream()` : réponses Turbo Stream avec messages traduits.
+- JavaScript : `setLabels()`, `label()`, `DEFAULT_LABELS`.
+
+### Changements de comportement
+
+- Sans le composant Translation (ou pour une langue sans traduction fournie), les libellés par défaut sont en **anglais** (`Close`, `Cancel`, `Confirm`…) au lieu du français. Installez `symfony/translation` pour les avoir en français.
+- `Toast::getTitle()` renvoie `string|TranslatableInterface` ; nouvelle méthode `Toast::getDescription()`.
+
 ## 0.1.1 — 2026-12-10
 
 - Compatibilité Symfony UX 3.x (`symfony/stimulus-bundle` et `symfony/ux-twig-component`) : l'installation échouait sur un projet Symfony 8.2 neuf.

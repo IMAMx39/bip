@@ -161,4 +161,64 @@ final class BipBundleTest extends TestCase
         self::assertNotNull($mapper->getAsset('@imamx95/bip/controllers/toaster_controller.js'));
         self::assertNotNull($mapper->getAsset('@imamx95/bip/styles/bip.css'));
     }
+
+    public function testLabelsFollowTheLocale(): void
+    {
+        $container = $this->boot();
+        $container->get('translator')->setLocale('fr');
+
+        $html = $this->render($container, <<<'TWIG'
+            {{ bip_toaster() }}
+            <twig:Bip:Dialog id="d" title="T"><p>x</p></twig:Bip:Dialog>
+            <twig:Bip:Alert dismissible>x</twig:Bip:Alert>
+            TWIG);
+
+        self::assertStringContainsString('&quot;labels&quot;:{&quot;close&quot;:&quot;Fermer&quot;', $html);
+        self::assertStringContainsString('&quot;cancel&quot;:&quot;Annuler&quot;', $html);
+        self::assertStringContainsString('aria-label="Notifications"', $html);
+        self::assertStringContainsString('data-bip-dismiss aria-label="Fermer"', $html);
+        self::assertStringContainsString('aria-label="Masquer"', $html);
+    }
+
+    public function testLabelsDefaultToEnglish(): void
+    {
+        $html = $this->render($this->boot(), "{{ bip_label('close') }} {{ bip_label('cancel') }}");
+
+        self::assertSame('Close Cancel', trim($html));
+    }
+
+    public function testLocaleWithoutCatalogueFallsBackToEnglish(): void
+    {
+        $container = $this->boot();
+        $container->get('translator')->setLocale('ja');
+
+        self::assertSame('Close', $this->render($container, "{{ bip_label('close') }}"));
+    }
+
+    public function testUnknownLabelIsRejected(): void
+    {
+        $this->expectException(\Twig\Error\RuntimeError::class);
+        $this->render($this->boot(), "{{ bip_label('nope') }}");
+    }
+
+    public function testFlashTranslationDomainIsApplied(): void
+    {
+        $container = $this->boot(['flash_translation_domain' => 'bip']);
+        $container->get('translator')->setLocale('fr');
+        $container->get('request_stack')->getCurrentRequest()->getSession()->getFlashBag()->add('success', 'bip.close');
+
+        $html = $this->render($container, '{{ bip_toaster() }}');
+
+        self::assertStringContainsString('&quot;title&quot;:&quot;Fermer&quot;', $html);
+    }
+
+    public function testToastStreamFunctionTranslates(): void
+    {
+        $container = $this->boot();
+        $container->get('translator')->setLocale('fr');
+        $html = $container->get('twig')->createTemplate('{{ bip_toast_stream(toast) }}')
+            ->render(['toast' => Toast::info(new \Symfony\Component\Translation\TranslatableMessage('bip.cancel', [], 'bip'))]);
+
+        self::assertStringContainsString('&quot;title&quot;:&quot;Annuler&quot;', $html);
+    }
 }

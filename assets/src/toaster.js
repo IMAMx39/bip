@@ -1,5 +1,6 @@
 import { Spring } from './spring.js';
 import { icon } from './icons.js';
+import { label, setLabels } from './labels.js';
 
 /**
  * @typedef {'success'|'error'|'warning'|'info'|'loading'} ToastType
@@ -18,6 +19,7 @@ import { icon } from './icons.js';
  *   durations?: Partial<Record<ToastType, number|null>>,
  *   gap?: number,
  *   spring?: {stiffness?: number, damping?: number},
+ *   labels?: Partial<import('./labels.js').Labels>,
  * }} ToasterOptions
  */
 
@@ -55,6 +57,7 @@ export class Toaster {
             durations: { ...DEFAULT_OPTIONS.durations, ...(options.durations ?? {}) },
             spring: { ...DEFAULT_OPTIONS.spring, ...(options.spring ?? {}) },
         };
+        setLabels(options.labels);
         this.root.dataset.position = this.options.position;
         this.root.classList.add('bip-toaster');
     }
@@ -193,7 +196,7 @@ export class Toaster {
         const close = document.createElement('button');
         close.type = 'button';
         close.className = 'bip-toast__close';
-        close.setAttribute('aria-label', 'Fermer');
+        close.setAttribute('aria-label', label('close'));
         close.append(icon('close'));
         close.addEventListener('click', () => this.remove(toast));
 

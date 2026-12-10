@@ -29,7 +29,7 @@
         <div class="bip-alert__content">{% block content %}{% endblock %}</div>
     </div>
     {% if dismissible %}
-        <button type="button" class="bip-alert__close" aria-label="Masquer" data-action="imamx95--bip--alert#dismiss">
+        <button type="button" class="bip-alert__close" aria-label="{{ bip_label('dismiss') }}" data-action="imamx95--bip--alert#dismiss">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
     {% endif %}

@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
 import { confirm } from '../dialog.js';
+import { label } from '../labels.js';
 
 /**
  * Demande une confirmation avant de suivre un lien, cliquer un bouton ou envoyer un formulaire.
@@ -12,10 +13,11 @@ import { confirm } from '../dialog.js';
  */
 export default class extends Controller {
     static values = {
-        title: { type: String, default: 'Confirmer ?' },
+        // Vides par défaut : les libellés traduits de {{ bip_toaster() }} s'appliquent
+        title: String,
         message: String,
-        confirmLabel: { type: String, default: 'Confirmer' },
-        cancelLabel: { type: String, default: 'Annuler' },
+        confirmLabel: String,
+        cancelLabel: String,
         danger: Boolean,
     };
 
@@ -41,10 +43,10 @@ export default class extends Controller {
 
         const submitter = this.isForm ? event.submitter ?? null : null;
         const ok = await confirm({
-            title: this.titleValue,
+            title: this.titleValue || label('confirmTitle'),
             message: this.messageValue,
-            confirmLabel: this.confirmLabelValue,
-            cancelLabel: this.cancelLabelValue,
+            confirmLabel: this.confirmLabelValue || label('confirm'),
+            cancelLabel: this.cancelLabelValue || label('cancel'),
             danger: this.dangerValue,
             trigger: submitter ?? this.element,
         });

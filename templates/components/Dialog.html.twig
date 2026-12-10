@@ -26,7 +26,7 @@
             <div class="bip-dialog__header">
                 {% if title %}<h2 class="bip-dialog__title" id="{{ id }}-title">{{ title }}</h2>{% endif %}
                 {% if closable %}
-                    <button type="button" class="bip-alert__close" data-bip-dismiss aria-label="Fermer">
+                    <button type="button" class="bip-alert__close" data-bip-dismiss aria-label="{{ bip_label('close') }}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
                     </button>
                 {% endif %}

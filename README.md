@@ -37,6 +37,7 @@ Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes
 - [Dialogues](#dialogues)
 - [Confirmations](#confirmations)
 - [Recettes](#recettes)
+- [Traduction](#traduction)
 - [Configuration](#configuration)
 - [Personnaliser l'apparence](#personnaliser-lapparence)
 - [Comment ça marche](#comment-ça-marche)
@@ -214,19 +215,24 @@ Les toasts sont stockés en session, comme des flashes : ils survivent à une re
 Pour afficher un toast **sans recharger la page** :
 
 ```php
+use Imamx95\Bip\Controller\ToastTrait;
 use Imamx95\Bip\Toast\Toast;
-use Imamx95\Bip\Turbo\ToastStream;
 
+// Dans un contrôleur qui utilise ToastTrait
 #[Route('/panier/ajouter/{id}', methods: ['POST'])]
 public function addToCart(Product $product): Response
 {
     // …
 
-    return ToastStream::response(Toast::success('Ajouté au panier')->description($product->getName()));
+    return $this->toastStream(Toast::success('Ajouté au panier')->description($product->getName()));
 }
 ```
 
-`ToastStream::response()` accepte plusieurs toasts : `ToastStream::response($toast1, $toast2)`.
+`toastStream()` accepte plusieurs toasts : `$this->toastStream($toast1, $toast2)`.
+Hors contrôleur, utilisez `$toaster->streamResponse(...)` (service `Toaster`).
+
+`ToastStream::response()` (méthode statique, sans service) fonctionne aussi, mais ne traduit pas les
+messages traduisibles (voir [Traduction](#traduction)).
 
 Dans un template `*.stream.html.twig` qui met déjà la page à jour, ajoutez simplement :
 
@@ -386,10 +392,10 @@ Sur un formulaire, un bouton ou un lien :
 
 | Valeur | Défaut |
 |---|---|
-| `title` | `Confirmer ?` |
+| `title` | libellé traduit : `Confirmer ?` en français |
 | `message` | aucun |
-| `confirmLabel` | `Confirmer` |
-| `cancelLabel` | `Annuler` |
+| `confirmLabel` | libellé traduit : `Confirmer` en français |
+| `cancelLabel` | libellé traduit : `Annuler` en français |
 | `danger` | `false` (bouton rouge si `true`) |
 
 ### Avec Turbo : `data-turbo-confirm`
@@ -569,6 +575,77 @@ export default class extends Controller {
 }
 ```
 
+## Traduction
+
+### Libellés de l'interface
+
+Les boutons et libellés de Bip (« Fermer », « Annuler », « Confirmer »…) suivent la langue de la requête.
+Bip fournit les traductions en anglais, français, allemand, espagnol, italien, néerlandais et portugais
+(domaine `bip`). Il faut le composant Translation :
+
+```bash
+composer require symfony/translation
+```
+
+Sans lui, ou pour une langue non fournie, les libellés sont en anglais.
+Pour en modifier un, surchargez-le dans `translations/bip.<langue>.yaml` :
+
+```yaml
+# translations/bip.fr.yaml
+bip.cancel: Retour
+```
+
+| Clé | Anglais | Français |
+|---|---|---|
+| `bip.close` | Close | Fermer |
+| `bip.dismiss` | Dismiss | Masquer |
+| `bip.confirm` | Confirm | Confirmer |
+| `bip.cancel` | Cancel | Annuler |
+| `bip.confirm_title` | Confirm? | Confirmer ? |
+| `bip.notifications` | Notifications | Notifications |
+
+Dans vos templates, `{{ bip_label('cancel') }}` renvoie le libellé traduit,
+par exemple pour le bouton Annuler d'un `<twig:Bip:Dialog>`.
+
+### Titres et descriptions des toasts
+
+`Toast` accepte un message traduisible (`TranslatableMessage`) :
+
+```php
+use Symfony\Component\Translation\TranslatableMessage;
+
+$this->toast(
+    Toast::success(new TranslatableMessage('invoice.validated', ['%number%' => $invoice->getNumber()]))
+        ->description(new TranslatableMessage('invoice.sent_to', ['%email%' => $invoice->getEmail()]))
+);
+
+$toaster->success(new TranslatableMessage('order.saved'));
+```
+
+Le message est traduit **au moment de l'ajout**, dans la langue de la requête en cours.
+
+### Flashes existants
+
+Si vos `addFlash()` contiennent des clés de traduction, indiquez leur domaine :
+
+```yaml
+# config/packages/bip.yaml
+bip:
+    flash_translation_domain: messages
+```
+
+```php
+$this->addFlash('success', 'order.saved'); // affiché traduit
+```
+
+### Sans Symfony (JavaScript seul)
+
+```js
+import { setLabels } from '@imamx95/bip';
+
+setLabels({ close: 'Fermer', confirm: 'Confirmer', cancel: 'Annuler', confirmTitle: 'Confirmer ?' });
+```
+
 ## Configuration
 
 Toutes les clés sont facultatives ; voici les valeurs par défaut :
@@ -579,6 +656,7 @@ bip:
     position: bottom-right   # top-left, top-center, top-right, bottom-left, bottom-center, bottom-right
     max_visible: 5           # nombre maximal de toasts affichés en même temps
     convert_flashes: true    # afficher les addFlash() classiques en toasts
+    flash_translation_domain: null  # domaine pour traduire les addFlash(), par exemple messages ; null = pas de traduction
     turbo_confirm: true      # utiliser le dialogue Bip pour data-turbo-confirm
     durations:               # millisecondes, null = jusqu'à fermeture
         success: 4000

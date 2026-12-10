@@ -1,8 +1,10 @@
 import { Toaster } from './toaster.js';
+import { resetLabels } from './labels.js';
 
 export { Spring, DEFAULT_SPRING, prefersReducedMotion } from './spring.js';
 export { Toaster, normalize, TYPES, DEFAULT_OPTIONS } from './toaster.js';
 export { AnimatedDialog, confirm } from './dialog.js';
+export { setLabels, label, DEFAULT_LABELS } from './labels.js';
 
 /** @type {Toaster|null} */
 let active = null;
@@ -95,4 +97,5 @@ export function resetForTests() {
     observer = null;
     active = null;
     pending.length = 0;
+    resetLabels();
 }

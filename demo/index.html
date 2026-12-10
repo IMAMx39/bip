@@ -69,7 +69,9 @@
 <section id="bip-toaster"></section>
 
 <script type="module">
-    import { Toaster, AnimatedDialog, confirm, setActiveToaster, toast, watchPayloads } from '../assets/src/index.js';
+    import { Toaster, AnimatedDialog, confirm, setActiveToaster, setLabels, toast, watchPayloads } from '../assets/src/index.js';
+
+    setLabels({ close: 'Fermer', dismiss: 'Masquer', confirm: 'Confirmer', cancel: 'Annuler', confirmTitle: 'Confirmer ?' });
 
     setActiveToaster(new Toaster(document.getElementById('bip-toaster')));
     watchPayloads();

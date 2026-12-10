@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+    <file source-language="en" target-language="es" datatype="plaintext" original="file.ext">
+        <body>
+            <trans-unit id="bip.close">
+                <source>bip.close</source>
+                <target>Cerrar</target>
+            </trans-unit>
+            <trans-unit id="bip.dismiss">
+                <source>bip.dismiss</source>
+                <target>Ocultar</target>
+            </trans-unit>
+            <trans-unit id="bip.confirm">
+                <source>bip.confirm</source>
+                <target>Confirmar</target>
+            </trans-unit>
+            <trans-unit id="bip.cancel">
+                <source>bip.cancel</source>
+                <target>Cancelar</target>
+            </trans-unit>
+            <trans-unit id="bip.confirm_title">
+                <source>bip.confirm_title</source>
+                <target>¿Confirmar?</target>
+            </trans-unit>
+            <trans-unit id="bip.notifications">
+                <source>bip.notifications</source>
+                <target>Notificaciones</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

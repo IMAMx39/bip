@@ -44,6 +44,14 @@ final class BipBundle extends AbstractBundle
             ->defaultTrue()
             ->info('Afficher aussi les flashes classiques (addFlash) sous forme de toasts.');
 
+        $children->scalarNode('flash_translation_domain')
+            ->defaultNull()
+            ->info('Domaine de traduction des flashes classiques (addFlash) convertis en toasts, par exemple "messages". null = pas de traduction.')
+            ->validate()
+                ->ifTrue(static fn (mixed $v): bool => null !== $v && (!\is_string($v) || '' === $v))
+                ->thenInvalid('Le domaine de traduction doit être une chaîne non vide ou null, %s donné.')
+            ->end();
+
         $children->booleanNode('turbo_confirm')
             ->defaultTrue()
             ->info('Remplacer la boîte confirm() du navigateur par le dialogue Bip pour data-turbo-confirm.');
@@ -64,14 +72,19 @@ final class BipBundle extends AbstractBundle
     }
 
     /**
-     * @param array{position: string, max_visible: int, convert_flashes: bool, turbo_confirm: bool, durations: array<string, int|null>} $config
+     * @param array{position: string, max_visible: int, convert_flashes: bool, flash_translation_domain: string|null, turbo_confirm: bool, durations: array<string, int|null>} $config
      */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         $services = $container->services();
 
         $services->set(Toaster::class)
-            ->args([service('request_stack'), $config['convert_flashes']]);
+            ->args([
+                service('request_stack'),
+                $config['convert_flashes'],
+                service('translator')->nullOnInvalid(),
+                $config['flash_translation_domain'],
+            ]);
         $services->alias('bip.toaster', Toaster::class)->public();
 
         $services->set(BipExtension::class)
@@ -87,6 +100,7 @@ final class BipBundle extends AbstractBundle
                     'durations' => $config['durations'],
                     'turbo_confirm' => $config['turbo_confirm'],
                 ],
+                service('translator')->nullOnInvalid(),
             ])
             ->tag('twig.runtime');
     }

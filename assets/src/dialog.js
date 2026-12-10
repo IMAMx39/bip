@@ -1,4 +1,5 @@
 import { Spring } from './spring.js';
+import { label } from './labels.js';
 
 /**
  * Anime un <dialog class="bip-dialog"> natif :
@@ -119,8 +120,8 @@ export function confirm(options) {
     const {
         title,
         message = '',
-        confirmLabel = 'Confirmer',
-        cancelLabel = 'Annuler',
+        confirmLabel = label('confirm'),
+        cancelLabel = label('cancel'),
         danger = false,
         trigger = null,
     } = options;

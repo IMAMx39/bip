@@ -12,7 +12,7 @@
     data-controller="imamx95--bip--toaster"
     data-imamx95--bip--toaster-options-value="{{ options|json_encode }}"
     aria-live="polite"
-    aria-label="Notifications"
+    aria-label="{{ options.labels.notifications }}"
 ></section>
 {% if payload is not empty %}
     <template data-bip-payload="{{ payload|json_encode }}"></template>

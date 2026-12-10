@@ -1,4 +1,6 @@
-import { Toaster, AnimatedDialog, confirm, setActiveToaster, toast } from './assets/src/index.js';
+import { Toaster, AnimatedDialog, confirm, setActiveToaster, setLabels, toast } from './assets/src/index.js';
+
+setLabels({ close: 'Fermer', dismiss: 'Masquer', confirm: 'Confirmer', cancel: 'Annuler', confirmTitle: 'Confirmer ?' });
 
 const $ = (selector) => document.querySelector(selector);
 

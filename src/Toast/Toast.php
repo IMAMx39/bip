@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Imamx95\Bip\Toast;
 
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\Contracts\Translation\TranslatorTrait;
+
 /**
  * Toast immuable : chaque méthode "with" renvoie une nouvelle instance.
  *
@@ -11,57 +15,63 @@ namespace Imamx95\Bip\Toast;
  *         ->description('Envoyée à compta@client.fr')
  *         ->action('Ouvrir', '/factures/118')
  *         ->id('invoice-118');
+ *
+ * Le titre et la description acceptent un message traduisible :
+ *
+ *     Toast::success(new TranslatableMessage('invoice.validated', ['%number%' => 'FA-118']))
  */
 final class Toast
 {
-    private ?string $description = null;
+    private string|TranslatableInterface|null $description = null;
     private ?string $id = null;
     private ?int $duration = null;
     private bool $durationSet = false;
+
+    private static ?TranslatorInterface $fallbackTranslator = null;
 
     /** @var list<ToastAction> */
     private array $actions = [];
 
     private function __construct(
         private readonly ToastType $type,
-        private readonly string $title,
+        private readonly string|TranslatableInterface $title,
     ) {
-        if ('' === trim($title)) {
+        if (\is_string($title) && '' === trim($title)) {
             throw new \InvalidArgumentException('Le titre d\'un toast ne peut pas être vide.');
         }
     }
 
-    public static function create(ToastType $type, string $title): self
+    public static function create(ToastType $type, string|TranslatableInterface $title): self
     {
         return new self($type, $title);
     }
 
-    public static function success(string $title): self
+    public static function success(string|TranslatableInterface $title): self
     {
         return new self(ToastType::Success, $title);
     }
 
-    public static function error(string $title): self
+    public static function error(string|TranslatableInterface $title): self
     {
         return new self(ToastType::Error, $title);
     }
 
-    public static function warning(string $title): self
+    public static function warning(string|TranslatableInterface $title): self
     {
         return new self(ToastType::Warning, $title);
     }
 
-    public static function info(string $title): self
+    public static function info(string|TranslatableInterface $title): self
     {
         return new self(ToastType::Info, $title);
     }
 
-    public static function loading(string $title): self
+    public static function loading(string|TranslatableInterface $title): self
     {
         return new self(ToastType::Loading, $title);
     }
 
-    public function description(?string $description): self
+    public function description(string|TranslatableInterface|null $description): self
     {
         $clone = clone $this;
         $clone->description = $description;
@@ -115,20 +125,29 @@ final class Toast
         return $this->type;
     }
 
-    public function getTitle(): string
+    public function getTitle(): string|TranslatableInterface
     {
         return $this->title;
     }
 
+    public function getDescription(): string|TranslatableInterface|null
+    {
+        return $this->description;
+    }
+
     /**
+     * Données envoyées au navigateur. Les messages traduisibles sont traduits avec $translator ;
+     * sans traducteur, seuls leurs paramètres sont remplacés.
+     *
      * @return array{type: string, title: string, description?: string, id?: string, duration?: int|null, actions?: list<array{label: string, url: string}>}
      */
-    public function toArray(): array
+    public function toArray(?TranslatorInterface $translator = null, ?string $locale = null): array
     {
-        $data = ['type' => $this->type->value, 'title' => $this->title];
+        $data = ['type' => $this->type->value, 'title' => self::text($this->title, $translator, $locale)];
 
-        if (null !== $this->description && '' !== $this->description) {
-            $data['description'] = $this->description;
+        $description = null === $this->description ? '' : self::text($this->description, $translator, $locale);
+        if ('' !== $description) {
+            $data['description'] = $description;
         }
         if (null !== $this->id) {
             $data['id'] = $this->id;
@@ -169,5 +188,24 @@ final class Toast
         }
 
         return $toast;
+    }
+
+    private static function text(string|TranslatableInterface $message, ?TranslatorInterface $translator, ?string $locale): string
+    {
+        if (\is_string($message)) {
+            return $message;
+        }
+
+        return $message->trans($translator ?? self::fallbackTranslator(), $locale);
+    }
+
+    /**
+     * Sans composant Translation : remplace seulement les paramètres (comportement du TranslatorTrait).
+     */
+    private static function fallbackTranslator(): TranslatorInterface
+    {
+        return self::$fallbackTranslator ??= new class implements TranslatorInterface {
+            use TranslatorTrait;
+        };
     }
 }

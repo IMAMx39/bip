@@ -13,6 +13,9 @@ use Symfony\Component\HttpFoundation\Response;
  *     return ToastStream::response(Toast::success('Enregistré'));
  *
  * Ou, dans un template *.stream.html.twig existant : {{ bip_toast_stream(toast) }}
+ *
+ * Les méthodes statiques ne traduisent pas les messages traduisibles (seuls leurs paramètres
+ * sont remplacés) : pour cela, utilisez $this->toastStream() (ToastTrait) ou Toaster::streamResponse().
  */
 final class ToastStream
 {
@@ -21,12 +24,25 @@ final class ToastStream
 
     public static function render(Toast ...$toasts): string
     {
-        if ([] === $toasts) {
+        return self::renderPayloads(array_map(static fn (Toast $t): array => $t->toArray(), $toasts));
+    }
+
+    public static function response(Toast ...$toasts): Response
+    {
+        return self::createResponse(self::render(...$toasts));
+    }
+
+    /**
+     * @param array<array<string, mixed>> $payloads toasts déjà normalisés (Toast::toArray())
+     */
+    public static function renderPayloads(array $payloads): string
+    {
+        if ([] === $payloads) {
             return '';
         }
 
         $json = json_encode(
-            array_map(static fn (Toast $t): array => $t->toArray(), $toasts),
+            array_values($payloads),
             \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES,
         );
 
@@ -37,8 +53,11 @@ final class ToastStream
         );
     }
 
-    public static function response(Toast ...$toasts): Response
+    /**
+     * @internal
+     */
+    public static function createResponse(string $stream): Response
     {
-        return new Response(self::render(...$toasts), Response::HTTP_OK, ['Content-Type' => self::MIME_TYPE]);
+        return new Response($stream, Response::HTTP_OK, ['Content-Type' => self::MIME_TYPE]);
     }
 }

@@ -1,6 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 import { Toaster } from '../toaster.js';
 import { confirm } from '../dialog.js';
+import { label } from '../labels.js';
 import { setActiveToaster, watchPayloads } from '../index.js';
 
 /**
@@ -40,7 +41,7 @@ function installTurboConfirm() {
     const method = (message, element, submitter) => confirm({
         title: message,
         message: element?.dataset?.turboConfirmMessage ?? '',
-        confirmLabel: element?.dataset?.turboConfirmLabel ?? 'Confirmer',
+        confirmLabel: element?.dataset?.turboConfirmLabel ?? label('confirm'),
         danger: element?.dataset?.turboConfirmDanger !== undefined,
         trigger: submitter ?? element ?? null,
     });
