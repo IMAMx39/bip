@@ -1,0 +1,122 @@
+import { Toaster, AnimatedDialog, confirm, setActiveToaster, toast } from './assets/src/index.js';
+
+const $ = (selector) => document.querySelector(selector);
+
+// --- Toaster et réglages ------------------------------------------------------
+const toaster = new Toaster($('#bip-toaster'));
+setActiveToaster(toaster);
+
+const settings = { position: 'bottom-right', spring: { stiffness: 380, damping: 30 } };
+const applySettings = () => toaster.configure(settings);
+
+$('#position').addEventListener('change', (e) => {
+    toast.clear();
+    settings.position = e.target.value;
+    applySettings();
+    toast.info('Position modifiée', { description: e.target.selectedOptions[0].textContent });
+});
+
+for (const key of ['stiffness', 'damping']) {
+    $(`#${key}`).addEventListener('input', (e) => {
+        settings.spring[key] = Number(e.target.value);
+        $(`#${key}-out`).textContent = e.target.value;
+        applySettings();
+    });
+}
+
+// --- Thème --------------------------------------------------------------------
+$('#theme').addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('bip-theme', next);
+});
+
+// --- Copier la commande -------------------------------------------------------
+document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+    try {
+        await navigator.clipboard.writeText(button.dataset.copy);
+        toast.success('Copié dans le presse-papiers', { id: 'copy', description: button.dataset.copy });
+    } catch {
+        toast.error('Copie impossible', { id: 'copy', description: 'Sélectionnez la commande à la main.' });
+    }
+}));
+
+// --- Toasts -------------------------------------------------------------------
+const samples = {
+    success: ['Commande enregistrée', 'BC-2026-0412 · 3 lignes'],
+    error: ['Synchronisation échouée', 'Le terminal n\'a pas répondu.'],
+    warning: ['Stock bas', 'Il reste 4 unités de ART-1188.'],
+    info: ['Nouvelle version disponible', ''],
+};
+
+document.querySelectorAll('[data-type]').forEach((button) => button.addEventListener('click', () => {
+    const [title, description] = samples[button.dataset.type];
+    toast({ type: button.dataset.type, title, description });
+}));
+
+$('#morph').addEventListener('click', () => {
+    const id = toast.loading('Enregistrement…', { id: `save-${Date.now()}` });
+    setTimeout(() => toast.success('Facture FA-2026-118 validée', {
+        id,
+        description: 'Envoyée à compta@client.fr',
+        actions: [{ label: 'Ouvrir', url: '#demo' }],
+    }), 1400);
+});
+
+$('#undo').addEventListener('click', () => toast.info('3 lignes supprimées', {
+    actions: [{ label: 'Annuler', onClick: () => toast.success('Lignes restaurées') }],
+}));
+
+$('#burst').addEventListener('click', () => {
+    const types = ['success', 'info', 'warning', 'error', 'success', 'info'];
+    types.forEach((type, i) => setTimeout(() => {
+        const [title, description] = samples[type];
+        toast({ type, title, description });
+    }, i * 120));
+});
+
+$('#clear').addEventListener('click', () => toast.clear());
+
+// --- Dialogues ----------------------------------------------------------------
+$('#confirm').addEventListener('click', async (e) => {
+    const ok = await confirm({
+        title: 'Valider la facture ?',
+        message: 'Elle ne pourra plus être modifiée.',
+        confirmLabel: 'Valider',
+        trigger: e.currentTarget,
+    });
+    if (ok) toast.success('Facture validée');
+});
+
+$('#danger').addEventListener('click', async (e) => {
+    const ok = await confirm({
+        title: 'Supprimer le client ?',
+        message: 'Ses 42 devis seront supprimés.',
+        confirmLabel: 'Supprimer',
+        danger: true,
+        trigger: e.currentTarget,
+    });
+    toast.info(ok ? 'Client supprimé' : 'Suppression annulée');
+});
+
+const contact = new AnimatedDialog($('#contact'));
+$('#open-dialog').addEventListener('click', (e) => contact.open(e.currentTarget));
+$('#contact').addEventListener('bip:dialog:close', (e) => {
+    if (e.detail.returnValue === 'save') toast.success('Contact créé');
+});
+
+// --- Onglets de code ----------------------------------------------------------
+document.querySelectorAll('[data-tab]').forEach((tab) => tab.addEventListener('click', () => {
+    document.querySelectorAll('[data-tab]').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+    document.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== tab.dataset.tab; });
+}));
+
+// --- Accueil ------------------------------------------------------------------
+setTimeout(() => {
+    const id = toast.loading('Chargement de Bip…', { id: 'welcome' });
+    setTimeout(() => toast.success('Bienvenue sur Bip', {
+        id,
+        description: 'Cliquez sur les boutons de la démo.',
+        actions: [{ label: 'Voir la démo', url: '#demo' }],
+    }), 1100);
+}, 500);
