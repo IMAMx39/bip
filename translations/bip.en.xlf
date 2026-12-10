@@ -26,6 +26,34 @@
                 <source>bip.notifications</source>
                 <target>Notifications</target>
             </trans-unit>
+            <trans-unit id="bip.error.server">
+                <source>bip.error.server</source>
+                <target>Something went wrong. Please try again.</target>
+            </trans-unit>
+            <trans-unit id="bip.error.network">
+                <source>bip.error.network</source>
+                <target>Unable to reach the server.</target>
+            </trans-unit>
+            <trans-unit id="bip.error.session_expired">
+                <source>bip.error.session_expired</source>
+                <target>Your session has expired.</target>
+            </trans-unit>
+            <trans-unit id="bip.error.login">
+                <source>bip.error.login</source>
+                <target>Log in again</target>
+            </trans-unit>
+            <trans-unit id="bip.error.forbidden">
+                <source>bip.error.forbidden</source>
+                <target>You are not allowed to do this.</target>
+            </trans-unit>
+            <trans-unit id="bip.offline">
+                <source>bip.offline</source>
+                <target>You are offline.</target>
+            </trans-unit>
+            <trans-unit id="bip.online">
+                <source>bip.online</source>
+                <target>Back online.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

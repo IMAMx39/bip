@@ -7,11 +7,13 @@ namespace Imamx95\Bip\Tests\Integration\Fixtures;
 use Imamx95\Bip\BipBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
+use Symfony\Bundle\MercureBundle\MercureBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Imamx95\Bip\Tests\Integration\Fixtures\Controller\ToastController;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\UX\StimulusBundle\StimulusBundle;
 use Symfony\UX\TwigComponent\TwigComponentBundle;
 
@@ -22,10 +24,12 @@ final class TestKernel extends Kernel
     /**
      * @param array<string, mixed> $bipConfig
      * @param array<string, mixed> $frameworkConfig ajouts à la configuration de FrameworkBundle
+     * @param array<string, mixed>|null $mercureConfig configuration de MercureBundle ; null = bundle absent
      */
     public function __construct(
         private readonly array $bipConfig = [],
         private readonly array $frameworkConfig = [],
+        private readonly ?array $mercureConfig = null,
     )
     {
         parent::__construct('test', true);
@@ -38,6 +42,10 @@ final class TestKernel extends Kernel
         yield new TwigComponentBundle();
         yield new StimulusBundle();
         yield new BipBundle();
+
+        if (null !== $this->mercureConfig) {
+            yield new MercureBundle();
+        }
     }
 
     public function getProjectDir(): string
@@ -48,7 +56,7 @@ final class TestKernel extends Kernel
     public function getCacheDir(): string
     {
         // Le chemin du projet évite de réutiliser le cache d'une autre copie (autre version de Symfony)
-        return sys_get_temp_dir().'/bip-tests/'.md5(__DIR__.serialize($this->bipConfig).serialize($this->frameworkConfig)).'/cache';
+        return sys_get_temp_dir().'/bip-tests/'.md5(__DIR__.serialize($this->bipConfig).serialize($this->frameworkConfig).serialize($this->mercureConfig)).'/cache';
     }
 
     public function getLogDir(): string
@@ -77,6 +85,12 @@ final class TestKernel extends Kernel
             ->autoconfigure()
             ->public()
             ->tag('controller.service_arguments');
+
+        if (null !== $this->mercureConfig) {
+            $container->extension('mercure', $this->mercureConfig);
+            // Remplace SecurityBundle : les tests y placent l'utilisateur connecté
+            $container->services()->set('security.token_storage', TokenStorage::class)->public();
+        }
 
         if ([] !== $this->bipConfig) {
             $container->extension('bip', $this->bipConfig);

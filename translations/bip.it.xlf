@@ -26,6 +26,34 @@
                 <source>bip.notifications</source>
                 <target>Notifiche</target>
             </trans-unit>
+            <trans-unit id="bip.error.server">
+                <source>bip.error.server</source>
+                <target>Si è verificato un errore. Riprova.</target>
+            </trans-unit>
+            <trans-unit id="bip.error.network">
+                <source>bip.error.network</source>
+                <target>Impossibile raggiungere il server.</target>
+            </trans-unit>
+            <trans-unit id="bip.error.session_expired">
+                <source>bip.error.session_expired</source>
+                <target>La sessione è scaduta.</target>
+            </trans-unit>
+            <trans-unit id="bip.error.login">
+                <source>bip.error.login</source>
+                <target>Accedi di nuovo</target>
+            </trans-unit>
+            <trans-unit id="bip.error.forbidden">
+                <source>bip.error.forbidden</source>
+                <target>Non hai l'autorizzazione per farlo.</target>
+            </trans-unit>
+            <trans-unit id="bip.offline">
+                <source>bip.offline</source>
+                <target>Sei offline.</target>
+            </trans-unit>
+            <trans-unit id="bip.online">
+                <source>bip.online</source>
+                <target>Connessione ripristinata.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

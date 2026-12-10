@@ -26,6 +26,34 @@
                 <source>bip.notifications</source>
                 <target>Benachrichtigungen</target>
             </trans-unit>
+            <trans-unit id="bip.error.server">
+                <source>bip.error.server</source>
+                <target>Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.</target>
+            </trans-unit>
+            <trans-unit id="bip.error.network">
+                <source>bip.error.network</source>
+                <target>Der Server ist nicht erreichbar.</target>
+            </trans-unit>
+            <trans-unit id="bip.error.session_expired">
+                <source>bip.error.session_expired</source>
+                <target>Ihre Sitzung ist abgelaufen.</target>
+            </trans-unit>
+            <trans-unit id="bip.error.login">
+                <source>bip.error.login</source>
+                <target>Erneut anmelden</target>
+            </trans-unit>
+            <trans-unit id="bip.error.forbidden">
+                <source>bip.error.forbidden</source>
+                <target>Dazu sind Sie nicht berechtigt.</target>
+            </trans-unit>
+            <trans-unit id="bip.offline">
+                <source>bip.offline</source>
+                <target>Sie sind offline.</target>
+            </trans-unit>
+            <trans-unit id="bip.online">
+                <source>bip.online</source>
+                <target>Wieder online.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

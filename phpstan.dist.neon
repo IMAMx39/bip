@@ -2,8 +2,9 @@ parameters:
     level: 8
     paths:
         - src
-        # Utilise BipAssertionsTrait : sans lui, PHPStan n'analyse pas le trait
+        # Utilisent BipAssertionsTrait et LiveToastTrait : sans eux, PHPStan n'analyse pas ces traits
         - tests/Integration/BipAssertionsTest.php
+        - tests/Unit/LiveToastTraitTest.php
     ignoreErrors:
         # Trait fourni aux applications : il n'est utilisé que dans leurs contrôleurs (couvert par ToastTraitTest)
         - identifier: trait.unused

@@ -2,7 +2,9 @@ import { Controller } from '@hotwired/stimulus';
 import { Toaster } from '../toaster.js';
 import { confirm } from '../dialog.js';
 import { label } from '../labels.js';
-import { setActiveToaster, watchPayloads } from '../index.js';
+import { installAutoErrors } from '../auto_errors.js';
+import { syncMercure } from '../mercure.js';
+import { setActiveToaster, toast, watchPayloads } from '../index.js';
 
 /**
  * Posé par {{ bip_toaster() }} sur le conteneur des toasts.
@@ -25,6 +27,9 @@ export default class extends Controller {
         if (this.optionsValue.turboConfirm) {
             installTurboConfirm();
         }
+
+        installAutoErrors(this.optionsValue.autoErrors, toast);
+        syncMercure(this.element, this.optionsValue.mercure, toast);
     }
 
     optionsValueChanged() {

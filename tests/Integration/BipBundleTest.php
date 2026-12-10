@@ -22,14 +22,15 @@ final class BipBundleTest extends TestCase
     /**
      * @param array<string, mixed> $config
      * @param array<string, mixed> $framework
+     * @param array<string, mixed>|null $mercure
      */
-    private function boot(array $config = [], array $framework = []): ContainerInterface
+    private function boot(array $config = [], array $framework = [], ?array $mercure = null): ContainerInterface
     {
-        $this->kernel = new TestKernel($config, $framework);
+        $this->kernel = new TestKernel($config, $framework, $mercure);
         $this->kernel->boot();
         $container = $this->kernel->getContainer()->get('test.service_container');
 
-        $request = new Request();
+        $request = Request::create('http://localhost/');
         $request->setSession(new Session(new MockArraySessionStorage()));
         $container->get('request_stack')->push($request);
 
@@ -238,5 +239,67 @@ final class BipBundleTest extends TestCase
         preg_match('#"token":"([^"]+)"#', $html, $m);
         $manager = $container->get('security.csrf.token_manager');
         self::assertTrue($manager->isTokenValid(new \Symfony\Component\Security\Csrf\CsrfToken('restore-42', $m[1])));
+    }
+
+    public function testAutoErrorsAreEnabledByDefault(): void
+    {
+        $html = html_entity_decode($this->render($this->boot(), '{{ bip_toaster() }}'), \ENT_QUOTES);
+
+        self::assertStringContainsString('"autoErrors":{"serverError":true,"network":true,"forbidden":true,"sessionExpired":true,"loginUrl":null,"offline":true}', $html);
+        self::assertStringContainsString('"sessionExpired":"Your session has expired."', $html);
+        self::assertStringContainsString('"mercure":false', $html);
+    }
+
+    public function testAutoErrorsCanBeConfiguredOrDisabled(): void
+    {
+        $html = html_entity_decode($this->render(
+            $this->boot(['auto_errors' => ['offline' => false, 'login_route' => 'page']]),
+            '{{ bip_toaster() }}',
+        ), \ENT_QUOTES);
+        self::assertStringContainsString('"loginUrl":"\/page","offline":false', $html);
+
+        $this->kernel->shutdown();
+        $html = html_entity_decode($this->render($this->boot(['auto_errors' => false]), '{{ bip_toaster() }}'), \ENT_QUOTES);
+        self::assertStringContainsString('"autoErrors":false', $html);
+    }
+
+    public function testMercureSubscriptionForTheLoggedInUser(): void
+    {
+        $container = $this->boot(
+            ['mercure' => ['topic' => 'app/{user}/toasts']],
+            [],
+            ['hubs' => ['default' => ['url' => 'http://localhost/.well-known/mercure', 'jwt' => ['secret' => str_repeat('s', 32), 'subscribe' => '*']]]],
+        );
+        $container->get('security.token_storage')->setToken(new \Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken(
+            new \Symfony\Component\Security\Core\User\InMemoryUser('imam@exemple.fr', null, ['ROLE_USER']),
+            'main',
+            ['ROLE_USER'],
+        ));
+
+        $html = html_entity_decode($this->render($container, '{{ bip_toaster() }}'), \ENT_QUOTES);
+
+        self::assertStringContainsString('"mercure":{"hub":"http:\/\/localhost\/.well-known\/mercure","topic":"app\/imam%40exemple.fr\/toasts"}', $html);
+        $cookies = $container->get('request_stack')->getCurrentRequest()->attributes->get('_mercure_authorization_cookies');
+        self::assertNotEmpty($cookies, 'Le cookie d\'autorisation Mercure doit être préparé pour la réponse.');
+        self::assertInstanceOf(\Imamx95\Bip\Mercure\ToastPublisher::class, $container->get('bip.toast_publisher'));
+    }
+
+    public function testNoMercureSubscriptionForAnonymousUsers(): void
+    {
+        $container = $this->boot(
+            ['mercure' => true],
+            [],
+            ['hubs' => ['default' => ['url' => 'http://localhost/.well-known/mercure', 'jwt' => ['secret' => str_repeat('s', 32)]]]],
+        );
+
+        $html = html_entity_decode($this->render($container, '{{ bip_toaster() }}'), \ENT_QUOTES);
+
+        self::assertStringContainsString('"mercure":false', $html);
+    }
+
+    public function testMercureTopicMustContainTheUser(): void
+    {
+        $this->expectException(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);
+        $this->boot(['mercure' => ['topic' => 'bip/toasts']]);
     }
 }

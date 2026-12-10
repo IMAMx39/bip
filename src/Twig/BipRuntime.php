@@ -4,9 +4,15 @@ declare(strict_types=1);
 
 namespace Imamx95\Bip\Twig;
 
+use Imamx95\Bip\Mercure\ToastPublisher;
 use Imamx95\Bip\Toast\Toast;
 use Imamx95\Bip\Toast\Toaster;
 use Imamx95\Bip\Turbo\ToastStream;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Mercure\Authorization;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 use Twig\Extension\RuntimeExtensionInterface;
@@ -27,16 +33,28 @@ final class BipRuntime implements RuntimeExtensionInterface
         'cancel' => ['bip.cancel', 'Cancel'],
         'confirmTitle' => ['bip.confirm_title', 'Confirm?'],
         'notifications' => ['bip.notifications', 'Notifications'],
+        'serverError' => ['bip.error.server', 'Something went wrong. Please try again.'],
+        'networkError' => ['bip.error.network', 'Unable to reach the server.'],
+        'sessionExpired' => ['bip.error.session_expired', 'Your session has expired.'],
+        'login' => ['bip.error.login', 'Log in again'],
+        'forbidden' => ['bip.error.forbidden', 'You are not allowed to do this.'],
+        'offline' => ['bip.offline', 'You are offline.'],
+        'online' => ['bip.online', 'Back online.'],
     ];
 
     /**
-     * @param array{position: string, max_visible: int, durations: array<string, int|null>, turbo_confirm: bool} $options
+     * @param array{position: string, max_visible: int, durations: array<string, int|null>, turbo_confirm: bool, auto_errors?: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool}} $options
      */
     public function __construct(
         private readonly Environment $twig,
         private readonly Toaster $toaster,
         private readonly array $options,
         private readonly ?TranslatorInterface $translator = null,
+        private readonly ?UrlGeneratorInterface $urlGenerator = null,
+        private readonly ?ToastPublisher $publisher = null,
+        private readonly ?TokenStorageInterface $tokenStorage = null,
+        private readonly ?Authorization $mercureAuthorization = null,
+        private readonly ?RequestStack $requestStack = null,
     ) {
     }
 
@@ -58,6 +76,8 @@ final class BipRuntime implements RuntimeExtensionInterface
                 'durations' => $this->options['durations'],
                 'turboConfirm' => $this->options['turbo_confirm'],
                 'labels' => $this->labels(),
+                'autoErrors' => $this->autoErrors(),
+                'mercure' => $this->mercureSubscription(),
             ],
             'payload' => array_map(static fn (Toast $t): array => $t->toArray(), $this->toaster->consume()),
         ]);
@@ -86,6 +106,55 @@ final class BipRuntime implements RuntimeExtensionInterface
 
         // Langue sans catalogue Bip et sans langue de repli : le traducteur renvoie la clé
         return $label === $key ? $default : $label;
+    }
+
+    /**
+     * Abonnement de l'utilisateur connecté à son topic Mercure privé (cookie d'autorisation compris).
+     *
+     * @return array{hub: string, topic: string}|false
+     */
+    private function mercureSubscription(): array|false
+    {
+        $user = $this->tokenStorage?->getToken()?->getUser();
+        if (null === $this->publisher || !$user instanceof UserInterface) {
+            return false;
+        }
+
+        $topic = $this->publisher->topicFor($user);
+        $request = $this->requestStack?->getCurrentRequest();
+        if (null !== $request && null !== $this->mercureAuthorization) {
+            $this->mercureAuthorization->setCookie($request, [$topic], [], [], $this->publisher->getHubName());
+        }
+
+        return ['hub' => $this->publisher->getPublicUrl(), 'topic' => $topic];
+    }
+
+    /**
+     * @return array{serverError: bool, network: bool, forbidden: bool, sessionExpired: bool, loginUrl: string|null, offline: bool}|false
+     */
+    private function autoErrors(): array|false
+    {
+        $config = $this->options['auto_errors'] ?? null;
+        if (null === $config || !$config['enabled']) {
+            return false;
+        }
+
+        $loginUrl = null;
+        if (null !== $config['login_route']) {
+            if (null === $this->urlGenerator) {
+                throw new \LogicException('bip.auto_errors.login_route demande le composant Routing.');
+            }
+            $loginUrl = $this->urlGenerator->generate($config['login_route']);
+        }
+
+        return [
+            'serverError' => $config['server_error'],
+            'network' => $config['network'],
+            'forbidden' => $config['forbidden'],
+            'sessionExpired' => $config['session_expired'],
+            'loginUrl' => $loginUrl,
+            'offline' => $config['offline'],
+        ];
     }
 
     /**

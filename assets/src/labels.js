@@ -11,6 +11,13 @@
  *   cancel: string,
  *   confirmTitle: string,
  *   notifications: string,
+ *   serverError: string,
+ *   networkError: string,
+ *   sessionExpired: string,
+ *   login: string,
+ *   forbidden: string,
+ *   offline: string,
+ *   online: string,
  * }} Labels
  */
 
@@ -22,6 +29,13 @@ export const DEFAULT_LABELS = Object.freeze({
     cancel: 'Cancel',
     confirmTitle: 'Confirm?',
     notifications: 'Notifications',
+    serverError: 'Something went wrong. Please try again.',
+    networkError: 'Unable to reach the server.',
+    sessionExpired: 'Your session has expired.',
+    login: 'Log in again',
+    forbidden: 'You are not allowed to do this.',
+    offline: 'You are offline.',
+    online: 'Back online.',
 });
 
 /** @type {Labels} */

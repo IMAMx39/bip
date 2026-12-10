@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Imamx95\Bip;
 
+use Imamx95\Bip\Mercure\ToastPublisher;
 use Imamx95\Bip\Toast\Toaster;
 use Imamx95\Bip\Twig\BipExtension;
 use Imamx95\Bip\Twig\BipRuntime;
@@ -12,6 +13,8 @@ use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Symfony\Component\Mercure\Authorization;
+use Symfony\Component\Mercure\HubRegistry;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
@@ -56,6 +59,30 @@ final class BipBundle extends AbstractBundle
             ->defaultTrue()
             ->info('Remplacer la boîte confirm() du navigateur par le dialogue Bip pour data-turbo-confirm.');
 
+        $autoErrors = $children->arrayNode('auto_errors')
+            ->info('Toasts d\'erreur automatiques pour les formulaires et frames Turbo, et la connexion réseau.')
+            ->canBeDisabled()
+            ->children();
+        $autoErrors->booleanNode('server_error')->defaultTrue()->info('Réponse 5xx : « Une erreur est survenue ».');
+        $autoErrors->booleanNode('network')->defaultTrue()->info('Requête impossible : « Connexion au serveur impossible ».');
+        $autoErrors->booleanNode('forbidden')->defaultTrue()->info('Réponse 403 : « Vous n\'avez pas l\'autorisation ».');
+        $autoErrors->booleanNode('session_expired')->defaultTrue()->info('Réponse 401 : « Votre session a expiré ».');
+        $autoErrors->scalarNode('login_route')->defaultNull()->info('Route de connexion : ajoute un bouton « Se reconnecter » au toast de session expirée.');
+        $autoErrors->booleanNode('offline')->defaultTrue()->info('Hors ligne / retour en ligne.');
+
+        $mercure = $children->arrayNode('mercure')
+            ->info('Toasts en temps réel via Mercure (symfony/mercure-bundle) : ToastPublisher et abonnement automatique.')
+            ->canBeEnabled()
+            ->children();
+        $mercure->scalarNode('topic')
+            ->defaultValue('bip/toasts/{user}')
+            ->info('Topic privé de chaque utilisateur ; {user} est remplacé par son identifiant.')
+            ->validate()
+                ->ifTrue(static fn (mixed $v): bool => !\is_string($v) || !str_contains($v, ToastPublisher::USER_PLACEHOLDER))
+                ->thenInvalid('Le topic doit contenir {user}, %s donné.')
+            ->end();
+        $mercure->scalarNode('hub')->defaultNull()->info('Nom du hub Mercure ; null = hub par défaut.');
+
         $durations = $children->arrayNode('durations')
             ->info('Durée d\'affichage par type, en millisecondes. null = jusqu\'à fermeture.')
             ->addDefaultsIfNotSet()
@@ -72,7 +99,7 @@ final class BipBundle extends AbstractBundle
     }
 
     /**
-     * @param array{position: string, max_visible: int, convert_flashes: bool, flash_translation_domain: string|null, turbo_confirm: bool, durations: array<string, int|null>} $config
+     * @param array{position: string, max_visible: int, convert_flashes: bool, flash_translation_domain: string|null, turbo_confirm: bool, auto_errors: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool}, mercure: array{enabled: bool, topic: string, hub: string|null}, durations: array<string, int|null>} $config
      */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
@@ -88,6 +115,21 @@ final class BipBundle extends AbstractBundle
             ]);
         $services->alias('bip.toaster', Toaster::class)->public();
 
+        if ($config['mercure']['enabled']) {
+            if (!class_exists(HubRegistry::class)) {
+                throw new \LogicException('bip.mercure demande Mercure : composer require symfony/mercure-bundle');
+            }
+
+            $services->set(ToastPublisher::class)
+                ->args([
+                    service(HubRegistry::class),
+                    service(Toaster::class),
+                    $config['mercure']['topic'],
+                    $config['mercure']['hub'],
+                ]);
+            $services->alias('bip.toast_publisher', ToastPublisher::class)->public();
+        }
+
         $services->set(BipExtension::class)
             ->tag('twig.extension');
 
@@ -100,8 +142,14 @@ final class BipBundle extends AbstractBundle
                     'max_visible' => $config['max_visible'],
                     'durations' => $config['durations'],
                     'turbo_confirm' => $config['turbo_confirm'],
+                    'auto_errors' => $config['auto_errors'],
                 ],
                 service('translator')->nullOnInvalid(),
+                service('router')->nullOnInvalid(),
+                service(ToastPublisher::class)->nullOnInvalid(),
+                service('security.token_storage')->nullOnInvalid(),
+                service(Authorization::class)->nullOnInvalid(),
+                service('request_stack'),
             ])
             ->tag('twig.runtime');
     }

@@ -26,6 +26,34 @@
                 <source>bip.notifications</source>
                 <target>Notifications</target>
             </trans-unit>
+            <trans-unit id="bip.error.server">
+                <source>bip.error.server</source>
+                <target>Une erreur est survenue. Réessayez.</target>
+            </trans-unit>
+            <trans-unit id="bip.error.network">
+                <source>bip.error.network</source>
+                <target>Connexion au serveur impossible.</target>
+            </trans-unit>
+            <trans-unit id="bip.error.session_expired">
+                <source>bip.error.session_expired</source>
+                <target>Votre session a expiré.</target>
+            </trans-unit>
+            <trans-unit id="bip.error.login">
+                <source>bip.error.login</source>
+                <target>Se reconnecter</target>
+            </trans-unit>
+            <trans-unit id="bip.error.forbidden">
+                <source>bip.error.forbidden</source>
+                <target>Vous n'avez pas l'autorisation de faire cela.</target>
+            </trans-unit>
+            <trans-unit id="bip.offline">
+                <source>bip.offline</source>
+                <target>Vous êtes hors ligne.</target>
+            </trans-unit>
+            <trans-unit id="bip.online">
+                <source>bip.online</source>
+                <target>Connexion rétablie.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

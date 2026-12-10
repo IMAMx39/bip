@@ -26,6 +26,34 @@
                 <source>bip.notifications</source>
                 <target>Notificações</target>
             </trans-unit>
+            <trans-unit id="bip.error.server">
+                <source>bip.error.server</source>
+                <target>Ocorreu um erro. Tente novamente.</target>
+            </trans-unit>
+            <trans-unit id="bip.error.network">
+                <source>bip.error.network</source>
+                <target>Não foi possível contactar o servidor.</target>
+            </trans-unit>
+            <trans-unit id="bip.error.session_expired">
+                <source>bip.error.session_expired</source>
+                <target>A sua sessão expirou.</target>
+            </trans-unit>
+            <trans-unit id="bip.error.login">
+                <source>bip.error.login</source>
+                <target>Iniciar sessão novamente</target>
+            </trans-unit>
+            <trans-unit id="bip.error.forbidden">
+                <source>bip.error.forbidden</source>
+                <target>Não tem permissão para fazer isto.</target>
+            </trans-unit>
+            <trans-unit id="bip.offline">
+                <source>bip.offline</source>
+                <target>Está offline.</target>
+            </trans-unit>
+            <trans-unit id="bip.online">
+                <source>bip.online</source>
+                <target>Ligação restabelecida.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

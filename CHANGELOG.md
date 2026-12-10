@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3 (en développement, branche feat/v0.3)
+
+### Ajouts
+
+- **Temps réel (Mercure)** : `ToastPublisher::push($user, $toast, locale: 'fr')` affiche un toast chez un utilisateur depuis un worker Messenger ou une commande. `{{ bip_toaster() }}` abonne l'utilisateur connecté à son topic privé et prépare le cookie d'autorisation. Configuration `bip.mercure` (désactivée par défaut).
+- **Live Components** : `LiveToastTrait` pour afficher un toast depuis une `#[LiveAction]`.
+- **Erreurs automatiques** : toasts pour les réponses 5xx, 401 (session expirée, bouton de reconnexion), 403, les erreurs réseau des formulaires et frames Turbo, et le passage hors ligne. Configuration `bip.auto_errors` (activée par défaut).
+- Nouveaux libellés traduits : `bip.error.*`, `bip.offline`, `bip.online`.
+- `Toaster::normalize()` accepte une langue.
+
+### Changements de comportement
+
+- Les toasts d'erreur automatiques sont **activés par défaut** : `auto_errors: false` pour revenir au comportement de la 0.2.
+
 ## Non publié
 
 ### Ajouts

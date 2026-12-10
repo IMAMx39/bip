@@ -67,9 +67,9 @@ final class Toaster
      *
      * @return array<string, mixed>
      */
-    public function normalize(Toast $toast): array
+    public function normalize(Toast $toast, ?string $locale = null): array
     {
-        return $this->withCsrfTokens($toast)->toArray($this->translator);
+        return $this->withCsrfTokens($toast)->toArray($this->translator, $locale);
     }
 
     /**

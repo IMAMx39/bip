@@ -1,5 +1,6 @@
 import { Toaster } from './toaster.js';
 import { resetLabels } from './labels.js';
+import { uninstallAutoErrors } from './auto_errors.js';
 
 export { Spring, DEFAULT_SPRING, prefersReducedMotion } from './spring.js';
 export { Toaster, normalize, TYPES, DEFAULT_OPTIONS } from './toaster.js';
@@ -161,4 +162,5 @@ export function resetForTests() {
     active = null;
     pending.length = 0;
     resetLabels();
+    uninstallAutoErrors();
 }

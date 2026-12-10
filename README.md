@@ -36,6 +36,9 @@ Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes
 - [Alertes](#alertes)
 - [Dialogues](#dialogues)
 - [Confirmations](#confirmations)
+- [Temps réel (Mercure)](#temps-réel-mercure)
+- [Live Components](#live-components)
+- [Erreurs automatiques](#erreurs-automatiques)
 - [Recettes](#recettes)
 - [Traduction](#traduction)
 - [Tests](#tests)
@@ -457,6 +460,139 @@ if (ok) {
 
 `confirm()` accepte aussi `cancelLabel`, `danger` et `trigger` (l'élément d'où part l'animation).
 
+## Temps réel (Mercure)
+
+Afficher un toast chez un utilisateur **sans qu'il ait fait de requête** : à la fin d'un export lancé
+dans un worker Messenger, d'un import, d'une synchronisation de terminaux…
+
+```bash
+composer require symfony/mercure-bundle
+```
+
+```yaml
+# config/packages/bip.yaml
+bip:
+    mercure: true
+```
+
+```php
+use Imamx95\Bip\Mercure\ToastPublisher;
+use Imamx95\Bip\Toast\Toast;
+use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+
+#[AsMessageHandler]
+final class ExportClientsHandler
+{
+    public function __construct(
+        private readonly ClientExporter $exporter,
+        private readonly UserRepository $users,
+        private readonly ToastPublisher $toasts,
+    ) {
+    }
+
+    public function __invoke(ExportClients $message): void
+    {
+        $url = $this->exporter->run();
+        $user = $this->users->find($message->userId);
+
+        $this->toasts->push(
+            $user,
+            Toast::success('Export prêt')->id('export-'.$message->exportId)->action('Télécharger', $url),
+            locale: $user->getLocale(), // pas de requête dans un worker : langue des messages traduisibles
+        );
+    }
+}
+```
+
+Dans le contrôleur qui lance la tâche, un toast de chargement avec **le même id** se transforme
+en succès à l'arrivée du message :
+
+```php
+$this->toast(Toast::loading('Export en cours…')->id('export-'.$exportId));
+$bus->dispatch(new ExportClients($exportId, $user->getId()));
+```
+
+Fonctionnement :
+
+- `{{ bip_toaster() }}` abonne automatiquement l'utilisateur connecté à **son topic privé**
+  (`bip/toasts/{user}`, `{user}` étant son identifiant) et prépare le cookie d'autorisation Mercure.
+  Personne d'autre ne peut lire ses toasts.
+- La connexion survit aux navigations Turbo ; elle est rouverte si l'utilisateur change.
+- `push()` accepte un `Toast` ou une liste, et un utilisateur (`UserInterface`) ou son identifiant.
+
+À savoir :
+
+- Le hub Mercure doit être sur le même domaine que l'application (par exemple `app.exemple.fr` et `mercure.exemple.fr`) :
+  c'est une condition du cookie d'autorisation.
+- Les actions POST avec jeton CSRF ne sont pas possibles dans `push()` (pas de session dans un worker) :
+  utilisez une action GET.
+- Un utilisateur sans page ouverte ne reçoit rien : Mercure ne garde pas les messages.
+
+```yaml
+bip:
+    mercure:
+        enabled: true
+        topic: 'bip/toasts/{user}'   # doit contenir {user}
+        hub: null                    # nom du hub Mercure ; null = hub par défaut
+```
+
+## Live Components
+
+Depuis une `#[LiveAction]`, avec `LiveToastTrait` :
+
+```php
+use Imamx95\Bip\LiveComponent\LiveToastTrait;
+use Imamx95\Bip\Toast\Toast;
+use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
+use Symfony\UX\LiveComponent\Attribute\LiveAction;
+use Symfony\UX\LiveComponent\DefaultActionTrait;
+
+#[AsLiveComponent]
+final class QuoteLines
+{
+    use DefaultActionTrait;
+    use LiveToastTrait;
+
+    #[LiveAction]
+    public function save(): void
+    {
+        // …
+        $this->toast(Toast::success('Devis enregistré'));
+    }
+}
+```
+
+Le toast arrive avec la réponse du composant, sans rechargement ni JavaScript.
+
+## Erreurs automatiques
+
+Sans rien coder, Bip affiche un toast quand une requête Turbo échoue :
+
+| Situation | Toast |
+|---|---|
+| Réponse 5xx à un formulaire ou une frame Turbo | « Une erreur est survenue. Réessayez. » |
+| Requête impossible (serveur injoignable) | « Connexion au serveur impossible. » |
+| Réponse 401 | « Votre session a expiré. », avec un bouton « Se reconnecter » si `login_route` est défini |
+| Réponse 403 | « Vous n'avez pas l'autorisation de faire cela. » |
+| Passage hors ligne, puis retour | « Vous êtes hors ligne. », puis « Connexion rétablie. » |
+
+Les navigations de page (Turbo Drive) affichent déjà leur page d'erreur : elles sont ignorées pour les erreurs HTTP,
+comme les préchargements de liens. Les erreurs de validation (422) ne déclenchent rien.
+
+```yaml
+bip:
+    auto_errors:
+        server_error: true
+        network: true
+        forbidden: true
+        session_expired: true
+        login_route: app_login   # null par défaut : pas de bouton « Se reconnecter »
+        offline: true
+```
+
+`auto_errors: false` désactive le tout. Les textes sont dans le domaine de traduction `bip`
+(clés `bip.error.*`, `bip.offline`, `bip.online`).
+
 ## Recettes
 
 ### Supprimer avec confirmation, puis afficher un toast
@@ -764,6 +900,17 @@ bip:
     convert_flashes: true    # afficher les addFlash() classiques en toasts
     flash_translation_domain: null  # domaine pour traduire les addFlash(), par exemple messages ; null = pas de traduction
     turbo_confirm: true      # utiliser le dialogue Bip pour data-turbo-confirm
+    auto_errors:             # toasts d'erreur automatiques (false pour tout désactiver)
+        server_error: true
+        network: true
+        forbidden: true
+        session_expired: true
+        login_route: null
+        offline: true
+    mercure:                 # toasts en temps réel (voir Temps réel)
+        enabled: false
+        topic: 'bip/toasts/{user}'
+        hub: null
     durations:               # millisecondes, null = jusqu'à fermeture
         success: 4000
         info: 4000
