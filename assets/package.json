@@ -39,7 +39,8 @@
             }
         },
         "importmap": {
-            "@hotwired/stimulus": "^3.0.0"
+            "@hotwired/stimulus": "^3.0.0",
+            "@imamx95/bip": "path:%PACKAGE%/src/index.js"
         }
     },
     "peerDependencies": {

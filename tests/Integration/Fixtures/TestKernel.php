@@ -41,7 +41,8 @@ final class TestKernel extends Kernel
 
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir().'/bip-tests/'.md5(serialize($this->bipConfig)).'/cache';
+        // Le chemin du projet évite de réutiliser le cache d'une autre copie (autre version de Symfony)
+        return sys_get_temp_dir().'/bip-tests/'.md5(__DIR__.serialize($this->bipConfig)).'/cache';
     }
 
     public function getLogDir(): string

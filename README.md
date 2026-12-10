@@ -39,8 +39,8 @@ Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes
 
 | | Version |
 |---|---|
-| PHP | 8.2 ou plus |
-| Symfony | 7.1 ou plus |
+| PHP | 8.2 ou plus (8.4 ou plus avec Symfony 8) |
+| Symfony | 7.4 LTS ou 8.x |
 | Symfony UX | StimulusBundle et TwigComponent 2.20 ou plus |
 | Assets | AssetMapper |
 | Turbo | facultatif (`symfony/ux-turbo`), pour les Turbo Streams et `data-turbo-confirm` |
@@ -86,9 +86,10 @@ Ensuite, placez le conteneur **une seule fois** dans `templates/base.html.twig`,
 
 C'est tout : vos `addFlash()` s'affichent désormais en toasts.
 
-### API JavaScript (facultatif)
+### API JavaScript
 
-Pour appeler `toast()` ou `confirm()` depuis vos propres scripts, déclarez le module dans `importmap.php` :
+Avec Flex, le module `@imamx95/bip` est ajouté à `importmap.php`, et `import { toast } from '@imamx95/bip'`
+fonctionne directement. Sans Flex, déclarez-le à la main :
 
 ```php
 // importmap.php
