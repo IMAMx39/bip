@@ -93,4 +93,14 @@ final class ToastTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         Toast::loading('Import')->progress(101);
     }
+
+    public function testSoundAndVibration(): void
+    {
+        self::assertSame(['type' => 'error', 'title' => 'Code inconnu', 'sound' => true, 'vibrate' => true], Toast::error('Code inconnu')->sound()->vibrate()->toArray());
+        self::assertSame(['type' => 'info', 'title' => 'Rappel', 'sound' => false, 'vibrate' => false], Toast::info('Rappel')->silent()->toArray());
+        self::assertSame(['type' => 'info', 'title' => 'Rappel'], Toast::info('Rappel')->silent()->sound(null)->vibrate(null)->toArray());
+
+        $restored = Toast::fromArray(['type' => 'error', 'title' => 'Code inconnu', 'sound' => false, 'vibrate' => 'oui']);
+        self::assertSame(['type' => 'error', 'title' => 'Code inconnu', 'sound' => false], $restored->toArray());
+    }
 }

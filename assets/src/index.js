@@ -1,11 +1,13 @@
 import { Toaster } from './toaster.js';
 import { resetLabels } from './labels.js';
 import { uninstallAutoErrors } from './auto_errors.js';
+import { isMuted, resetFeedback, setMuted } from './feedback.js';
 
 export { Spring, DEFAULT_SPRING, prefersReducedMotion } from './spring.js';
 export { Toaster, normalize, TYPES, DEFAULT_OPTIONS } from './toaster.js';
 export { AnimatedDialog, confirm, prompt } from './dialog.js';
 export { setLabels, label, DEFAULT_LABELS } from './labels.js';
+export { configureFeedback, DEFAULT_FEEDBACK } from './feedback.js';
 
 /** @type {Toaster|null} */
 let active = null;
@@ -62,6 +64,15 @@ toast.clear = () => active?.clear();
  * null retire la barre.
  */
 toast.progress = (id, value) => active?.setProgress(id, value);
+
+/**
+ * Coupe (true) ou rétablit (false) son et vibration ; le choix est gardé dans le navigateur.
+ * Sans argument : indique si c'est coupé.
+ */
+toast.mute = (muted) => {
+    if (muted !== undefined) setMuted(muted);
+    return isMuted();
+};
 
 let promiseId = 0;
 
@@ -172,5 +183,6 @@ export function resetForTests() {
     active = null;
     pending.length = 0;
     resetLabels();
+    resetFeedback();
     uninstallAutoErrors();
 }

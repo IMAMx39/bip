@@ -58,6 +58,30 @@
                 <source>bip.required</source>
                 <target>This field is required.</target>
             </trans-unit>
+            <trans-unit id="bip.security.welcome">
+                <source>bip.security.welcome</source>
+                <target>Welcome, %name%</target>
+            </trans-unit>
+            <trans-unit id="bip.security.logged_out">
+                <source>bip.security.logged_out</source>
+                <target>You have been logged out.</target>
+            </trans-unit>
+            <trans-unit id="bip.security.login_required">
+                <source>bip.security.login_required</source>
+                <target>Log in to access this page.</target>
+            </trans-unit>
+            <trans-unit id="bip.security.impersonating">
+                <source>bip.security.impersonating</source>
+                <target>You are acting as %name%</target>
+            </trans-unit>
+            <trans-unit id="bip.security.exit_impersonation">
+                <source>bip.security.exit_impersonation</source>
+                <target>Exit</target>
+            </trans-unit>
+            <trans-unit id="bip.security.impersonation_ended">
+                <source>bip.security.impersonation_ended</source>
+                <target>You are back on your account.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

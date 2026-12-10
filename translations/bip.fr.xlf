@@ -58,6 +58,30 @@
                 <source>bip.required</source>
                 <target>Ce champ est obligatoire.</target>
             </trans-unit>
+            <trans-unit id="bip.security.welcome">
+                <source>bip.security.welcome</source>
+                <target>Bienvenue, %name%</target>
+            </trans-unit>
+            <trans-unit id="bip.security.logged_out">
+                <source>bip.security.logged_out</source>
+                <target>Vous êtes déconnecté.</target>
+            </trans-unit>
+            <trans-unit id="bip.security.login_required">
+                <source>bip.security.login_required</source>
+                <target>Connectez-vous pour accéder à cette page.</target>
+            </trans-unit>
+            <trans-unit id="bip.security.impersonating">
+                <source>bip.security.impersonating</source>
+                <target>Vous agissez en tant que %name%</target>
+            </trans-unit>
+            <trans-unit id="bip.security.exit_impersonation">
+                <source>bip.security.exit_impersonation</source>
+                <target>Quitter</target>
+            </trans-unit>
+            <trans-unit id="bip.security.impersonation_ended">
+                <source>bip.security.impersonation_ended</source>
+                <target>Vous êtes de retour sur votre compte.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

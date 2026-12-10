@@ -6,6 +6,7 @@ namespace Imamx95\Bip;
 
 use Imamx95\Bip\DataCollector\BipDataCollector;
 use Imamx95\Bip\Mercure\ToastPublisher;
+use Imamx95\Bip\Security\SecurityToastSubscriber;
 use Imamx95\Bip\Toast\Toaster;
 use Imamx95\Bip\Twig\BipExtension;
 use Imamx95\Bip\Twig\BipRuntime;
@@ -17,6 +18,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use Symfony\Component\Mercure\Authorization;
 use Symfony\Component\Mercure\HubRegistry;
+use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
@@ -91,6 +93,36 @@ final class BipBundle extends AbstractBundle
             ->end();
         $mercure->scalarNode('hub')->defaultNull()->info('Nom du hub Mercure ; null = hub par défaut.');
 
+        $security = $children->arrayNode('security')
+            ->info('Toasts de connexion, déconnexion, page protégée et prise de contrôle d\'un compte (symfony/security-bundle).')
+            ->canBeEnabled()
+            ->children();
+        $security->arrayNode('firewalls')
+            ->info('Pare-feux concernés ; vide = tous (les pare-feux sans session sont toujours ignorés).')
+            ->scalarPrototype()->end();
+        $security->booleanNode('login')->defaultTrue()->info('« Bienvenue, … » après la connexion.');
+        $security->booleanNode('logout')->defaultTrue()->info('« Vous êtes déconnecté » après la déconnexion.');
+        $security->booleanNode('login_required')->defaultTrue()->info('« Connectez-vous pour accéder à cette page » à la redirection vers la connexion.');
+        $security->booleanNode('switch_user')->defaultTrue()->info('Rappel « Vous agissez en tant que … » avec un bouton Quitter, puis « Vous êtes de retour sur votre compte ».');
+        $security->scalarNode('user_name')->defaultNull()->info('Propriété ou méthode de l\'utilisateur pour son nom (firstName lit getFirstName()) ; null = getUserIdentifier().');
+        $security->booleanNode('remember_me')->defaultFalse()->info('Dire « Bienvenue » aussi lors d\'une reconnexion automatique (se souvenir de moi).');
+
+        $feedback = $children->arrayNode('feedback')
+            ->info('Son et vibration des toasts (désactivés par défaut).')
+            ->addDefaultsIfNotSet()
+            ->children();
+        $feedback->booleanNode('sound')->defaultFalse()->info('Jouer un son selon le type du toast.');
+        $feedback->booleanNode('vibrate')->defaultFalse()->info('Faire vibrer l\'appareil selon le type (Android).');
+        $feedback->floatNode('volume')->min(0)->max(1)->defaultValue(0.4);
+        $feedback->arrayNode('types')
+            ->info('Types de toasts qui sonnent et vibrent.')
+            ->enumPrototype()->values(['success', 'error', 'warning', 'info'])->end()
+            ->defaultValue(['error', 'warning', 'success']);
+        $feedback->arrayNode('sounds')
+            ->info('Fichiers audio à la place des sons générés, par type : { error: /sons/erreur.mp3 }.')
+            ->useAttributeAsKey('type')
+            ->scalarPrototype()->end();
+
         $durations = $children->arrayNode('durations')
             ->info('Durée d\'affichage par type, en millisecondes. null = jusqu\'à fermeture.')
             ->addDefaultsIfNotSet()
@@ -107,7 +139,7 @@ final class BipBundle extends AbstractBundle
     }
 
     /**
-     * @param array{position: string, max_visible: int, stack: string, convert_flashes: bool, flash_translation_domain: string|null, turbo_confirm: bool, auto_errors: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool}, mercure: array{enabled: bool, topic: string, hub: string|null}, durations: array<string, int|null>} $config
+     * @param array{position: string, max_visible: int, stack: string, convert_flashes: bool, flash_translation_domain: string|null, turbo_confirm: bool, auto_errors: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool}, mercure: array{enabled: bool, topic: string, hub: string|null}, security: array{enabled: bool, firewalls: list<string>, login: bool, logout: bool, login_required: bool, switch_user: bool, user_name: string|null, remember_me: bool}, feedback: array{sound: bool, vibrate: bool, volume: float, types: list<string>, sounds: array<string, string>}, durations: array<string, int|null>} $config
      */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
@@ -139,6 +171,8 @@ final class BipBundle extends AbstractBundle
                         'turbo_confirm' => $config['turbo_confirm'],
                         'auto_errors' => $config['auto_errors']['enabled'] ? $config['auto_errors'] : false,
                         'mercure' => $config['mercure']['enabled'] ? $config['mercure'] : false,
+                        'security' => $config['security']['enabled'] ? $config['security'] : false,
+                        'feedback' => $config['feedback'],
                         'durations' => $config['durations'],
                     ],
                 ])
@@ -160,6 +194,21 @@ final class BipBundle extends AbstractBundle
             $services->alias('bip.toast_publisher', ToastPublisher::class)->public();
         }
 
+        if ($config['security']['enabled']) {
+            if (!class_exists(LoginSuccessEvent::class)) {
+                throw new \LogicException('bip.security demande SecurityBundle : composer require symfony/security-bundle');
+            }
+
+            $services->set(SecurityToastSubscriber::class)
+                ->args([
+                    service(Toaster::class),
+                    array_diff_key($config['security'], ['enabled' => true]),
+                    service('security.token_storage')->nullOnInvalid(),
+                    service('security.helper')->nullOnInvalid(),
+                ])
+                ->tag('kernel.event_subscriber');
+        }
+
         $services->set(BipExtension::class)
             ->tag('twig.extension');
 
@@ -174,6 +223,8 @@ final class BipBundle extends AbstractBundle
                     'durations' => $config['durations'],
                     'turbo_confirm' => $config['turbo_confirm'],
                     'auto_errors' => $config['auto_errors'],
+                    'security' => $config['security'],
+                    'feedback' => $config['feedback'],
                 ],
                 service('translator')->nullOnInvalid(),
                 service('router')->nullOnInvalid(),
@@ -181,6 +232,7 @@ final class BipBundle extends AbstractBundle
                 service('security.token_storage')->nullOnInvalid(),
                 service(Authorization::class)->nullOnInvalid(),
                 service('request_stack'),
+                service('security.impersonate_url_generator')->nullOnInvalid(),
             ])
             ->tag('twig.runtime');
     }

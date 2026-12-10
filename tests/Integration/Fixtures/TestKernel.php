@@ -8,6 +8,7 @@ use Imamx95\Bip\BipBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\MercureBundle\MercureBundle;
+use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Bundle\WebProfilerBundle\WebProfilerBundle;
 use Imamx95\Bip\Tests\Integration\Fixtures\Controller\ToastController;
@@ -27,12 +28,14 @@ final class TestKernel extends Kernel
      * @param array<string, mixed> $frameworkConfig ajouts à la configuration de FrameworkBundle
      * @param array<string, mixed>|null $mercureConfig configuration de MercureBundle ; null = bundle absent
      * @param bool $profiler activer le Profiler et WebProfilerBundle
+     * @param array<string, mixed>|null $securityConfig configuration de SecurityBundle ; null = bundle absent
      */
     public function __construct(
         private readonly array $bipConfig = [],
         private readonly array $frameworkConfig = [],
         private readonly ?array $mercureConfig = null,
         private readonly bool $profiler = false,
+        private readonly ?array $securityConfig = null,
     )
     {
         parent::__construct('test', true);
@@ -53,6 +56,10 @@ final class TestKernel extends Kernel
         if ($this->profiler) {
             yield new WebProfilerBundle();
         }
+
+        if (null !== $this->securityConfig) {
+            yield new SecurityBundle();
+        }
     }
 
     public function getProjectDir(): string
@@ -63,7 +70,7 @@ final class TestKernel extends Kernel
     public function getCacheDir(): string
     {
         // Le chemin du projet évite de réutiliser le cache d'une autre copie (autre version de Symfony)
-        return sys_get_temp_dir().'/bip-tests/'.md5(__DIR__.serialize($this->bipConfig).serialize($this->frameworkConfig).serialize($this->mercureConfig).($this->profiler ? 'profiler' : '')).'/cache';
+        return sys_get_temp_dir().'/bip-tests/'.md5(__DIR__.serialize($this->bipConfig).serialize($this->frameworkConfig).serialize($this->mercureConfig).($this->profiler ? 'profiler' : '').serialize($this->securityConfig)).'/cache';
     }
 
     public function getLogDir(): string
@@ -100,8 +107,14 @@ final class TestKernel extends Kernel
 
         if (null !== $this->mercureConfig) {
             $container->extension('mercure', $this->mercureConfig);
-            // Remplace SecurityBundle : les tests y placent l'utilisateur connecté
-            $container->services()->set('security.token_storage', TokenStorage::class)->public();
+            if (null === $this->securityConfig) {
+                // Remplace SecurityBundle : les tests y placent l'utilisateur connecté
+                $container->services()->set('security.token_storage', TokenStorage::class)->public();
+            }
+        }
+
+        if (null !== $this->securityConfig) {
+            $container->extension('security', $this->securityConfig);
         }
 
         if ([] !== $this->bipConfig) {
@@ -114,6 +127,13 @@ final class TestKernel extends Kernel
         $routes->add('save', '/save')->controller([ToastController::class, 'save']);
         $routes->add('page', '/page')->controller([ToastController::class, 'page']);
         $routes->add('stream', '/stream')->controller([ToastController::class, 'addToCart']);
+
+        if (null !== $this->securityConfig) {
+            $routes->add('login', '/login')->controller([ToastController::class, 'page']);
+            $routes->add('logout', '/logout')->methods(['GET']);
+            $routes->add('admin', '/admin')->controller([ToastController::class, 'page']);
+            $routes->add('api', '/api/data')->controller([ToastController::class, 'page']);
+        }
 
         if ($this->profiler) {
             $routes->import('@WebProfilerBundle/Resources/config/routing/profiler.php')->prefix('/_profiler');

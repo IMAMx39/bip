@@ -32,6 +32,8 @@ final class Toast
     private ?int $duration = null;
     private bool $durationSet = false;
     private int|float|null $progress = null;
+    private ?bool $sound = null;
+    private ?bool $vibrate = null;
 
     private static ?TranslatorInterface $fallbackTranslator = null;
 
@@ -138,6 +140,36 @@ final class Toast
     }
 
     /**
+     * Son de ce toast : true = toujours, false = jamais, null = selon la configuration (bip.feedback).
+     */
+    public function sound(?bool $sound = true): self
+    {
+        $clone = clone $this;
+        $clone->sound = $sound;
+
+        return $clone;
+    }
+
+    /**
+     * Vibration de ce toast : true = toujours, false = jamais, null = selon la configuration (bip.feedback).
+     */
+    public function vibrate(?bool $vibrate = true): self
+    {
+        $clone = clone $this;
+        $clone->vibrate = $vibrate;
+
+        return $clone;
+    }
+
+    /**
+     * Ni son ni vibration, quelle que soit la configuration.
+     */
+    public function silent(): self
+    {
+        return $this->sound(false)->vibrate(false);
+    }
+
+    /**
      * Ajoute un bouton. Le premier est mis en avant.
      *
      * - GET (par défaut) : un lien.
@@ -203,7 +235,7 @@ final class Toast
      * Données envoyées au navigateur. Les messages traduisibles sont traduits avec $translator ;
      * sans traducteur, seuls leurs paramètres sont remplacés.
      *
-     * @return array{type: string, title: string, description?: string, id?: string, duration?: int|null, progress?: int|float, actions?: list<array{label: string, url: string, method?: 'POST', token?: string}>}
+     * @return array{type: string, title: string, description?: string, id?: string, duration?: int|null, progress?: int|float, sound?: bool, vibrate?: bool, actions?: list<array{label: string, url: string, method?: 'POST', token?: string}>}
      */
     public function toArray(?TranslatorInterface $translator = null, ?string $locale = null): array
     {
@@ -221,6 +253,12 @@ final class Toast
         }
         if (null !== $this->progress) {
             $data['progress'] = $this->progress;
+        }
+        if (null !== $this->sound) {
+            $data['sound'] = $this->sound;
+        }
+        if (null !== $this->vibrate) {
+            $data['vibrate'] = $this->vibrate;
         }
         if ([] !== $this->actions) {
             $translate = static fn (string|TranslatableInterface $text): string => self::text($text, $translator, $locale);
@@ -252,6 +290,12 @@ final class Toast
         $progress = $data['progress'] ?? null;
         if (\is_int($progress) || \is_float($progress) || (\is_string($progress) && is_numeric($progress))) {
             $toast = $toast->progress(max(0, min(100, \is_string($progress) ? (float) $progress : $progress)));
+        }
+        if (\is_bool($data['sound'] ?? null)) {
+            $toast = $toast->sound($data['sound']);
+        }
+        if (\is_bool($data['vibrate'] ?? null)) {
+            $toast = $toast->vibrate($data['vibrate']);
         }
         foreach ((array) ($data['actions'] ?? []) as $action) {
             if (!\is_array($action) || !isset($action['label'], $action['url'])) {

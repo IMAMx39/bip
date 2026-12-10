@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Imamx95\Bip\Twig;
 
 use Imamx95\Bip\Mercure\ToastPublisher;
+use Imamx95\Bip\Security\BipMessage;
+use Imamx95\Bip\Security\UserName;
 use Imamx95\Bip\Toast\Toast;
 use Imamx95\Bip\Toast\Toaster;
 use Imamx95\Bip\Turbo\ToastStream;
@@ -12,7 +14,9 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mercure\Authorization;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Security\Http\Impersonate\ImpersonateUrlGenerator;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 use Twig\Extension\RuntimeExtensionInterface;
@@ -44,7 +48,7 @@ final class BipRuntime implements RuntimeExtensionInterface
     ];
 
     /**
-     * @param array{position: string, max_visible: int, stack?: string, durations: array<string, int|null>, turbo_confirm: bool, auto_errors?: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool}} $options
+     * @param array{position: string, max_visible: int, stack?: string, durations: array<string, int|null>, turbo_confirm: bool, security?: array{enabled: bool, firewalls: list<string>, switch_user: bool, user_name: string|null}, feedback?: array{sound: bool, vibrate: bool, volume: float|int, types: list<string>, sounds: array<string, string>}, auto_errors?: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool}} $options
      */
     public function __construct(
         private readonly Environment $twig,
@@ -56,13 +60,17 @@ final class BipRuntime implements RuntimeExtensionInterface
         private readonly ?TokenStorageInterface $tokenStorage = null,
         private readonly ?Authorization $mercureAuthorization = null,
         private readonly ?RequestStack $requestStack = null,
+        private readonly ?ImpersonateUrlGenerator $impersonateUrlGenerator = null,
     ) {
     }
 
     /**
      * À placer une fois dans base.html.twig, juste avant </body>.
+     *
+     * @param bool|null $sound   son des toasts sur cette page (null = configuration bip.feedback.sound)
+     * @param bool|null $vibrate vibration sur cette page (null = configuration bip.feedback.vibrate)
      */
-    public function renderToaster(?string $position = null): string
+    public function renderToaster(?string $position = null, ?bool $sound = null, ?bool $vibrate = null): string
     {
         $position ??= $this->options['position'];
         if (!\in_array($position, self::POSITIONS, true)) {
@@ -80,8 +88,12 @@ final class BipRuntime implements RuntimeExtensionInterface
                 'labels' => $this->labels(),
                 'autoErrors' => $this->autoErrors(),
                 'mercure' => $this->mercureSubscription(),
+                'feedback' => $this->feedback($sound, $vibrate),
             ],
-            'payload' => array_map(static fn (Toast $t): array => $t->toArray(), $this->toaster->consume()),
+            'payload' => [
+                ...$this->impersonationReminder(),
+                ...array_map(static fn (Toast $t): array => $t->toArray(), $this->toaster->consume()),
+            ],
         ]);
     }
 
@@ -129,6 +141,57 @@ final class BipRuntime implements RuntimeExtensionInterface
         }
 
         return ['hub' => $this->publisher->getPublicUrl(), 'topic' => $topic];
+    }
+
+    /**
+     * Rappel affiché à chaque page tant qu'un compte est pris en main (switch_user), avec un bouton Quitter.
+     * Même id à chaque page : avec Turbo, le toast déjà affiché est conservé tel quel.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function impersonationReminder(): array
+    {
+        $security = $this->options['security'] ?? null;
+        $token = $this->tokenStorage?->getToken();
+        if (null === $security || !$security['enabled'] || !$security['switch_user'] || !$token instanceof SwitchUserToken) {
+            return [];
+        }
+        if ([] !== $security['firewalls'] && !\in_array($token->getFirewallName(), $security['firewalls'], true)) {
+            return [];
+        }
+
+        $user = $token->getUser();
+        if (!$user instanceof UserInterface) {
+            return [];
+        }
+
+        $toast = Toast::warning(new BipMessage('bip.security.impersonating', 'You are acting as %name%', ['%name%' => UserName::of($user, $security['user_name'])]))
+            ->id('bip-switch-user')
+            ->persistent()
+            ->silent();
+
+        $exitPath = $this->impersonateUrlGenerator?->generateExitPath() ?? '';
+        if ('' !== $exitPath) {
+            $toast = $toast->action(new BipMessage('bip.security.exit_impersonation', 'Exit'), $exitPath);
+        }
+
+        return [$this->toaster->normalize($toast)];
+    }
+
+    /**
+     * @return array{sound: bool, vibrate: bool, volume: float, types: list<string>, sounds: array<string, string>}
+     */
+    private function feedback(?bool $sound, ?bool $vibrate): array
+    {
+        $config = $this->options['feedback'] ?? ['sound' => false, 'vibrate' => false, 'volume' => 0.4, 'types' => ['error', 'warning', 'success'], 'sounds' => []];
+
+        return [
+            'sound' => $sound ?? $config['sound'],
+            'vibrate' => $vibrate ?? $config['vibrate'],
+            'volume' => (float) $config['volume'],
+            'types' => $config['types'],
+            'sounds' => $config['sounds'],
+        ];
     }
 
     /**

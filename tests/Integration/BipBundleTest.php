@@ -93,6 +93,33 @@ final class BipBundleTest extends TestCase
         self::assertStringContainsString('&quot;stack&quot;:&quot;collapsed&quot;', $this->render($this->boot(['stack' => 'collapsed']), '{{ bip_toaster() }}'));
     }
 
+    public function testFeedbackOptions(): void
+    {
+        $html = $this->render($this->boot(), '{{ bip_toaster() }}');
+        self::assertStringContainsString('&quot;feedback&quot;:{&quot;sound&quot;:false,&quot;vibrate&quot;:false,&quot;volume&quot;:0.4,&quot;types&quot;:[&quot;error&quot;,&quot;warning&quot;,&quot;success&quot;],&quot;sounds&quot;:[]}', $html);
+
+        $container = $this->boot(['feedback' => ['sound' => true, 'volume' => 0.8, 'types' => ['error'], 'sounds' => ['error' => '/sons/erreur.mp3']]]);
+        $html = $this->render($container, '{{ bip_toaster() }}');
+        self::assertStringContainsString('&quot;sound&quot;:true,&quot;vibrate&quot;:false,&quot;volume&quot;:0.8,&quot;types&quot;:[&quot;error&quot;],&quot;sounds&quot;:{&quot;error&quot;:&quot;\\/sons\\/erreur.mp3&quot;}', $html);
+
+        // Réglage par page : sur les terminaux seulement, par exemple
+        $html = $this->render($container, '{{ bip_toaster(sound: false, vibrate: true) }}');
+        self::assertStringContainsString('&quot;sound&quot;:false,&quot;vibrate&quot;:true', $html);
+    }
+
+    public function testInvalidFeedbackTypeIsRejected(): void
+    {
+        $this->expectException(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);
+        $this->boot(['feedback' => ['types' => ['loading']]]);
+    }
+
+    public function testSecurityNeedsSecurityBundleClassesOnly(): void
+    {
+        // SecurityBundle absent du noyau de test, mais ses classes sont installées : pas d'erreur, et pas de rappel
+        $html = $this->render($this->boot(['security' => true]), '{{ bip_toaster() }}');
+        self::assertStringNotContainsString('bip-switch-user', $html);
+    }
+
     public function testInvalidStackIsRejected(): void
     {
         $this->expectException(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);

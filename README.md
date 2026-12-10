@@ -39,6 +39,8 @@ Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes
 - [Temps réel (Mercure)](#temps-réel-mercure)
 - [Live Components](#live-components)
 - [Erreurs automatiques](#erreurs-automatiques)
+- [Connexion et sécurité](#connexion-et-sécurité)
+- [Son et vibration](#son-et-vibration)
 - [Recettes](#recettes)
 - [Traduction](#traduction)
 - [Tests](#tests)
@@ -182,6 +184,7 @@ final class InvoiceController extends AbstractController
 | `->id(?string $id)` | Si un toast visible a le même id, il se transforme sur place |
 | `->duration(?int $ms)` | Durée d'affichage en millisecondes (`null` = jusqu'à fermeture) |
 | `->persistent()` | Reste affiché jusqu'à fermeture |
+| `->sound(?bool)`, `->vibrate(?bool)`, `->silent()` | Son et vibration de ce toast, quelle que soit la configuration (voir [Son et vibration](#son-et-vibration)) |
 | `->progress(?float $pourcentage)` | Barre de progression, de 0 à 100 (voir [Import avec progression](#import-avec-progression-messenger--mercure)) |
 | `->action(string $libellé, string $url)` | Bouton-lien ; le premier est mis en avant |
 | `->action($libellé, $url, method: 'POST', csrfTokenId: 'id')` | Bouton qui envoie un formulaire POST, avec jeton CSRF (voir [Annuler une suppression](#supprimer-puis-annuler-depuis-le-toast)) |
@@ -337,6 +340,7 @@ window.dispatchEvent(new CustomEvent('bip:toast', {
 | `duration` | `number` ou `null` | Millisecondes ; `null` = jusqu'à fermeture |
 | `actions` | `{ label, url?, method?, token?, onClick? }[]` | Boutons ; le premier est mis en avant. `method: 'POST'` envoie un formulaire, avec `token` dans le champ `_token` |
 | `progress` | `number` ou `null` | Barre de progression, de 0 à 100 |
+| `sound`, `vibrate` | `boolean` | Force (`true`) ou coupe (`false`) le son ou la vibration de ce toast |
 
 Les toasts se mettent en pause au survol et au focus clavier.
 
@@ -654,6 +658,101 @@ bip:
 
 `auto_errors: false` désactive le tout. Les textes sont dans le domaine de traduction `bip`
 (clés `bip.error.*`, `bip.offline`, `bip.online`).
+
+## Connexion et sécurité
+
+Avec SecurityBundle, Bip peut afficher les toasts de connexion sans une ligne de code dans vos contrôleurs.
+C'est désactivé par défaut :
+
+```yaml
+# config/packages/bip.yaml
+bip:
+    security: true
+```
+
+| Situation | Toast |
+|---|---|
+| Connexion réussie | ✅ « Bienvenue, imam@exemple.fr » |
+| Déconnexion | ℹ️ « Vous êtes déconnecté. » |
+| Page protégée sans être connecté (redirection vers la connexion) | ⚠️ « Connectez-vous pour accéder à cette page. » |
+| Prise de contrôle d'un compte (`switch_user`) | ⚠️ « Vous agissez en tant que Paul Martin », avec un bouton **Quitter**, sur chaque page |
+| Fin de la prise de contrôle | ℹ️ « Vous êtes de retour sur votre compte. » |
+
+Le rappel de prise de contrôle reste affiché jusqu'à ce qu'on le ferme, et revient à chaque page tant que
+le compte est pris en main : le support ne peut pas oublier qu'il agit pour un client.
+
+```yaml
+bip:
+    security:
+        firewalls: [main]        # pare-feux concernés ; vide = tous
+        login: true
+        logout: true
+        login_required: true
+        switch_user: true
+        user_name: firstName     # « Bienvenue, Imam » : getFirstName(), firstName() ou $firstName ; null = getUserIdentifier()
+        remember_me: false       # pas de « Bienvenue » à la reconnexion automatique (se souvenir de moi)
+```
+
+À savoir :
+
+- Les pare-feux sans session (`stateless: true`, API) sont toujours ignorés.
+- L'échec de connexion n'a pas de toast : le formulaire de connexion affiche déjà l'erreur.
+- Avec scheb/2fa-bundle, « Bienvenue » n'apparaît qu'une fois le second facteur validé.
+- « Connectez-vous… » n'apparaît que si le pare-feu redirige vers la connexion (pas pour une réponse 401 d'API).
+  Symfony ne distingue pas « jamais connecté » de « session expirée » : le message reste neutre.
+- Les textes sont dans le domaine `bip` (clés `bip.security.*`), à surcharger comme les autres libellés.
+
+## Son et vibration
+
+Chaque type de toast a son signal : un opérateur qui scanne en entrepôt entend « erreur » sans quitter le colis des yeux.
+C'est désactivé par défaut.
+
+| Type | Son | Vibration |
+|---|---|---|
+| succès | deux notes montantes | une impulsion brève |
+| erreur | deux bips graves | trois impulsions |
+| avertissement | une note | deux impulsions |
+| info | un « tic » léger (si activé dans `types`) | une impulsion légère |
+| chargement | aucun ; le son part quand il devient succès ou erreur | aucune |
+
+```yaml
+bip:
+    feedback:
+        sound: true
+        vibrate: true
+        volume: 0.4
+        types: [error, warning, success]    # types qui sonnent et vibrent
+        sounds:                             # vos fichiers à la place des sons générés (facultatif)
+            error: /sons/erreur-scan.mp3
+```
+
+Pour ne l'activer que sur certaines pages ou certains appareils, passez-le à `bip_toaster()` :
+
+```twig
+{{ bip_toaster(sound: app.request.cookies.has('terminal'), vibrate: true) }}
+```
+
+Pour un toast précis, côté PHP ou JS :
+
+```php
+$this->toast(Toast::error('Code-barres inconnu')->sound()->vibrate());   // même si c'est désactivé
+$this->toast(Toast::success('Colis validé')->silent());                   // jamais de son
+```
+
+```js
+toast.error('Code-barres inconnu', { sound: true, vibrate: true });
+toast.mute(true);   // l'utilisateur coupe tout ; gardé dans le navigateur. toast.mute() indique l'état.
+```
+
+À savoir :
+
+- Les sons sont générés par le navigateur (Web Audio) : aucun fichier à charger.
+- Les navigateurs n'autorisent le son qu'après une première interaction (clic, touche). Bip prépare l'audio à ce moment-là.
+  Avec Turbo, la page n'est jamais rechargée et le son reste disponible ; sans Turbo, un toast affiché au chargement
+  d'une page peut rester muet. Sur les terminaux, le navigateur peut souvent être configuré pour autoriser le son d'office.
+- La vibration fonctionne sur Android (dont les terminaux Zebra), pas sur iPhone ni iPad.
+- Une rafale de toasts ne fait qu'un son ; l'avancée d'une barre de progression ou un toast identique renvoyé n'en font pas.
+- Le son complète l'affichage, il ne le remplace pas : les lecteurs d'écran annoncent toujours le texte.
 
 ## Recettes
 
@@ -1018,6 +1117,21 @@ bip:
         enabled: false
         topic: 'bip/toasts/{user}'
         hub: null
+    security:                # toasts de connexion (voir Connexion et sécurité)
+        enabled: false
+        firewalls: []
+        login: true
+        logout: true
+        login_required: true
+        switch_user: true
+        user_name: null
+        remember_me: false
+    feedback:                # son et vibration (voir Son et vibration)
+        sound: false
+        vibrate: false
+        volume: 0.4
+        types: [error, warning, success]
+        sounds: {}
     durations:               # millisecondes, null = jusqu'à fermeture
         success: 4000
         info: 4000

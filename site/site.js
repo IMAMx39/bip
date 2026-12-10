@@ -8,7 +8,7 @@ const $ = (selector) => document.querySelector(selector);
 const toaster = new Toaster($('#bip-toaster'));
 setActiveToaster(toaster);
 
-const settings = { position: 'bottom-right', stack: 'expanded', spring: { stiffness: 380, damping: 30 } };
+const settings = { position: 'bottom-right', stack: 'expanded', feedback: { sound: false, vibrate: false }, spring: { stiffness: 380, damping: 30 } };
 const applySettings = () => toaster.configure(settings);
 
 $('#position').addEventListener('change', (e) => {
@@ -24,6 +24,13 @@ $('#stack').addEventListener('change', (e) => {
     if (settings.stack === 'collapsed') {
         $('#burst').click();
     }
+});
+
+$('#feedback').addEventListener('change', (e) => {
+    const on = e.target.value === 'on';
+    settings.feedback = { sound: on, vibrate: on };
+    applySettings();
+    if (on) toast.success('Son activé', { description: 'Essayez les boutons Erreur et Avertissement.' });
 });
 
 for (const key of ['stiffness', 'damping']) {

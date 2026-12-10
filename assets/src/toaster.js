@@ -1,6 +1,7 @@
 import { Spring } from './spring.js';
 import { icon } from './icons.js';
 import { label, setLabels } from './labels.js';
+import { configureFeedback, feedback } from './feedback.js';
 
 /**
  * @typedef {'success'|'error'|'warning'|'info'|'loading'} ToastType
@@ -13,6 +14,8 @@ import { label, setLabels } from './labels.js';
  *   duration?: number|null,
  *   actions?: ToastAction[],
  *   progress?: number|null,
+ *   sound?: boolean,
+ *   vibrate?: boolean,
  * }} ToastData
  * @typedef {{
  *   position?: string,
@@ -22,6 +25,7 @@ import { label, setLabels } from './labels.js';
  *   stack?: 'expanded'|'collapsed',
  *   spring?: {stiffness?: number, damping?: number},
  *   labels?: Partial<import('./labels.js').Labels>,
+ *   feedback?: import('./feedback.js').FeedbackOptions,
  * }} ToasterOptions
  */
 
@@ -75,6 +79,9 @@ export class Toaster {
             spring: { ...DEFAULT_OPTIONS.spring, ...(options.spring ?? {}) },
         };
         setLabels(options.labels);
+        if (options.feedback !== undefined) {
+            configureFeedback(options.feedback);
+        }
         this.root.dataset.position = this.options.position;
         this.root.classList.add('bip-toaster');
         this.root.classList.toggle('bip-toaster--collapsible', this.collapsible);
@@ -101,10 +108,14 @@ export class Toaster {
         const normalized = normalize(data);
         const existing = this.toasts.find((t) => t.id === normalized.id);
 
-        if (existing && isProgressUpdate(existing.data, normalized)) {
+        if (existing && isSameToast(existing.data, normalized)) {
+            this.schedule(existing); // déjà affiché tel quel (rappel renvoyé à chaque page…) : on le garde
+        } else if (existing && isProgressUpdate(existing.data, normalized)) {
             this.setProgress(existing.id, normalized.progress);
         } else if (existing) {
+            const typeChanged = existing.data.type !== normalized.type;
             this.morph(existing, normalized);
+            if (typeChanged) feedback(normalized.type, normalized);
         } else {
             this.create(normalized);
         }
@@ -192,6 +203,7 @@ export class Toaster {
         toast.appear.set(1);
         this.layout();
         this.schedule(toast);
+        feedback(data.type, data);
 
         while (this.toasts.length > this.options.maxVisible) {
             this.remove(this.toasts[this.toasts.length - 1]);
@@ -447,6 +459,8 @@ export function normalize(data) {
         duration: data.duration,
         actions: Array.isArray(data.actions) ? data.actions.filter((a) => a && typeof a.label === 'string') : [],
         progress: clampProgress(data.progress),
+        sound: typeof data.sound === 'boolean' ? data.sound : undefined,
+        vibrate: typeof data.vibrate === 'boolean' ? data.vibrate : undefined,
     };
 }
 
@@ -459,6 +473,14 @@ function clampProgress(value) {
 function paintProgress(track, progress) {
     track.setAttribute('aria-valuenow', String(Math.round(progress)));
     track.firstElementChild.style.transform = `scaleX(${progress / 100})`;
+}
+
+/** Exactement le même toast : rien à réafficher. */
+function isSameToast(current, next) {
+    return current.progress === next.progress
+        && current.sound === next.sound
+        && current.vibrate === next.vibrate
+        && isProgressUpdate({ ...current, progress: 0 }, { ...next, progress: 0 });
 }
 
 /** Même toast, seule la progression avance : pas besoin de le réafficher. */

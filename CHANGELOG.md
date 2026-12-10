@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5 (en développement, branche feat/v0.5)
+
+### Ajouts
+
+- **Connexion et sécurité** (`bip.security`, désactivé par défaut) : toasts de connexion (« Bienvenue, … »), de déconnexion, de page protégée, et rappel « Vous agissez en tant que … » avec un bouton Quitter à chaque page pendant un `switch_user`. Pare-feux sans session ignorés, reconnexion « se souvenir de moi » et double authentification (scheb/2fa) prises en compte.
+- **Son et vibration** (`bip.feedback`, désactivés par défaut) : un signal par type, sons générés par le navigateur ou fichiers fournis, réglables par page (`bip_toaster(sound: …, vibrate: …)`) et par toast (`->sound()`, `->vibrate()`, `->silent()`, options JS `sound` / `vibrate`). `toast.mute()` pour que l'utilisateur coupe tout.
+- Nouveaux libellés traduits `bip.security.*`.
+
+### Changements de comportement
+
+- Un toast renvoyé à l'identique (même id, même contenu) n'est plus réaffiché : seule sa minuterie repart.
+
 ## 0.4 (en développement, branche feat/v0.4)
 
 ### Ajouts
