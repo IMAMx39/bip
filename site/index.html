@@ -164,18 +164,25 @@
             <article><span class="f-ico">⚡</span><h3>Turbo natif</h3><p>Turbo Drive, Frames et Streams. Le conteneur est permanent : les toasts survivent aux navigations.</p></article>
             <article><span class="f-ico">◫</span><h3>Dialogues accessibles</h3><p>Sur <code>&lt;dialog&gt;</code> natif : focus piégé, Échap, et une confirmation qui remplace <code>data-turbo-confirm</code>.</p></article>
             <article><span class="f-ico">◐</span><h3>Clair, sombre, sobre</h3><p>Variables CSS, thème sombre automatique, <code>prefers-reduced-motion</code> respecté, aucune dépendance hors Stimulus.</p></article>
+            <article><span class="f-ico">⇄</span><h3>Temps réel</h3><p>Un toast poussé depuis un worker Messenger ou une commande, via Mercure, sur le topic privé de chaque utilisateur. Et depuis une <code>#[LiveAction]</code>.</p></article>
+            <article><span class="f-ico">⌘</span><h3>Traduit en 7 langues</h3><p>Libellés en anglais, français, allemand, espagnol, italien, néerlandais et portugais ; toasts en <code>TranslatableMessage</code>.</p></article>
+            <article><span class="f-ico">⚠</span><h3>Erreurs automatiques</h3><p>Réponse 5xx, session expirée, accès refusé, réseau coupé, hors ligne : un toast clair, sans une ligne de code.</p></article>
+            <article><span class="f-ico">⚿</span><h3>Connexion et sécurité</h3><p>Bienvenue, déconnexion, page protégée, rappel « Vous agissez en tant que… » avec un bouton Quitter. Annuler en POST avec jeton CSRF.</p></article>
+            <article><span class="f-ico">♪</span><h3>Son et vibration</h3><p>Un signal par type pour les terminaux d'entrepôt : on entend l'erreur sans quitter le colis des yeux. Désactivé par défaut.</p></article>
+            <article><span class="f-ico">✓</span><h3>Testé et visible</h3><p><code>assertToastDisplayed()</code> dans vos tests fonctionnels, et un panneau Bip dans le Profiler Symfony.</p></article>
         </div>
     </section>
 
     <!-- ============ Code ============ -->
     <section class="section wrap" id="code">
         <div class="section__head">
-            <h2>Une API, trois portes d'entrée</h2>
-            <p>PHP pour les redirections, Turbo Stream sans rechargement, JavaScript pour le reste.</p>
+            <h2>Une API, plusieurs portes d'entrée</h2>
+            <p>PHP pour les redirections, Turbo Stream sans rechargement, Mercure en temps réel, JavaScript pour le reste.</p>
         </div>
         <div class="tabs" role="tablist">
             <button role="tab" aria-selected="true" data-tab="php">Contrôleur</button>
             <button role="tab" aria-selected="false" data-tab="stream">Turbo Stream</button>
+            <button role="tab" aria-selected="false" data-tab="mercure">Temps réel</button>
             <button role="tab" aria-selected="false" data-tab="twig">Twig</button>
             <button role="tab" aria-selected="false" data-tab="js">JavaScript</button>
         </div>
@@ -201,6 +208,25 @@ $this-&gt;toast(
     <span class="k">return</span> ToastStream::response(
         Toast::success(<span class="s">'Ajouté au panier'</span>)-&gt;description($product-&gt;getName())
     );
+}</code></pre>
+<pre class="code" data-panel="mercure" hidden><code><span class="c"># config/packages/bip.yaml : bip.mercure: true</span>
+
+<span class="k">use</span> Imamx95\Bip\Mercure\ToastPublisher;
+
+#[AsMessageHandler]
+<span class="k">final class</span> ExportClientsHandler
+{
+    <span class="k">public function</span> __construct(<span class="k">private</span> ToastPublisher $toasts) {}
+
+    <span class="k">public function</span> __invoke(ExportClients $message): <span class="k">void</span>
+    {
+        $url = <span class="c">/* … export terminé */</span>;
+
+        <span class="c">// Le toast « Export en cours… » de l'utilisateur se transforme sous ses yeux</span>
+        $this-&gt;toasts-&gt;push($message-&gt;user, Toast::success(<span class="s">'Export prêt'</span>)
+            -&gt;id(<span class="s">'export-'</span>.$message-&gt;id)
+            -&gt;action(<span class="s">'Télécharger'</span>, $url));
+    }
 }</code></pre>
 <pre class="code" data-panel="twig" hidden><code><span class="c">{# base.html.twig, une seule fois #}</span>
 {{ bip_toaster() }}
