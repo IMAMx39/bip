@@ -15,6 +15,7 @@
 ### Corrections
 
 - Navigation Turbo : les options de `{{ bip_toaster() }}` rendues pour la nouvelle page sont appliquées (le conteneur `data-turbo-permanent` gardait celles de la première page). L'abonnement Mercure suit désormais l'utilisateur après une connexion, une déconnexion ou un `switch_user`, sans rechargement complet : après une déconnexion, les toasts privés de l'utilisateur précédent ne sont plus reçus. Les libellés suivent aussi un changement de langue. Une page sans conteneur ferme l'abonnement Mercure.
+- Son demandé par un toast (`->sound()`, option JS `sound: true`) alors que `bip.feedback.sound` est désactivé : il est maintenant joué (l'audio du navigateur n'était jamais préparé). Un son qui ne peut pas partir tout de suite est abandonné plutôt que joué en retard.
 
 ## 0.4 (en développement, branche feat/v0.4)
 

@@ -42,6 +42,8 @@ const VIBRATIONS = {
 };
 
 const MIN_INTERVAL = 150;
+/** Délai maximal (ms) entre la demande de reprise de l'audio et le son : au-delà, le son est abandonné. */
+const RESUME_DELAY = 300;
 const MUTE_KEY = 'bip-muted';
 
 let config = { ...DEFAULT_FEEDBACK };
@@ -144,8 +146,27 @@ function play(type) {
 
     const tone = TONES[type];
     const audio = audioContext();
-    if (!tone || !audio || audio.state !== 'running') return;
+    if (!tone || !audio) return;
 
+    if (audio.state === 'running') {
+        playTone(audio, tone);
+        return;
+    }
+
+    // Audio pas encore débloqué (son demandé par un toast alors que bip.feedback.sound est
+    // désactivé, ou aucune interaction depuis le chargement) : on prépare les suivants et on
+    // tente une reprise, acceptée si la page a déjà reçu une interaction. Un son qui n'a pas
+    // pu partir tout de suite n'est pas joué en retard.
+    installUnlock();
+    const askedAt = Date.now();
+    audio.resume?.()
+        .then(() => {
+            if (audio.state === 'running' && Date.now() - askedAt < RESUME_DELAY) playTone(audio, tone);
+        })
+        .catch(() => {});
+}
+
+function playTone(audio, tone) {
     const start = audio.currentTime;
     for (const [frequency, offset, duration] of tone.notes) {
         const oscillator = audio.createOscillator();

@@ -126,19 +126,56 @@ describe('son et vibration', () => {
         expect(oscillators()).toHaveLength(2);
     });
 
+    /**
+     * Contexte audio suspendu comme dans un navigateur : la reprise n'aboutit qu'après une
+     * interaction avec la page (activated), et sinon reste en attente.
+     */
+    const suspendedAudio = (page) => class extends FakeAudioContext {
+        constructor() { super(); this.state = 'suspended'; }
+        resume() {
+            if (page.activated) return super.resume();
+            return new Promise((resolve) => { page.onActivate = () => { super.resume(); resolve(); }; });
+        }
+    };
+
     it('audio pas encore autorisé : muet, puis déverrouillé au premier clic', async () => {
-        window.AudioContext = class extends FakeAudioContext {
-            constructor() { super(); this.state = 'suspended'; }
-        };
+        const page = { activated: false };
+        window.AudioContext = suspendedAudio(page);
         setup({ sound: true });
         toast.error('Avant le clic');
+        await Promise.resolve();
         expect(oscillators()).toHaveLength(0);
 
+        page.activated = true;
         window.dispatchEvent(new Event('pointerdown'));
         await Promise.resolve();
         vi.advanceTimersByTime(200);
         toast.error('Après le clic');
         expect(oscillators()).toHaveLength(2);
+    });
+
+    it('son demandé par le toast alors que bip.feedback.sound est désactivé', async () => {
+        const page = { activated: true }; // l'utilisateur a déjà cliqué dans la page
+        window.AudioContext = suspendedAudio(page);
+        setup({ sound: false });
+        toast.error('Scan refusé', { sound: true });
+        await Promise.resolve();
+        await Promise.resolve();
+        expect(oscillators()).toHaveLength(2);
+    });
+
+    it('un son qui n\'a pas pu partir à temps n\'est pas joué en retard', async () => {
+        const page = { activated: false };
+        window.AudioContext = suspendedAudio(page);
+        setup({ sound: false });
+        toast.error('Scan refusé', { sound: true });
+
+        vi.advanceTimersByTime(5000);
+        page.activated = true;
+        page.onActivate();
+        await Promise.resolve();
+        await Promise.resolve();
+        expect(oscillators()).toHaveLength(0);
     });
 
     it('fichier audio fourni pour un type', () => {
