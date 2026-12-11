@@ -69,6 +69,9 @@ Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes
 composer require imamx95/bip
 ```
 
+> Vous venez de la 0.1 ? Quatre comportements changent en 1.0 : voir
+> [Mettre à jour depuis 0.1](CHANGELOG.md#mettre-à-jour-depuis-01) dans le CHANGELOG.
+
 Avec **Symfony Flex**, le bundle et ses contrôleurs Stimulus sont activés automatiquement.
 Sans Flex, ajoutez-les à la main :
 
@@ -586,7 +589,8 @@ Fonctionnement :
 - `{{ bip_toaster() }}` abonne automatiquement l'utilisateur connecté à **son topic privé**
   (`bip/toasts/{user}`, `{user}` étant son identifiant) et prépare le cookie d'autorisation Mercure.
   Personne d'autre ne peut lire ses toasts.
-- La connexion survit aux navigations Turbo ; elle est rouverte si l'utilisateur change.
+- La connexion survit aux navigations Turbo et suit l'utilisateur sans rechargement de page :
+  elle s'ouvre à la connexion, change de topic avec `switch_user` et se ferme à la déconnexion.
 - `push()` accepte un `Toast` ou une liste, et un utilisateur (`UserInterface`) ou son identifiant.
 
 À savoir :
@@ -753,6 +757,7 @@ toast.mute(true);   // l'utilisateur coupe tout ; gardé dans le navigateur. toa
 - Les navigateurs n'autorisent le son qu'après une première interaction (clic, touche). Bip prépare l'audio à ce moment-là.
   Avec Turbo, la page n'est jamais rechargée et le son reste disponible ; sans Turbo, un toast affiché au chargement
   d'une page peut rester muet. Sur les terminaux, le navigateur peut souvent être configuré pour autoriser le son d'office.
+  Un son qui ne peut pas partir tout de suite est abandonné : il n'est jamais joué en retard.
 - La vibration fonctionne sur Android (dont les terminaux Zebra), pas sur iPhone ni iPad.
 - Une rafale de toasts ne fait qu'un son ; l'avancée d'une barre de progression ou un toast identique renvoyé n'en font pas.
 - Le son complète l'affichage, il ne le remplace pas : les lecteurs d'écran annoncent toujours le texte.
@@ -1187,6 +1192,8 @@ Toutes les couleurs et dimensions sont des variables CSS, à surcharger dans vot
 - Le contrôleur Stimulus `toaster` observe le document : chaque `template[data-bip-payload]` ajouté
   (rendu de page, navigation Turbo, Turbo Stream) est lu, affiché puis supprimé.
 - Le conteneur étant permanent, les toasts en cours survivent aux navigations Turbo Drive.
+  Ses options sont pourtant reprises de chaque nouvelle page (langue des libellés, utilisateur connecté
+  pour Mercure…), juste avant que Turbo l'affiche.
 - Les toasts envoyés en JavaScript avant la connexion du contrôleur sont mis en attente, puis affichés.
 
 ## Développement
