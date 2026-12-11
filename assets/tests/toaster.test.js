@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Toaster, normalize } from '../src/toaster.js';
 
 const setup = (options = {}) => {
@@ -99,6 +99,50 @@ describe('Toaster', () => {
         toaster.show({ title: 'X' });
         root.querySelector('.bip-toast__close').click();
         expect(visible(root)).toHaveLength(0);
+    });
+
+    describe('conteneur sorti de la page (rendu Turbo)', () => {
+        // jsdom ne calcule aucune mise en page : hauteur simulée, nulle hors du document comme dans un navigateur
+        let restore;
+        beforeEach(() => {
+            const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight');
+            Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+                configurable: true,
+                get() { return this.isConnected ? 52 : 0; },
+            });
+            restore = () => Object.defineProperty(HTMLElement.prototype, 'offsetHeight', original);
+        });
+        afterEach(() => restore());
+
+        it('attend le retour du conteneur pour créer le toast à sa vraie hauteur', async () => {
+            const { root, toaster } = setup();
+            root.remove();
+
+            expect(toaster.show({ id: 'bye', title: 'Vous êtes déconnecté.' })).toBe('bye');
+            expect(visible(root)).toHaveLength(0);
+
+            document.body.append(root);
+            await new Promise((r) => requestAnimationFrame(r));
+            await new Promise((r) => requestAnimationFrame(r));
+
+            const [el] = visible(root);
+            expect(el.textContent).toContain('Vous êtes déconnecté.');
+            expect(el.style.height).toBe('52px');
+        });
+
+        it('garde l\'ordre, la dernière version d\'un même id, et oublie les toasts fermés entre-temps', () => {
+            const { root, toaster } = setup();
+            root.remove();
+            toaster.show({ id: 'a', title: 'A' });
+            toaster.show({ id: 'b', title: 'B' });
+            toaster.show({ id: 'a', type: 'success', title: 'A bis' });
+            toaster.show({ id: 'c', title: 'C' });
+            toaster.dismiss('c');
+
+            document.body.append(root);
+            toaster.flushDeferred();
+            expect(visible(root).map((el) => el.querySelector('.bip-toast__title').textContent)).toEqual(['A bis', 'B']);
+        });
     });
 });
 

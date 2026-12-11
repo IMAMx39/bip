@@ -30,6 +30,7 @@ export default class extends Controller {
         installRenderSync();
 
         setActiveToaster(this.element.bipToaster);
+        this.element.bipToaster.flushDeferred(); // toasts reçus pendant que Turbo déplaçait le conteneur
         watchPayloads();
         this.applyOptions();
     }

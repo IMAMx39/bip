@@ -44,6 +44,8 @@ export const DEFAULT_OPTIONS = Object.freeze({
 const PEEK = 14;
 const SHRINK = 0.05;
 const PEEKING = 3;
+/** Durée max (en images) de la surveillance d'un conteneur sorti de la page : environ 2 s. */
+const ROOT_WAIT_FRAMES = 120;
 
 let uid = 0;
 
@@ -58,6 +60,8 @@ export class Toaster {
     constructor(root, options = {}) {
         this.root = root;
         this.toasts = [];
+        /** @type {ToastData[]} toasts reçus pendant que le conteneur était hors de la page */
+        this.deferred = [];
         this.expanded = false;
         this.configure(options);
 
@@ -106,6 +110,17 @@ export class Toaster {
      */
     show(data) {
         const normalized = normalize(data);
+
+        // Conteneur hors de la page (Turbo le déplace pendant un rendu) : rien ne peut y être
+        // mesuré, le toast serait créé avec une hauteur nulle. Il attend le retour du conteneur.
+        if (!this.root.isConnected) {
+            const index = this.deferred.findIndex((d) => d.id === normalized.id);
+            this.deferred.splice(index === -1 ? this.deferred.length : index, index === -1 ? 0 : 1, normalized);
+            this.waitForRoot();
+            return normalized.id;
+        }
+        this.flushDeferred();
+
         const existing = this.toasts.find((t) => t.id === normalized.id);
 
         if (existing && isSameToast(existing.data, normalized)) {
@@ -125,6 +140,7 @@ export class Toaster {
 
     /** @param {string} id */
     dismiss(id) {
+        this.deferred = this.deferred.filter((d) => d.id !== id);
         const toast = this.toasts.find((t) => t.id === id);
         if (toast) {
             this.remove(toast);
@@ -132,6 +148,7 @@ export class Toaster {
     }
 
     clear() {
+        this.deferred = [];
         [...this.toasts].forEach((t) => this.remove(t));
     }
 
@@ -176,7 +193,31 @@ export class Toaster {
         this.layout();
     }
 
+    /** Affiche les toasts mis en attente pendant que le conteneur était hors de la page. */
+    flushDeferred() {
+        if (!this.root.isConnected || this.deferred.length === 0) return;
+        const queue = this.deferred;
+        this.deferred = [];
+        queue.forEach((data) => this.show(data));
+    }
+
     // --- interne ---------------------------------------------------------
+
+    /** Surveille le retour du conteneur dans la page (le contrôleur Stimulus appelle aussi flushDeferred()). */
+    waitForRoot() {
+        if (this.waiting) return;
+        this.waiting = true;
+        let frames = 0;
+        const check = () => {
+            if (this.root.isConnected || ++frames > ROOT_WAIT_FRAMES) {
+                this.waiting = false;
+                this.flushDeferred();
+                return;
+            }
+            requestAnimationFrame(check);
+        };
+        requestAnimationFrame(check);
+    }
 
     create(data) {
         const el = document.createElement('div');

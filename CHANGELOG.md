@@ -6,6 +6,7 @@
 
 - Les liens d'action des toasts ne sont plus préchargés par Turbo au survol (`data-turbo-prefetch="false"`). Survoler le bouton « Quitter » du rappel `switch_user` suffisait à quitter le compte pris en main.
 - Navigation Turbo : le premier toast de la nouvelle page a les libellés de cette page (après un changement de langue, il gardait ceux de la page précédente). Les options sont maintenant appliquées dès `turbo:before-render`.
+- Navigation Turbo : un toast reçu pendant le rendu (flash de connexion, de déconnexion…) pouvait s'afficher tronqué. Turbo sort un instant le conteneur permanent de la page, et le toast y était mesuré à une hauteur nulle. Il attend désormais que le conteneur soit revenu.
 
 ## 1.0.0 — 2026-12-11
 

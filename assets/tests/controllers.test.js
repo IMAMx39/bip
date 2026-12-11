@@ -127,6 +127,24 @@ describe('toaster_controller et navigation Turbo', () => {
         expect(close.getAttribute('aria-label')).toBe('Close');
     });
 
+    it('un toast reçu pendant que Turbo déplace le conteneur s\'affiche une fois le conteneur revenu', async () => {
+        document.body.innerHTML = toaster({});
+        await tick();
+        const current = document.getElementById('bip-toaster');
+
+        const newBody = document.createElement('body');
+        newBody.innerHTML = toaster({});
+        document.dispatchEvent(new CustomEvent('turbo:before-render', { detail: { newBody } }));
+        newBody.querySelector('#bip-toaster').replaceWith(current); // conteneur hors du document
+        window.dispatchEvent(new CustomEvent('bip:toast', { detail: { title: 'Bienvenue, paul' } }));
+        expect(current.querySelectorAll('.bip-toast')).toHaveLength(0);
+
+        document.body.replaceChildren(...newBody.childNodes);
+        await tick();
+        expect(current.querySelectorAll('.bip-toast')).toHaveLength(1);
+        expect(current.textContent).toContain('Bienvenue, paul');
+    });
+
     it('ferme l\'abonnement Mercure si la nouvelle page n\'a pas de conteneur', async () => {
         document.body.innerHTML = toaster({ mercure: { hub: '/hub', topic: 'bip/toasts/alice' } });
         await tick();
