@@ -23,9 +23,12 @@ Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes
 - **Transformation sur place** : un toast renvoyé avec le même `id` se transforme (chargement → succès).
 - **Turbo** : compatible Turbo Drive, Turbo Frames et Turbo Streams ; les toasts survivent aux navigations.
 - **Dialogues** sur `<dialog>` natif (focus piégé, Échap) et confirmation qui remplace `data-turbo-confirm`.
+- **Temps réel** : toasts poussés depuis un worker Messenger ou une commande (Mercure), et depuis une `#[LiveAction]`.
+- **Traduit** en 7 langues, avec toasts d'erreur automatiques (5xx, 401, 403, hors ligne) et toasts de connexion.
 - **Thème clair / sombre**, `prefers-reduced-motion` respecté, aucune dépendance JS hors Stimulus.
 
-> **Statut : 0.1.** L'API peut encore évoluer avant la 1.0.
+> **Statut : 1.0, stable.** L'API publique suit le [versionnage sémantique](https://semver.org/lang/fr/) ;
+> les changements sont listés dans le [CHANGELOG](CHANGELOG.md).
 
 ## Sommaire
 
