@@ -320,6 +320,9 @@ export class Toaster {
             const link = document.createElement('a');
             link.className = `bip-toast__action${primary}`;
             link.href = action.url;
+            // Turbo précharge les liens au survol : une action peut agir dès qu'elle est appelée
+            // (« Quitter » d'un switch_user), elle ne doit l'être qu'au clic.
+            link.dataset.turboPrefetch = 'false';
             link.textContent = action.label;
             link.addEventListener('click', () => this.remove(toast));
             return link;

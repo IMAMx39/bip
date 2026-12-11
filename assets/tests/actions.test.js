@@ -18,6 +18,14 @@ describe('actions de toast', () => {
         expect(root.querySelector('form')).toBeNull();
     });
 
+    it('un lien d\'action n\'est pas préchargé par Turbo au survol', () => {
+        // Le lien « Quitter » d'un switch_user (?_switch_user=_exit) agit dès qu'il est appelé
+        const { root, toaster } = setup();
+        toaster.show({ title: 'Vous agissez en tant que paul', actions: [{ label: 'Quitter', url: '/?_switch_user=_exit' }] });
+
+        expect(root.querySelector('a.bip-toast__action').getAttribute('data-turbo-prefetch')).toBe('false');
+    });
+
     it('une action POST est un formulaire avec le jeton CSRF', () => {
         const { root, toaster } = setup();
         toaster.show({
