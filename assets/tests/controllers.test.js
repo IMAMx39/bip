@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Application } from '@hotwired/stimulus';
 import ConfirmController from '../src/controllers/confirm_controller.js';
 import DialogController from '../src/controllers/dialog_controller.js';
-import ToasterController from '../src/controllers/toaster_controller.js';
+import ToasterController, { resetRenderSync } from '../src/controllers/toaster_controller.js';
 import { resetForTests } from '../src/index.js';
+import { label } from '../src/labels.js';
 
 let app;
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -14,7 +15,7 @@ beforeEach(() => {
     app.register('imamx95--bip--dialog', DialogController);
     app.register('imamx95--bip--toaster', ToasterController);
 });
-afterEach(() => { app.stop(); resetForTests(); });
+afterEach(() => { app.stop(); resetForTests(); resetRenderSync(); });
 
 describe('toaster_controller', () => {
     it('affiche les flashes rendus par Twig et garde son instance si Turbo déplace l\'élément', async () => {
@@ -35,6 +36,83 @@ describe('toaster_controller', () => {
         await tick();
         expect(root.bipToaster).toBe(instance);
         expect(root.querySelectorAll('.bip-toast')).toHaveLength(1);
+    });
+});
+
+describe('toaster_controller et navigation Turbo', () => {
+    class FakeEventSource {
+        static instances = [];
+        constructor(url) {
+            this.url = url;
+            this.closed = false;
+            FakeEventSource.instances.push(this);
+        }
+        addEventListener() {}
+        close() { this.closed = true; }
+    }
+
+    let originalEventSource;
+    beforeEach(() => {
+        FakeEventSource.instances = [];
+        originalEventSource = globalThis.EventSource;
+        globalThis.EventSource = FakeEventSource;
+    });
+    afterEach(() => { globalThis.EventSource = originalEventSource; });
+
+    const options = (extra) => JSON.stringify({ position: 'top-right', maxVisible: 5, durations: {}, turboConfirm: false, ...extra });
+    const toaster = (extra) => `<section id="bip-toaster" data-turbo-permanent data-controller="imamx95--bip--toaster"
+        data-imamx95--bip--toaster-options-value='${options(extra)}'></section>`;
+
+    /** Rendu Turbo : before-render avec la nouvelle page, puis l'ancien conteneur permanent remplace le nouveau. */
+    async function turboRender(html) {
+        const newBody = document.createElement('body');
+        newBody.innerHTML = html;
+        document.dispatchEvent(new CustomEvent('turbo:before-render', { detail: { newBody } }));
+
+        const current = document.getElementById('bip-toaster');
+        const placeholder = newBody.querySelector('#bip-toaster');
+        if (current && placeholder) placeholder.replaceWith(current);
+        document.body.replaceChildren(...newBody.childNodes);
+        await tick();
+    }
+
+    it('suit l\'utilisateur de la nouvelle page : connexion, changement de compte, déconnexion', async () => {
+        document.body.innerHTML = toaster({ mercure: false });
+        await tick();
+        expect(FakeEventSource.instances).toHaveLength(0);
+
+        await turboRender(toaster({ mercure: { hub: '/hub', topic: 'bip/toasts/alice' } }));
+        expect(FakeEventSource.instances).toHaveLength(1);
+        expect(FakeEventSource.instances[0].url).toContain('topic=bip%2Ftoasts%2Falice');
+
+        await turboRender(toaster({ mercure: { hub: '/hub', topic: 'bip/toasts/bob' } }));
+        expect(FakeEventSource.instances[0].closed).toBe(true);
+        expect(FakeEventSource.instances[1].url).toContain('topic=bip%2Ftoasts%2Fbob');
+
+        await turboRender(toaster({ mercure: false }));
+        expect(FakeEventSource.instances[1].closed).toBe(true);
+        expect(document.getElementById('bip-toaster').bipMercure).toBeUndefined();
+    });
+
+    it('garde le conteneur et ses toasts, mais prend les libellés de la nouvelle page', async () => {
+        document.body.innerHTML = toaster({ labels: { close: 'Fermer' } });
+        await tick();
+        const root = document.getElementById('bip-toaster');
+        root.bipToaster.show({ type: 'info', title: 'Toujours là' });
+
+        await turboRender(toaster({ labels: { close: 'Schließen' } }));
+        expect(document.getElementById('bip-toaster')).toBe(root);
+        expect(root.textContent).toContain('Toujours là');
+        expect(label('close')).toBe('Schließen');
+    });
+
+    it('ferme l\'abonnement Mercure si la nouvelle page n\'a pas de conteneur', async () => {
+        document.body.innerHTML = toaster({ mercure: { hub: '/hub', topic: 'bip/toasts/alice' } });
+        await tick();
+        expect(FakeEventSource.instances).toHaveLength(1);
+
+        await turboRender('<main>Page sans toasts</main>');
+        expect(FakeEventSource.instances[0].closed).toBe(true);
     });
 });
 

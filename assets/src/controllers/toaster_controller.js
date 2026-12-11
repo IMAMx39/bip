@@ -12,6 +12,10 @@ import { setActiveToaster, toast, watchPayloads } from '../index.js';
  * Le conteneur est data-turbo-permanent : Turbo le déplace d'une page à l'autre,
  * ce qui déconnecte puis reconnecte ce contrôleur. L'instance de Toaster est donc
  * gardée sur l'élément pour que les toasts en cours ne soient pas perdus.
+ *
+ * Turbo garde aussi les attributs de l'ancien conteneur : sans précaution, les options
+ * rendues pour la nouvelle page (abonnement Mercure de l'utilisateur, libellés traduits…)
+ * seraient ignorées. Elles sont donc recopiées avant chaque rendu Turbo (voir onBeforeRender).
  */
 export default class extends Controller {
     static values = { options: Object };
@@ -21,9 +25,25 @@ export default class extends Controller {
             this.element.bipToaster = new Toaster(this.element, this.optionsValue);
         }
 
+        this.element.bipOptionsAttribute = `data-${this.identifier}-options-value`;
+        toasters.add(this.element);
+        installRenderSync();
+
         setActiveToaster(this.element.bipToaster);
         watchPayloads();
+        this.applyOptions();
+    }
 
+    optionsValueChanged() {
+        // Premier appel avant connect() : c'est connect() qui applique les options
+        if (!this.element.bipToaster) return;
+
+        this.element.bipToaster.configure(this.optionsValue);
+        this.applyOptions();
+    }
+
+    /** Réglages globaux de la page : confirmation Turbo, erreurs automatiques, abonnement Mercure. */
+    applyOptions() {
         if (this.optionsValue.turboConfirm) {
             installTurboConfirm();
         }
@@ -31,9 +51,52 @@ export default class extends Controller {
         installAutoErrors(this.optionsValue.autoErrors, toast);
         syncMercure(this.element, this.optionsValue.mercure, toast);
     }
+}
 
-    optionsValueChanged() {
-        this.element.bipToaster?.configure(this.optionsValue);
+/** Conteneurs connectés au moins une fois (data-turbo-permanent : ils survivent aux navigations). */
+const toasters = new Set();
+let renderSyncInstalled = false;
+
+function installRenderSync() {
+    if (renderSyncInstalled) return;
+    document.addEventListener('turbo:before-render', onBeforeRender);
+    renderSyncInstalled = true;
+}
+
+/** Réservé aux tests. */
+export function resetRenderSync() {
+    document.removeEventListener('turbo:before-render', onBeforeRender);
+    renderSyncInstalled = false;
+    toasters.clear();
+}
+
+/**
+ * Avant que Turbo remplace la page : recopie sur le conteneur permanent les options rendues
+ * pour la nouvelle page. Stimulus le voit et appelle optionsValueChanged(). Si la nouvelle
+ * page n'a pas de conteneur, l'abonnement Mercure est fermé (il ne doit pas survivre à la page).
+ */
+function onBeforeRender(event) {
+    const newBody = event.detail?.newBody;
+    if (!newBody) return;
+
+    for (const element of toasters) {
+        if (!element.isConnected) {
+            toasters.delete(element);
+            continue;
+        }
+
+        const next = element.id ? newBody.querySelector(`[id="${element.id.replace(/["\\]/g, '\\$&')}"]`) : null;
+        if (!next) {
+            syncMercure(element, false, toast);
+            toasters.delete(element);
+            continue;
+        }
+
+        const attribute = element.bipOptionsAttribute;
+        const options = next.getAttribute(attribute);
+        if (options !== null && options !== element.getAttribute(attribute)) {
+            element.setAttribute(attribute, options);
+        }
     }
 }
 
