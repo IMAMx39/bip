@@ -106,6 +106,27 @@ describe('toaster_controller et navigation Turbo', () => {
         expect(label('close')).toBe('Schließen');
     });
 
+    it('le premier toast de la nouvelle page a déjà les libellés de cette page', async () => {
+        document.body.innerHTML = toaster({ labels: { close: 'Fermer' } });
+        await tick();
+
+        // Dans un navigateur, Turbo insère la nouvelle page (et son payload) avant que Stimulus voie
+        // le changement d'options : elles doivent donc être appliquées dès turbo:before-render.
+        const newBody = document.createElement('body');
+        newBody.innerHTML = toaster({ labels: { close: 'Close' } })
+            + `<template data-bip-payload='[{"type":"info","title":"Language: English"}]'></template>`;
+        document.dispatchEvent(new CustomEvent('turbo:before-render', { detail: { newBody } }));
+        expect(label('close')).toBe('Close');
+        const current = document.getElementById('bip-toaster');
+        newBody.querySelector('#bip-toaster').replaceWith(current);
+        document.body.replaceChildren(...newBody.childNodes);
+        await tick();
+
+        const close = current.querySelector('.bip-toast .bip-toast__close');
+        expect(current.textContent).toContain('Language: English');
+        expect(close.getAttribute('aria-label')).toBe('Close');
+    });
+
     it('ferme l\'abonnement Mercure si la nouvelle page n\'a pas de conteneur', async () => {
         document.body.innerHTML = toaster({ mercure: { hub: '/hub', topic: 'bip/toasts/alice' } });
         await tick();

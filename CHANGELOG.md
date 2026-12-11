@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 (non publiée)
+
+### Corrections
+
+- Les liens d'action des toasts ne sont plus préchargés par Turbo au survol (`data-turbo-prefetch="false"`). Survoler le bouton « Quitter » du rappel `switch_user` suffisait à quitter le compte pris en main.
+- Navigation Turbo : le premier toast de la nouvelle page a les libellés de cette page (après un changement de langue, il gardait ceux de la page précédente). Les options sont maintenant appliquées dès `turbo:before-render`.
+
 ## 1.0.0 — 2026-12-11
 
 Première version stable : l'API publique (PHP, Twig, JavaScript, configuration) suit désormais le versionnage sémantique.

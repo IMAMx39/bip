@@ -96,6 +96,13 @@ function onBeforeRender(event) {
         const options = next.getAttribute(attribute);
         if (options !== null && options !== element.getAttribute(attribute)) {
             element.setAttribute(attribute, options);
+            // Tout de suite : Turbo insère la nouvelle page, et ses toasts, avant que Stimulus
+            // n'appelle optionsValueChanged() (qui applique ensuite le reste : Mercure, erreurs…).
+            try {
+                element.bipToaster?.configure(JSON.parse(options));
+            } catch {
+                // options illisibles : optionsValueChanged() s'en chargera
+            }
         }
     }
 }
