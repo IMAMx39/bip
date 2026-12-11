@@ -1,7 +1,7 @@
 {
     "name": "@imamx95/bip",
     "description": "Toasts, alertes et dialogues animés par ressorts pour Symfony UX",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "license": "MIT",
     "type": "module",
     "main": "src/index.js",
