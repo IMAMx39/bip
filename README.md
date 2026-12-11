@@ -1114,7 +1114,8 @@ bip:
     convert_flashes: true    # afficher les addFlash() classiques en toasts
     flash_translation_domain: null  # domaine pour traduire les addFlash(), par exemple messages ; null = pas de traduction
     turbo_confirm: true      # utiliser le dialogue Bip pour data-turbo-confirm
-    auto_errors:             # toasts d'erreur automatiques (false pour tout désactiver)
+    auto_errors:             # toasts d'erreur automatiques (auto_errors: false pour tout désactiver)
+        enabled: true
         server_error: true
         network: true
         forbidden: true
