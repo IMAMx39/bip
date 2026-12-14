@@ -5,6 +5,7 @@
 ### Ajouts
 
 - **`data-bip-confirm`** : confirmation déclarative sur un formulaire, un bouton d'envoi, un lien ou tout élément cliquable, avec ou sans Turbo (`data-bip-confirm-message`, `-label`, `-cancel-label`, `-danger`). Plus besoin de `{{ stimulus_controller('imamx95/bip/confirm', …) }}`, qui reste disponible. Les éléments ajoutés après le chargement (Turbo Stream, Live Component) sont pris en charge.
+- **Pause quand l'onglet est caché** : les toasts ne se ferment plus tant que l'onglet est en arrière-plan. Un toast reçu pendant ce temps (Mercure, Turbo Stream) garde toute sa durée pour le retour de l'utilisateur.
 
 ## 1.0.1 — 2026-12-11
 

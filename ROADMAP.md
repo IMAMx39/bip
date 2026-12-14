@@ -8,8 +8,8 @@ Effort : **S** = moins d'une journée, **M** = quelques jours, **L** = une semai
 
 | | Tâche | Effort |
 |---|---|---|
-| [ ] | Confirmation déclarative `data-bip-confirm`, sans Stimulus ni Turbo | S |
-| [ ] | Mettre les minuteries en pause quand l'onglet est caché | S |
+| [x] | Confirmation déclarative `data-bip-confirm`, sans Stimulus ni Turbo | S |
+| [x] | Mettre les minuteries en pause quand l'onglet est caché | S |
 | [ ] | Balayer pour fermer sur écran tactile | M |
 | [ ] | Tests E2E Playwright avec une petite application Turbo | M |
 | [ ] | CI : job `--prefer-lowest` et PHP-CS-Fixer | S |

@@ -348,7 +348,8 @@ window.dispatchEvent(new CustomEvent('bip:toast', {
 | `progress` | `number` ou `null` | Barre de progression, de 0 à 100 |
 | `sound`, `vibrate` | `boolean` | Force (`true`) ou coupe (`false`) le son ou la vibration de ce toast |
 
-Les toasts se mettent en pause au survol et au focus clavier.
+Les toasts se mettent en pause au survol, au focus clavier, et tant que l'onglet est en arrière-plan :
+un toast arrivé pendant que l'utilisateur est sur un autre onglet (fin d'export via Mercure…) l'attend.
 
 ## Alertes
 

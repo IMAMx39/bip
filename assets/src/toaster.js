@@ -63,7 +63,15 @@ export class Toaster {
         /** @type {ToastData[]} toasts reçus pendant que le conteneur était hors de la page */
         this.deferred = [];
         this.expanded = false;
+        /** Onglet en arrière-plan : les minuteries attendent le retour de l'utilisateur. */
+        this.pageHidden = document.hidden === true;
         this.configure(options);
+
+        // Un toast arrivé dans un onglet caché (Mercure, fin d'export…) ne doit pas expirer sans être vu
+        document.addEventListener('visibilitychange', () => {
+            this.pageHidden = document.hidden === true;
+            this.toasts.forEach((t) => (this.pageHidden ? this.pause(t) : this.resume(t)));
+        });
 
         // Pile repliée : dépliée au survol ou quand le focus clavier y entre
         root.addEventListener('mouseenter', () => this.expand());
@@ -468,8 +476,8 @@ export class Toaster {
         toast.startedAt = Date.now();
         toast.timer = setTimeout(() => this.remove(toast), duration);
 
-        if (this.expanded) {
-            this.pause(toast); // pile dépliée sous la souris : on attend qu'elle se replie
+        if (this.expanded || this.pageHidden) {
+            this.pause(toast); // pile dépliée sous la souris, ou onglet caché : on attend
         }
     }
 
@@ -482,7 +490,7 @@ export class Toaster {
     }
 
     resume(toast) {
-        if (!toast.paused || toast.leaving || this.expanded) return;
+        if (!toast.paused || toast.leaving || this.expanded || this.pageHidden) return;
         toast.paused = false;
         toast.startedAt = Date.now();
         toast.timer = setTimeout(() => this.remove(toast), Math.max(1000, toast.remaining));
