@@ -4,16 +4,15 @@
 
 Effort : **S** = moins d'une journée, **M** = quelques jours, **L** = une semaine ou plus.
 
-## 1.1 : gains rapides et filet de sécurité
+## 1.1 : gains rapides et filet de sécurité (publiée le 14 décembre 2026)
 
 | | Tâche | Effort |
 |---|---|---|
 | [x] | Confirmation déclarative `data-bip-confirm`, sans Stimulus ni Turbo | S |
 | [x] | Mettre les minuteries en pause quand l'onglet est caché | S |
-| [ ] | Balayer pour fermer sur écran tactile | M |
 | [x] | Tests E2E Playwright avec une petite application Turbo | M |
 | [x] | CI : job `--prefer-lowest` et PHP-CS-Fixer | S |
-| [ ] | Types TypeScript (`index.d.ts`) pour l'API JS | S |
+| [x] | Correction : toasts d'erreur 401, 403 et 5xx perdus avec Turbo 8 (trouvée par les tests E2E) | S |
 
 **`data-bip-confirm`.** Aujourd'hui, une confirmation sans Turbo demande `{{ stimulus_controller('imamx95/bip/confirm', {…}) }}` : il faut connaître le nom interne du contrôleur.
 - Attributs `data-bip-confirm`, `-message`, `-label`, `-cancel-label`, `-danger`, sur le modèle de `data-turbo-confirm`.
@@ -24,18 +23,10 @@ Effort : **S** = moins d'une journée, **M** = quelques jours, **L** = une semai
 - Écouter `visibilitychange` dans `toaster.js` : pause des minuteries quand `document.hidden`, reprise au retour.
 - Réutiliser la pause existante (survol, focus).
 
-**Balayer pour fermer.** Le JavaScript du bundle tourne aussi sur les navigateurs mobiles, où balayer est le geste attendu pour écarter une notification ; `toaster.js` n'en gère aucun pour l'instant.
-- Pointer Events sur le toast ; un seuil de distance ou de vitesse ferme le toast, sinon le ressort le ramène.
-- Transmettre la vitesse du geste au ressort : c'est la promesse « animations physiques ».
-- Sens du balayage selon `position` (vers la droite pour `*-right`, etc.) ; rien avec `prefers-reduced-motion` au-delà d'un fondu.
-- Ne pas gêner le défilement vertical ni les boutons d'action.
-
 **Tests E2E.** Les trois corrections de la 1.0.1 sont des bugs de navigation Turbo invisibles dans jsdom.
 - Scénarios minimum : flash après redirection, toast qui survit à une navigation Turbo Drive, transformation chargement → succès, Turbo Stream, `data-turbo-confirm`, changement de langue.
 
 **CI.** Le `composer.json` déclare UX `^2.20` et Twig `^3.10`, mais la CI ne teste que les dernières versions.
-
-**Types TypeScript.** `toast()`, `toast.promise()`, `confirm()`, `prompt()` et leurs options ; ajouter `"types"` dans `assets/package.json`.
 
 ## 1.2 : Messenger et exceptions métier
 
@@ -44,6 +35,8 @@ Effort : **S** = moins d'une journée, **M** = quelques jours, **L** = une semai
 | [ ] | `ToastStamp` : toast automatique de fin de tâche Messenger | M |
 | [ ] | Exceptions métier transformées en toasts | M |
 | [ ] | Commande `bin/console bip:toast` | S |
+| [ ] | Balayer pour fermer sur écran tactile (reporté de la 1.1) | M |
+| [ ] | Types TypeScript (`index.d.ts`) pour l'API JS (reporté de la 1.1) | S |
 
 **`ToastStamp`.** Éviter d'appeler `ToastPublisher::push()` à la main dans chaque handler.
 
@@ -69,6 +62,14 @@ $bus->dispatch(new ExportClients($id), [
 - Ne s'applique qu'aux exceptions listées ; jamais aux erreurs 5xx génériques.
 
 **Commande `bip:toast`.** `bin/console bip:toast <identifiant> "Titre" --type=success --description=…` pour tester Mercure sans écrire de code.
+
+**Balayer pour fermer.** Le JavaScript du bundle tourne aussi sur les navigateurs mobiles, où balayer est le geste attendu pour écarter une notification ; `toaster.js` n'en gère aucun pour l'instant.
+- Pointer Events sur le toast ; un seuil de distance ou de vitesse ferme le toast, sinon le ressort le ramène.
+- Transmettre la vitesse du geste au ressort : c'est la promesse « animations physiques ».
+- Sens du balayage selon `position` (vers la droite pour `*-right`, etc.) ; rien avec `prefers-reduced-motion` au-delà d'un fondu.
+- Ne pas gêner le défilement vertical ni les boutons d'action.
+
+**Types TypeScript.** `toast()`, `toast.promise()`, `confirm()`, `prompt()` et leurs options ; ajouter `"types"` dans `assets/package.json`.
 
 ## 1.3 : temps réel étendu
 
