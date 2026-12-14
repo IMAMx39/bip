@@ -415,7 +415,9 @@ final class BipBundleTest extends TestCase
 
         $html = html_entity_decode($this->render($container, '{{ bip_toaster() }}'), \ENT_QUOTES);
 
-        self::assertStringContainsString('"mercure":{"hub":"http:\/\/localhost\/.well-known\/mercure","topic":"app\/imam%40exemple.fr\/toasts"}', $html);
+        // Hub 1.0 avec symfony/mercure 0.10+ (abonnement par match=), 0.x avant
+        $protocol = enum_exists(\Symfony\Component\Mercure\ProtocolVersion::class) ? '1.0' : '0.x';
+        self::assertStringContainsString('"mercure":{"hub":"http:\/\/localhost\/.well-known\/mercure","topic":"app\/imam%40exemple.fr\/toasts","protocol":"'.$protocol.'"}', $html);
         $cookies = $container->get('request_stack')->getCurrentRequest()->attributes->get('_mercure_authorization_cookies');
         self::assertNotEmpty($cookies, 'Le cookie d\'autorisation Mercure doit être préparé pour la réponse.');
         self::assertInstanceOf(\Imamx95\Bip\Mercure\ToastPublisher::class, $container->get('bip.toast_publisher'));

@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mercure\HubRegistry;
 use Symfony\Component\Mercure\Jwt\StaticTokenProvider;
 use Symfony\Component\Mercure\MockHub;
+use Symfony\Component\Mercure\ProtocolVersion;
 use Symfony\Component\Mercure\Update;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\Component\Translation\Loader\ArrayLoader;
@@ -90,5 +91,20 @@ final class ToastPublisherTest extends TestCase
     {
         $this->publisher()->push('42', []);
         self::assertSame([], $this->published);
+    }
+
+    public function testProtocolVersionOfTheHub(): void
+    {
+        if (!enum_exists(ProtocolVersion::class)) {
+            // symfony/mercure sans protocole 1.0 : seul le protocole 0.x (topic=) existe
+            self::assertSame('0.x', $this->publisher()->getProtocolVersion());
+
+            return;
+        }
+
+        self::assertSame('1.0', $this->publisher()->getProtocolVersion());
+
+        $legacy = new MockHub('https://hub.example.com/.well-known/mercure', new StaticTokenProvider('jwt'), static fn (): string => 'id', protocolVersion: ProtocolVersion::Legacy);
+        self::assertSame('0.x', (new ToastPublisher(new HubRegistry($legacy), new Toaster(new RequestStack())))->getProtocolVersion());
     }
 }

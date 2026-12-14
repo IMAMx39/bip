@@ -126,7 +126,7 @@ final class BipRuntime implements RuntimeExtensionInterface
     /**
      * Abonnement de l'utilisateur connecté à son topic Mercure privé (cookie d'autorisation compris).
      *
-     * @return array{hub: string, topic: string}|false
+     * @return array{hub: string, topic: string, protocol: string}|false
      */
     private function mercureSubscription(): array|false
     {
@@ -141,7 +141,7 @@ final class BipRuntime implements RuntimeExtensionInterface
             $this->mercureAuthorization->setCookie($request, [$topic], [], [], $this->publisher->getHubName());
         }
 
-        return ['hub' => $this->publisher->getPublicUrl(), 'topic' => $topic];
+        return ['hub' => $this->publisher->getPublicUrl(), 'topic' => $topic, 'protocol' => $this->publisher->getProtocolVersion()];
     }
 
     /**

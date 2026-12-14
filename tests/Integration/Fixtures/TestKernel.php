@@ -108,7 +108,7 @@ final class TestKernel extends Kernel
             ->tag('controller.service_arguments');
 
         if (null !== $this->mercureConfig) {
-            $container->extension('mercure', $this->mercureConfig);
+            $container->extension('mercure', self::withAccessTokenClaims($this->mercureConfig));
             if (null === $this->securityConfig) {
                 // Remplace SecurityBundle : les tests y placent l'utilisateur connecté
                 $container->services()->set('security.token_storage', TokenStorage::class)->public();
@@ -151,5 +151,26 @@ final class TestKernel extends Kernel
             $routes->import('@WebProfilerBundle/Resources/config/routing/profiler.php')->prefix('/_profiler');
             $routes->import('@WebProfilerBundle/Resources/config/routing/wdt.php')->prefix('/_wdt');
         }
+    }
+
+    /**
+     * Protocole Mercure 1.0 (symfony/mercure 0.10+) : le jeton est un jeton d'accès RFC 9068,
+     * qui exige les claims iss, sub et client_id.
+     *
+     * @param array<string, mixed> $config
+     *
+     * @return array<string, mixed>
+     */
+    private static function withAccessTokenClaims(array $config): array
+    {
+        if (!enum_exists(\Symfony\Component\Mercure\ProtocolVersion::class)) {
+            return $config;
+        }
+
+        foreach ($config['hubs'] ?? [] as $name => $hub) {
+            $config['hubs'][$name]['jwt']['claims'] = ['iss' => 'https://localhost', 'sub' => 'app', 'client_id' => 'app'];
+        }
+
+        return $config;
     }
 }

@@ -40,6 +40,24 @@ describe('abonnement Mercure', () => {
         expect(shown).toEqual([{ type: 'success', title: 'Export prêt' }, { title: 'Deux' }]);
     });
 
+    it('s\'abonne avec match= sur un hub Mercure 1.0', () => {
+        const el = document.createElement('section');
+        syncMercure(el, { hub: '/.well-known/mercure', topic: 'bip/toasts/imam%40exemple.fr', protocol: '1.0' }, show);
+
+        const url = new URL(FakeEventSource.instances[0].url);
+        expect(url.searchParams.getAll('match')).toEqual(['bip/toasts/imam%40exemple.fr']);
+        expect(url.searchParams.has('topic')).toBe(false);
+    });
+
+    it('garde topic= sur un hub 0.x', () => {
+        const el = document.createElement('section');
+        syncMercure(el, { hub: '/.well-known/mercure', topic: 'bip/toasts/a', protocol: '0.x' }, show);
+
+        const url = new URL(FakeEventSource.instances[0].url);
+        expect(url.searchParams.get('topic')).toBe('bip/toasts/a');
+        expect(url.searchParams.has('match')).toBe(false);
+    });
+
     it('garde la connexion tant que le topic ne change pas (navigation Turbo)', () => {
         const el = document.createElement('section');
         const config = { hub: '/.well-known/mercure', topic: 'bip/toasts/a' };

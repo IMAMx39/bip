@@ -7,6 +7,7 @@ namespace Imamx95\Bip\Mercure;
 use Imamx95\Bip\Toast\Toast;
 use Imamx95\Bip\Toast\Toaster;
 use Symfony\Component\Mercure\HubRegistry;
+use Symfony\Component\Mercure\ProtocolVersion;
 use Symfony\Component\Mercure\Update;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -88,5 +89,18 @@ final class ToastPublisher
     public function getPublicUrl(): string
     {
         return $this->hubs->getHub($this->hub)->getPublicUrl();
+    }
+
+    /**
+     * Version du protocole Mercure du hub : « 1.0 » (abonnement par match=) ou « 0.x » (topic=).
+     * symfony/mercure ne la connaît que depuis sa prise en charge du protocole 1.0 : avant, c'est 0.x.
+     */
+    public function getProtocolVersion(): string
+    {
+        if (!enum_exists(ProtocolVersion::class)) {
+            return '0.x';
+        }
+
+        return $this->hubs->getHub($this->hub)->getProtocolVersion()->value;
     }
 }

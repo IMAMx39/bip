@@ -625,6 +625,8 @@ Fonctionnement :
 - Les actions POST avec jeton CSRF ne sont pas possibles dans `push()` (pas de session dans un worker) :
   utilisez une action GET.
 - Un utilisateur sans page ouverte ne reçoit rien : Mercure ne garde pas les messages.
+- Les hubs Mercure 1.x (protocole 1.0) et 0.x sont pris en charge : Bip s'abonne avec `match=` ou `topic=`
+  selon le `protocol_version` du hub dans `mercure.yaml` (1.0 par défaut depuis symfony/mercure-bundle 0.7).
 
 ```yaml
 bip:

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 — non publiée
+
+### Corrections
+
+- **Temps réel avec un hub Mercure 1.x** : aucun toast `ToastPublisher` ou `ToastStamp` n'arrivait. Le navigateur s'abonnait avec `topic=`, que le protocole Mercure 1.0 refuse (400) ; il utilise désormais `match=` quand le hub parle le protocole 1.0 (`protocol_version` de symfony/mercure-bundle 0.7+), et garde `topic=` pour un hub 0.x. `ToastPublisher::getProtocolVersion()` renvoie `1.0` ou `0.x`.
+
 ## 1.3.0 — 2026-12-14
 
 ### Ajouts

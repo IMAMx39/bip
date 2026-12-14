@@ -5,7 +5,7 @@
  * navigations Turbo et n'est rouverte que si le hub ou le topic changent (changement d'utilisateur).
  *
  * @param {HTMLElement & {bipMercure?: {url: string, source: EventSource}}} element
- * @param {{hub: string, topic: string}|false|null|undefined} config
+ * @param {{hub: string, topic: string, protocol?: string}|false|null|undefined} config
  * @param {(data: object) => unknown} show
  */
 export function syncMercure(element, config, show) {
@@ -28,8 +28,11 @@ export function syncMercure(element, config, show) {
     element.bipMercure = { url, source };
 }
 
-function subscriptionUrl({ hub, topic }) {
+/**
+ * Un hub Mercure 1.0 attend match= ; un hub 0.x attend topic=. Mélanger les deux est refusé (400).
+ */
+function subscriptionUrl({ hub, topic, protocol }) {
     const url = new URL(hub, window.location.href);
-    url.searchParams.append('topic', topic);
+    url.searchParams.append(protocol === '1.0' ? 'match' : 'topic', topic);
     return url.toString();
 }
