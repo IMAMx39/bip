@@ -185,6 +185,11 @@ final class Toast
         return $clone;
     }
 
+    public function getId(): ?string
+    {
+        return $this->id;
+    }
+
     public function getType(): ToastType
     {
         return $this->type;

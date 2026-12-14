@@ -630,6 +630,43 @@ bip:
         hub: null                    # nom du hub Mercure ; null = hub par défaut
 ```
 
+### Toast automatique de fin de tâche (`ToastStamp`)
+
+Plutôt que d'appeler `push()` dans chaque handler, joignez un `ToastStamp` au message : Bip affiche
+le toast de succès quand le message a été traité, ou celui d'échec quand le traitement a définitivement échoué.
+Le handler ne change pas.
+
+```php
+use Imamx95\Bip\Messenger\ToastStamp;
+use Imamx95\Bip\Toast\Toast;
+
+$stamp = new ToastStamp(
+    $this->getUser(),
+    success: Toast::success('Export prêt')->action('Télécharger', $this->generateUrl('export_download', ['id' => $id])),
+    failure: Toast::error('L\'export a échoué'),
+    locale: $request->getLocale(),
+);
+
+$this->toast(Toast::loading('Export en cours…')->id($stamp->getId()));
+$bus->dispatch(new ExportClients($id), [$stamp]);
+```
+
+Le toast de chargement se transforme en succès ou en erreur, sur la page où se trouve l'utilisateur.
+
+| Argument | Description |
+|---|---|
+| `$user` | Utilisateur (`UserInterface`) ou son identifiant ; seul l'identifiant voyage avec le message |
+| `success`, `failure` | Toasts à afficher ; au moins l'un des deux |
+| `id` | Id commun aux toasts qui n'en ont pas (généré sinon, lisible avec `getId()`) |
+| `locale` | Langue des messages traduisibles, le worker n'ayant pas de requête |
+
+- Le middleware est ajouté à tous vos bus, sans configuration. Il faut `bip.mercure` (voir ci-dessus) et symfony/messenger.
+- Worker : l'échec n'est affiché qu'à l'abandon, quand Messenger ne fera plus de nouvelle tentative.
+- Transport `sync://` ou message traité sans transport : le toast part aussitôt, une seule fois.
+- Une erreur de Mercure ne fait jamais échouer le message : elle est seulement journalisée.
+- Le stamp est sérialisé avec le message : il fonctionne avec le sérialiseur par défaut de Messenger (PHP).
+  Avec un sérialiseur JSON, les toasts ne peuvent pas être transportés.
+
 ## Live Components
 
 Depuis une `#[LiveAction]`, avec `LiveToastTrait` :

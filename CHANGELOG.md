@@ -1,5 +1,12 @@
 # Changelog
 
+## Non publié
+
+### Ajouts
+
+- **`ToastStamp`** (Messenger) : joint à un message, il affiche un toast de succès quand le message a été traité, ou d'échec quand son traitement a définitivement échoué, par Mercure. Le middleware est ajouté à tous les bus sans configuration ; un toast de chargement de même id (`$stamp->getId()`) se transforme en succès ou en erreur.
+- `Toast::getId()`.
+
 ## 1.1.0 — 2026-12-14
 
 ### Corrections

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Imamx95\Bip;
 
 use Imamx95\Bip\DataCollector\BipDataCollector;
+use Imamx95\Bip\DependencyInjection\Compiler\MessengerToastPass;
 use Imamx95\Bip\Mercure\ToastPublisher;
+use Imamx95\Bip\Messenger\ToastMiddleware;
 use Imamx95\Bip\Security\SecurityToastSubscriber;
 use Imamx95\Bip\Toast\Toaster;
 use Imamx95\Bip\Twig\BipExtension;
@@ -13,11 +15,14 @@ use Imamx95\Bip\Twig\BipRuntime;
 use Symfony\Bundle\FrameworkBundle\DataCollector\AbstractDataCollector;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use Symfony\Component\Mercure\Authorization;
 use Symfony\Component\Mercure\HubRegistry;
+use Symfony\Component\Messenger\Event\WorkerMessageFailedEvent;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
@@ -202,6 +207,17 @@ final class BipBundle extends AbstractBundle
             $services->alias('bip.toast_publisher', ToastPublisher::class)->public();
         }
 
+        // ToastStamp : le middleware est ajouté à chaque bus par MessengerToastPass
+        if (interface_exists(MessageBusInterface::class)) {
+            $services->set(MessengerToastPass::MIDDLEWARE_ID, ToastMiddleware::class)
+                ->args([
+                    service(ToastPublisher::class)->nullOnInvalid(),
+                    service('logger')->nullOnInvalid(),
+                ])
+                ->tag('kernel.event_listener', ['event' => WorkerMessageFailedEvent::class, 'method' => 'onWorkerMessageFailed'])
+                ->tag('monolog.logger', ['channel' => 'messenger']);
+        }
+
         if ($config['security']['enabled']) {
             if (!class_exists(LoginSuccessEvent::class)) {
                 throw new \LogicException('bip.security demande SecurityBundle : composer require symfony/security-bundle');
@@ -244,6 +260,14 @@ final class BipBundle extends AbstractBundle
                 service('security.impersonate_url_generator')->nullOnInvalid(),
             ])
             ->tag('twig.runtime');
+    }
+
+    public function build(ContainerBuilder $container): void
+    {
+        parent::build($container);
+
+        // Avant MessengerPass (priorité 0), qui construit les bus à partir de leur liste de middlewares
+        $container->addCompilerPass(new MessengerToastPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 10);
     }
 
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void

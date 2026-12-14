@@ -14,6 +14,7 @@ use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Bundle\WebProfilerBundle\WebProfilerBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
+use Symfony\Component\Messenger\MessengerBundle;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\UX\StimulusBundle\StimulusBundle;
@@ -29,6 +30,7 @@ final class TestKernel extends Kernel
      * @param array<string, mixed>|null $mercureConfig   configuration de MercureBundle ; null = bundle absent
      * @param bool                      $profiler        activer le Profiler et WebProfilerBundle
      * @param array<string, mixed>|null $securityConfig  configuration de SecurityBundle ; null = bundle absent
+     * @param array<string, mixed>|null $messengerConfig configuration de Messenger ; null = configuration par défaut
      */
     public function __construct(
         private readonly array $bipConfig = [],
@@ -36,6 +38,7 @@ final class TestKernel extends Kernel
         private readonly ?array $mercureConfig = null,
         private readonly bool $profiler = false,
         private readonly ?array $securityConfig = null,
+        private readonly ?array $messengerConfig = null,
     ) {
         parent::__construct('test', true);
     }
@@ -69,7 +72,7 @@ final class TestKernel extends Kernel
     public function getCacheDir(): string
     {
         // Le chemin du projet évite de réutiliser le cache d'une autre copie (autre version de Symfony)
-        return sys_get_temp_dir().'/bip-tests/'.md5(__DIR__.serialize($this->bipConfig).serialize($this->frameworkConfig).serialize($this->mercureConfig).($this->profiler ? 'profiler' : '').serialize($this->securityConfig)).'/cache';
+        return sys_get_temp_dir().'/bip-tests/'.md5(__DIR__.serialize($this->bipConfig).serialize($this->frameworkConfig).serialize($this->mercureConfig).($this->profiler ? 'profiler' : '').serialize($this->securityConfig).serialize($this->messengerConfig)).'/cache';
     }
 
     public function getLogDir(): string
@@ -114,6 +117,15 @@ final class TestKernel extends Kernel
 
         if (null !== $this->securityConfig) {
             $container->extension('security', $this->securityConfig);
+        }
+
+        if (null !== $this->messengerConfig) {
+            // Symfony 8.2+ : Messenger a son propre bundle (chargé par FrameworkBundle) et sa propre clé
+            if (class_exists(MessengerBundle::class)) {
+                $container->extension('messenger', $this->messengerConfig);
+            } else {
+                $container->extension('framework', ['messenger' => $this->messengerConfig]);
+            }
         }
 
         if ([] !== $this->bipConfig) {
