@@ -12,6 +12,10 @@ import { label } from './labels.js';
  * Les navigations de page (Turbo Drive) et les préchargements de liens sont ignorés pour les
  * erreurs HTTP : la page d'erreur s'affiche déjà, ou rien n'a été demandé par l'utilisateur.
  *
+ * Pour un formulaire ou une frame, Turbo remplacerait la page par la page d'erreur renvoyée par
+ * le serveur, et le toast avec elle. Avec keepPage, Bip annule ce rendu : l'utilisateur garde
+ * sa page et ses saisies. exceptionPage laisse passer la page d'exception d'une 5xx (mode debug).
+ *
  * @typedef {{
  *   serverError?: boolean,
  *   network?: boolean,
@@ -19,6 +23,8 @@ import { label } from './labels.js';
  *   sessionExpired?: boolean,
  *   loginUrl?: string|null,
  *   offline?: boolean,
+ *   keepPage?: boolean,
+ *   exceptionPage?: boolean,
  * }} AutoErrorsOptions
  */
 
@@ -69,6 +75,7 @@ function onFetchResponse(event) {
 
     if (status >= 500 && options.serverError) {
         show?.({ type: 'error', id: 'bip-server-error', title: label('serverError') });
+        if (!options.exceptionPage) keepPage(event);
     } else if (status === 401 && options.sessionExpired) {
         show?.({
             type: 'warning',
@@ -77,9 +84,16 @@ function onFetchResponse(event) {
             duration: null,
             actions: options.loginUrl ? [{ label: label('login'), url: options.loginUrl }] : [],
         });
+        keepPage(event);
     } else if (status === 403 && options.forbidden) {
         show?.({ type: 'error', id: 'bip-forbidden', title: label('forbidden') });
+        keepPage(event);
     }
+}
+
+/** Empêche Turbo de remplacer la page par la page d'erreur : le toast reste visible. */
+function keepPage(event) {
+    if (options?.keepPage) event.preventDefault();
 }
 
 function onFetchError(event) {

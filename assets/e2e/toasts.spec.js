@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { expectSamePage, markPage, open, toast, toasts } from './helpers.js';
+import { KEEP_PAGE_URL } from '../playwright.config.js';
 
 test.describe('toasts', () => {
     test('les toasts et les flashes en session s\'affichent après une redirection Turbo', async ({ page }) => {
@@ -89,14 +90,39 @@ test.describe('toasts', () => {
         expect(requested).not.toContain('/fr/cible-action');
     });
 
-    // Bug trouvé par ce test : avec une réponse 5xx en HTML (le cas normal avec Symfony), Turbo 8
-    // remplace la page par la page d'erreur (renderError) et le toast n'apparaît jamais.
-    // Avec une réponse 5xx qui n'est pas du HTML, le toast s'affiche bien.
-    test.fixme('une erreur 500 sur un formulaire Turbo affiche un toast', async ({ page }) => {
+    for (const [status, message] of [[401, 'Votre session a expiré'], [403, 'Vous n\'avez pas l\'autorisation']]) {
+        test(`une erreur ${status} en HTML sur un formulaire garde la page et affiche un toast`, async ({ page }) => {
+            await open(page, '/fr/');
+            await markPage(page);
+
+            await page.fill(`#note-${status}`, 'saisie à garder');
+            await page.click(`#error-${status}`);
+
+            await expect(toasts(page).filter({ hasText: message })).toBeVisible();
+            await expect(page.locator('h1')).toHaveText('Accueil');
+            await expect(page.locator(`#note-${status}`)).toHaveValue('saisie à garder');
+            await expectSamePage(page);
+        });
+    }
+
+    test('en mode debug, une erreur 500 laisse Turbo afficher la page d\'exception', async ({ page }) => {
         await open(page, '/fr/');
 
-        await page.click('#server-error');
+        await page.click('#error-500');
+
+        await expect(page.locator('h1')).toHaveText('Page d\'erreur 500');
+    });
+
+    test('avec keep_page: true (production), une erreur 500 garde la page et affiche un toast', async ({ page }) => {
+        await open(page, `${KEEP_PAGE_URL}/fr/`);
+        await markPage(page);
+
+        await page.fill('#note-500', 'saisie à garder');
+        await page.click('#error-500');
 
         await expect(toasts(page).filter({ hasText: 'Une erreur est survenue' })).toBeVisible();
+        await expect(page.locator('h1')).toHaveText('Accueil');
+        await expect(page.locator('#note-500')).toHaveValue('saisie à garder');
+        await expectSamePage(page);
     });
 });

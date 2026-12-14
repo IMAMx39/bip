@@ -2,6 +2,10 @@
 
 ## Non publié
 
+### Corrections
+
+- Erreurs automatiques : le toast d'une réponse 401, 403 ou 5xx à un formulaire ou une frame Turbo n'apparaissait pas quand la réponse était du HTML (le cas normal avec Symfony). Turbo 8 remplaçait la page par la page d'erreur, et le toast avec elle. Bip garde désormais la page (et les saisies) et affiche le toast ; en mode debug, une 5xx affiche toujours la page d'exception. Nouvelle option `auto_errors.keep_page` (`null` par défaut, `true`, `false` pour l'ancien comportement).
+
 ### Ajouts
 
 - **`data-bip-confirm`** : confirmation déclarative sur un formulaire, un bouton d'envoi, un lien ou tout élément cliquable, avec ou sans Turbo (`data-bip-confirm-message`, `-label`, `-cancel-label`, `-danger`). Plus besoin de `{{ stimulus_controller('imamx95/bip/confirm', …) }}`, qui reste disponible. Les éléments ajoutés après le chargement (Turbo Stream, Live Component) sont pris en charge.

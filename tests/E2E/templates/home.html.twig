@@ -21,9 +21,12 @@
 
     <a href="{{ path('other') }}" id="bip-confirm-link" data-bip-confirm="Quitter la page ?">Quitter (lien)</a>
 
-    <form method="post" action="{{ path('server_error') }}">
-        <button id="server-error">Provoquer une erreur 500</button>
-    </form>
+    {% for status in [401, 403, 500] %}
+        <form method="post" action="{{ path('error', {status: status}) }}">
+            <input name="note" id="note-{{ status }}">
+            <button id="error-{{ status }}">Provoquer une erreur {{ status }}</button>
+        </form>
+    {% endfor %}
 
     <button type="button" data-e2e="morph">Chargement puis succès</button>
     <button type="button" data-e2e="persistent">Toast persistant</button>

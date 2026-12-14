@@ -48,7 +48,7 @@ final class BipRuntime implements RuntimeExtensionInterface
     ];
 
     /**
-     * @param array{position: string, max_visible: int, stack?: string, durations: array<string, int|null>, turbo_confirm: bool, security?: array{enabled: bool, firewalls: list<string>, switch_user: bool, user_name: string|null}, feedback?: array{sound: bool, vibrate: bool, volume: float|int, types: list<string>, sounds: array<string, string>}, auto_errors?: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool}} $options
+     * @param array{position: string, max_visible: int, stack?: string, durations: array<string, int|null>, turbo_confirm: bool, security?: array{enabled: bool, firewalls: list<string>, switch_user: bool, user_name: string|null}, feedback?: array{sound: bool, vibrate: bool, volume: float|int, types: list<string>, sounds: array<string, string>}, auto_errors?: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool, keep_page?: bool|null}, debug?: bool} $options
      */
     public function __construct(
         private readonly Environment $twig,
@@ -195,7 +195,7 @@ final class BipRuntime implements RuntimeExtensionInterface
     }
 
     /**
-     * @return array{serverError: bool, network: bool, forbidden: bool, sessionExpired: bool, loginUrl: string|null, offline: bool}|false
+     * @return array{serverError: bool, network: bool, forbidden: bool, sessionExpired: bool, loginUrl: string|null, offline: bool, keepPage: bool, exceptionPage: bool}|false
      */
     private function autoErrors(): array|false
     {
@@ -219,6 +219,10 @@ final class BipRuntime implements RuntimeExtensionInterface
             'sessionExpired' => $config['session_expired'],
             'loginUrl' => $loginUrl,
             'offline' => $config['offline'],
+            // Garder la page plutôt que laisser Turbo afficher la page d'erreur (le toast serait perdu)
+            'keepPage' => $config['keep_page'] ?? true,
+            // Mode debug, réglage automatique : une 5xx affiche quand même la page d'exception de Symfony
+            'exceptionPage' => null === ($config['keep_page'] ?? null) && ($this->options['debug'] ?? false),
         ];
     }
 

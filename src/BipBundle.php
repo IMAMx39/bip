@@ -79,6 +79,14 @@ final class BipBundle extends AbstractBundle
         $autoErrors->booleanNode('session_expired')->defaultTrue()->info('Réponse 401 : « Votre session a expiré ».');
         $autoErrors->scalarNode('login_route')->defaultNull()->info('Route de connexion : ajoute un bouton « Se reconnecter » au toast de session expirée.');
         $autoErrors->booleanNode('offline')->defaultTrue()->info('Hors ligne / retour en ligne.');
+        // scalarNode et non booleanNode : null est une valeur valide (« automatique »)
+        $autoErrors->scalarNode('keep_page')
+            ->defaultNull()
+            ->info('401, 403 et 5xx : garder la page et afficher le toast au lieu de la page d\'erreur rendue par Turbo. null = oui, sauf pour une 5xx en mode debug (page d\'exception de Symfony).')
+            ->validate()
+                ->ifTrue(static fn (mixed $v): bool => null !== $v && !\is_bool($v))
+                ->thenInvalid('keep_page doit être true, false ou null, %s donné.')
+            ->end();
 
         $mercure = $children->arrayNode('mercure')
             ->info('Toasts en temps réel via Mercure (symfony/mercure-bundle) : ToastPublisher et abonnement automatique.')
@@ -139,7 +147,7 @@ final class BipBundle extends AbstractBundle
     }
 
     /**
-     * @param array{position: string, max_visible: int, stack: string, convert_flashes: bool, flash_translation_domain: string|null, turbo_confirm: bool, auto_errors: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool}, mercure: array{enabled: bool, topic: string, hub: string|null}, security: array{enabled: bool, firewalls: list<string>, login: bool, logout: bool, login_required: bool, switch_user: bool, user_name: string|null, remember_me: bool}, feedback: array{sound: bool, vibrate: bool, volume: float, types: list<string>, sounds: array<string, string>}, durations: array<string, int|null>} $config
+     * @param array{position: string, max_visible: int, stack: string, convert_flashes: bool, flash_translation_domain: string|null, turbo_confirm: bool, auto_errors: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool, keep_page: bool|null}, mercure: array{enabled: bool, topic: string, hub: string|null}, security: array{enabled: bool, firewalls: list<string>, login: bool, logout: bool, login_required: bool, switch_user: bool, user_name: string|null, remember_me: bool}, feedback: array{sound: bool, vibrate: bool, volume: float, types: list<string>, sounds: array<string, string>}, durations: array<string, int|null>} $config
      */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
@@ -225,6 +233,7 @@ final class BipBundle extends AbstractBundle
                     'auto_errors' => $config['auto_errors'],
                     'security' => $config['security'],
                     'feedback' => $config['feedback'],
+                    'debug' => param('kernel.debug'),
                 ],
                 service('translator')->nullOnInvalid(),
                 service('router')->nullOnInvalid(),

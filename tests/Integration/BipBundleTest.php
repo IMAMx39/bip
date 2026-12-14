@@ -9,6 +9,7 @@ use Imamx95\Bip\Toast\Toast;
 use Imamx95\Bip\Toast\Toaster;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -284,7 +285,7 @@ final class BipBundleTest extends TestCase
     {
         $html = html_entity_decode($this->render($this->boot(), '{{ bip_toaster() }}'), \ENT_QUOTES);
 
-        self::assertStringContainsString('"autoErrors":{"serverError":true,"network":true,"forbidden":true,"sessionExpired":true,"loginUrl":null,"offline":true}', $html);
+        self::assertStringContainsString('"autoErrors":{"serverError":true,"network":true,"forbidden":true,"sessionExpired":true,"loginUrl":null,"offline":true,"keepPage":true,"exceptionPage":true}', $html);
         self::assertStringContainsString('"sessionExpired":"Your session has expired."', $html);
         self::assertStringContainsString('"mercure":false', $html);
     }
@@ -300,6 +301,29 @@ final class BipBundleTest extends TestCase
         $this->kernel->shutdown();
         $html = html_entity_decode($this->render($this->boot(['auto_errors' => false]), '{{ bip_toaster() }}'), \ENT_QUOTES);
         self::assertStringContainsString('"autoErrors":false', $html);
+    }
+
+    public function testKeepPageDefaultsToTheExceptionPageInDebugOnly(): void
+    {
+        // Le kernel de test est en mode debug : une 5xx affiche la page d'exception
+        $html = html_entity_decode($this->render($this->boot(), '{{ bip_toaster() }}'), \ENT_QUOTES);
+        self::assertStringContainsString('"keepPage":true,"exceptionPage":true', $html);
+
+        $this->kernel->shutdown();
+        $html = html_entity_decode($this->render($this->boot(['auto_errors' => ['keep_page' => true]]), '{{ bip_toaster() }}'), \ENT_QUOTES);
+        self::assertStringContainsString('"keepPage":true,"exceptionPage":false', $html);
+
+        $this->kernel->shutdown();
+        $html = html_entity_decode($this->render($this->boot(['auto_errors' => ['keep_page' => false]]), '{{ bip_toaster() }}'), \ENT_QUOTES);
+        self::assertStringContainsString('"keepPage":false,"exceptionPage":false', $html);
+    }
+
+    public function testKeepPageRejectsANonBooleanValue(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('keep_page doit être true, false ou null');
+
+        $this->boot(['auto_errors' => ['keep_page' => 'oui']]);
     }
 
     public function testMercureSubscriptionForTheLoggedInUser(): void

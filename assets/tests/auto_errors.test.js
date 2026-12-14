@@ -8,9 +8,14 @@ const toasts = () => [...document.querySelectorAll('.bip-toast')].map((el) => ({
     title: el.querySelector('.bip-toast__title').textContent,
 }));
 
-const respond = (target, status) => target.dispatchEvent(new CustomEvent('turbo:before-fetch-response', {
-    bubbles: true, cancelable: true, detail: { fetchResponse: { statusCode: status } },
-}));
+/** Simule la réponse reçue par Turbo ; renvoie l'événement pour vérifier s'il a été annulé. */
+const respond = (target, status) => {
+    const event = new CustomEvent('turbo:before-fetch-response', {
+        bubbles: true, cancelable: true, detail: { fetchResponse: { statusCode: status } },
+    });
+    target.dispatchEvent(event);
+    return event;
+};
 
 const ALL = { serverError: true, network: true, forbidden: true, sessionExpired: true, offline: true, loginUrl: '/login' };
 
@@ -87,6 +92,46 @@ describe('toasts d\'erreur automatiques', () => {
         respond(form, 500);
         window.dispatchEvent(new Event('offline'));
         expect(toasts()).toEqual([]);
+    });
+
+    it('keepPage : la page d\'erreur n\'est pas rendue par Turbo pour 401, 403 et 5xx', () => {
+        installAutoErrors({ ...ALL, keepPage: true }, toast);
+        expect(respond(form, 500).defaultPrevented).toBe(true);
+        expect(respond(form, 401).defaultPrevented).toBe(true);
+        expect(respond(form, 403).defaultPrevented).toBe(true);
+
+        const frame = document.createElement('turbo-frame');
+        document.body.append(frame);
+        expect(respond(frame, 503).defaultPrevented).toBe(true);
+    });
+
+    it('keepPage : les autres réponses suivent leur cours normal', () => {
+        installAutoErrors({ ...ALL, keepPage: true }, toast);
+        expect(respond(form, 200).defaultPrevented).toBe(false);
+        expect(respond(form, 422).defaultPrevented).toBe(false); // erreurs de validation : la page est réaffichée
+        expect(respond(form, 404).defaultPrevented).toBe(false);
+        expect(respond(document.documentElement, 500).defaultPrevented).toBe(false); // navigation de page
+    });
+
+    it('keepPage : un cas désactivé n\'a ni toast ni page gardée', () => {
+        installAutoErrors({ ...ALL, keepPage: true, serverError: false, forbidden: false }, toast);
+        expect(respond(form, 500).defaultPrevented).toBe(false);
+        expect(respond(form, 403).defaultPrevented).toBe(false);
+        expect(toasts()).toEqual([]);
+    });
+
+    it('exceptionPage (mode debug) : une 5xx affiche la page d\'exception, 401 et 403 gardent la page', () => {
+        installAutoErrors({ ...ALL, keepPage: true, exceptionPage: true }, toast);
+        expect(respond(form, 500).defaultPrevented).toBe(false);
+        expect(respond(form, 403).defaultPrevented).toBe(true);
+        expect(respond(form, 401).defaultPrevented).toBe(true);
+    });
+
+    it('sans keepPage, Turbo rend la page d\'erreur comme avant', () => {
+        installAutoErrors({ ...ALL, keepPage: false }, toast);
+        expect(respond(form, 500).defaultPrevented).toBe(false);
+        expect(respond(form, 403).defaultPrevented).toBe(false);
+        expect(toasts()).toHaveLength(2);
     });
 
     it('rien n\'est installé avec autoErrors: false', () => {

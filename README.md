@@ -673,6 +673,17 @@ Sans rien coder, Bip affiche un toast quand une requête Turbo échoue :
 Les navigations de page (Turbo Drive) affichent déjà leur page d'erreur : elles sont ignorées pour les erreurs HTTP,
 comme les préchargements de liens. Les erreurs de validation (422) ne déclenchent rien.
 
+Pour un formulaire ou une frame, Turbo remplacerait la page par la page d'erreur renvoyée par Symfony, et le toast
+disparaîtrait avec elle. Bip garde donc la page : l'utilisateur voit le toast et retrouve ses saisies.
+En mode debug, une erreur 5xx affiche quand même la page d'exception de Symfony, pour que vous voyiez l'erreur.
+Réglez ce comportement avec `keep_page` :
+
+| `keep_page` | 401 et 403 | 5xx |
+|---|---|---|
+| `null` (défaut) | page gardée, toast | page gardée, toast ; page d'exception en mode debug |
+| `true` | page gardée, toast | page gardée, toast, même en mode debug |
+| `false` | page d'erreur de Turbo, toast perdu | page d'erreur de Turbo, toast perdu |
+
 ```yaml
 bip:
     auto_errors:
@@ -682,6 +693,7 @@ bip:
         session_expired: true
         login_route: app_login   # null par défaut : pas de bouton « Se reconnecter »
         offline: true
+        keep_page: null          # voir le tableau ci-dessus
 ```
 
 `auto_errors: false` désactive le tout. Les textes sont dans le domaine de traduction `bip`
@@ -1143,6 +1155,7 @@ bip:
         session_expired: true
         login_route: null
         offline: true
+        keep_page: null      # 401, 403, 5xx : garder la page plutôt que la page d'erreur (null = sauf 5xx en mode debug)
     mercure:                 # toasts en temps réel (voir Temps réel)
         enabled: false
         topic: 'bip/toasts/{user}'

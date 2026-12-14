@@ -78,9 +78,10 @@ final class E2EController extends AbstractController
         return $this->render('other.html.twig');
     }
 
-    #[Route('/erreur', name: 'server_error', methods: ['POST'])]
-    public function serverError(): Response
+    /** Réponses d'erreur en HTML, comme les pages d'erreur de Symfony. */
+    #[Route('/erreur/{status}', name: 'error', requirements: ['status' => '401|403|500'], methods: ['POST'])]
+    public function error(int $status): Response
     {
-        return new Response('Erreur', Response::HTTP_INTERNAL_SERVER_ERROR);
+        return new Response('<!DOCTYPE html><html><body><h1>Page d\'erreur '.$status.'</h1></body></html>', $status);
     }
 }

@@ -18,13 +18,19 @@ use Symfony\UX\TwigComponent\TwigComponentBundle;
 /**
  * Petite application pour les tests de bout en bout (Playwright) : vraie session,
  * AssetMapper, Turbo et contrôleurs Stimulus du bundle, servie par `php -S`.
+ *
+ * Variable d'environnement BIP_E2E_KEEP_PAGE=1 : bip.auto_errors.keep_page à true, pour
+ * vérifier le comportement de production (une 5xx garde la page) malgré le mode debug.
  */
 final class Kernel extends BaseKernel
 {
     use MicroKernelTrait;
 
+    private readonly bool $keepPage;
+
     public function __construct()
     {
+        $this->keepPage = '1' === getenv('BIP_E2E_KEEP_PAGE');
         parent::__construct('e2e', true);
     }
 
@@ -48,7 +54,7 @@ final class Kernel extends BaseKernel
 
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir().'/bip-e2e/'.md5(__DIR__).'/cache';
+        return sys_get_temp_dir().'/bip-e2e/'.md5(__DIR__).($this->keepPage ? '-keep-page' : '').'/cache';
     }
 
     public function getLogDir(): string
@@ -86,6 +92,10 @@ final class Kernel extends BaseKernel
 
         $container->extension('twig', ['default_path' => __DIR__.'/templates']);
         $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => []]);
+
+        if ($this->keepPage) {
+            $container->extension('bip', ['auto_errors' => ['keep_page' => true]]);
+        }
 
         $container->services()
             ->set(E2EController::class)
