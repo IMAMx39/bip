@@ -1,5 +1,11 @@
 # Changelog
 
+## Non publié
+
+### Corrections
+
+- **Hub Mercure sur un autre domaine** : quand symfony/mercure ne pouvait pas créer le cookie d'autorisation (page sur `localhost`, hub sur `127.0.0.1`), `{{ bip_toaster() }}` lançait une exception et toute la page tombait en erreur pour un utilisateur connecté. Bip journalise désormais un avertissement et affiche la page sans les toasts temps réel.
+
 ## 1.3.1 — 2026-12-14
 
 ### Corrections

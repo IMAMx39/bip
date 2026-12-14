@@ -324,8 +324,10 @@ final class BipBundle extends AbstractBundle
                 service(Authorization::class)->nullOnInvalid(),
                 service('request_stack'),
                 service('security.impersonate_url_generator')->nullOnInvalid(),
+                service('logger')->nullOnInvalid(),
             ])
-            ->tag('twig.runtime');
+            ->tag('twig.runtime')
+            ->tag('monolog.logger', ['channel' => 'request']);
     }
 
     public function build(ContainerBuilder $container): void

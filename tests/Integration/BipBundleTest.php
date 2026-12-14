@@ -423,6 +423,27 @@ final class BipBundleTest extends TestCase
         self::assertInstanceOf(\Imamx95\Bip\Mercure\ToastPublisher::class, $container->get('bip.toast_publisher'));
     }
 
+    public function testHubOnAnotherDomainDoesNotBreakThePage(): void
+    {
+        // Page sur localhost, hub sur 127.0.0.1 : symfony/mercure ne peut pas créer le cookie d'autorisation
+        $container = $this->boot(
+            ['mercure' => true],
+            [],
+            ['hubs' => ['default' => ['url' => 'http://127.0.0.1/.well-known/mercure', 'jwt' => ['secret' => str_repeat('s', 32), 'subscribe' => '*']]]],
+        );
+        $container->get('security.token_storage')->setToken(new \Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken(
+            new \Symfony\Component\Security\Core\User\InMemoryUser('imam@exemple.fr', null, ['ROLE_USER']),
+            'main',
+            ['ROLE_USER'],
+        ));
+        $container->get(Toaster::class)->add(Toast::success('Order saved'));
+
+        $html = html_entity_decode($this->render($container, '{{ bip_toaster() }}'), \ENT_QUOTES);
+
+        self::assertStringContainsString('"mercure":false', $html);
+        self::assertStringContainsString('Order saved', $html);
+    }
+
     public function testNoMercureSubscriptionForAnonymousUsers(): void
     {
         $container = $this->boot(

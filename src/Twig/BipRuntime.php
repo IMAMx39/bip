@@ -10,8 +10,10 @@ use Imamx95\Bip\Security\UserName;
 use Imamx95\Bip\Toast\Toast;
 use Imamx95\Bip\Toast\Toaster;
 use Imamx95\Bip\Turbo\ToastStream;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mercure\Authorization;
+use Symfony\Component\Mercure\Exception\RuntimeException as MercureException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
@@ -61,6 +63,7 @@ final class BipRuntime implements RuntimeExtensionInterface
         private readonly ?Authorization $mercureAuthorization = null,
         private readonly ?RequestStack $requestStack = null,
         private readonly ?ImpersonateUrlGenerator $impersonateUrlGenerator = null,
+        private readonly ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -138,7 +141,18 @@ final class BipRuntime implements RuntimeExtensionInterface
         $topic = $this->publisher->topicFor($user);
         $request = $this->requestStack?->getCurrentRequest();
         if (null !== $request && null !== $this->mercureAuthorization) {
-            $this->mercureAuthorization->setCookie($request, [$topic], [], [], $this->publisher->getHubName());
+            try {
+                $this->mercureAuthorization->setCookie($request, [$topic], [], [], $this->publisher->getHubName());
+            } catch (MercureException $e) {
+                // Par exemple, page sur localhost et hub sur 127.0.0.1 : sans cookie, le hub refuserait l'abonnement.
+                // La page reste affichée, sans les toasts temps réel.
+                $this->logger?->warning('Bip : toasts temps réel désactivés sur cette page, le cookie d\'autorisation Mercure n\'a pas pu être créé : {error}', [
+                    'error' => $e->getMessage(),
+                    'exception' => $e,
+                ]);
+
+                return false;
+            }
         }
 
         return ['hub' => $this->publisher->getPublicUrl(), 'topic' => $topic, 'protocol' => $this->publisher->getProtocolVersion()];
