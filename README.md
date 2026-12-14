@@ -33,8 +33,26 @@ Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes
 > **Statut : 1.3, stable.** L'API publique suit le [versionnage sémantique](https://semver.org/lang/fr/) ;
 > les changements sont listés dans le [CHANGELOG](CHANGELOG.md).
 
+## Essayer : Bip Lab
+
+[Bip Lab](https://github.com/IMAMx39/bip-lab) est une application Symfony 8 qui montre Bip en action :
+toasts, Turbo Streams, dialogues, confirmations, erreurs automatiques, exceptions métier, Mercure,
+Live Components, connexion, réglages et tests. Chaque page affiche à gauche le code qui s'exécute et,
+à droite, le bouton pour l'essayer.
+
+```bash
+git clone https://github.com/IMAMx39/bip-lab.git && cd bip-lab
+composer install
+docker compose up -d        # hub Mercure
+symfony serve -d
+```
+
+Ouvrez ensuite http://127.0.0.1:8000. Il faut PHP 8.4+, Composer, la [Symfony CLI](https://symfony.com/download)
+et Docker ; le [README du lab](https://github.com/IMAMx39/bip-lab#readme) donne le détail.
+
 ## Sommaire
 
+- [Essayer : Bip Lab](#essayer--bip-lab)
 - [Prérequis](#prérequis)
 - [Installation](#installation)
 - [Démarrage rapide](#démarrage-rapide)
