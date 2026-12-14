@@ -37,7 +37,10 @@ jobs:
                   SYMFONY_REQUIRE: ${{ matrix.symfony }}
               run: composer update --no-interaction --prefer-dist ${{ matrix.dependencies == 'lowest' && '--prefer-lowest --prefer-stable' || '' }}
             - run: vendor/bin/phpunit
+            # Analyse statique sur les versions récentes seulement : les annotations de types des vieilles
+            # versions (symfony/config 7.4.0…) donnent de fausses erreurs, alors que les tests passent
             - run: vendor/bin/phpstan analyse --no-progress
+              if: matrix.dependencies != 'lowest'
 
     style:
         name: Style de code (PHP-CS-Fixer)
