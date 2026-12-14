@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.1 — non publiée
+## 1.3.1 — 2026-12-14
 
 ### Corrections
 
