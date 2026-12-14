@@ -1,0 +1,32 @@
+/*
+ * Bip — thème Bootstrap 5.3.
+ * En plus de bip.css, dans n'importe quel ordre : import '@imamx95/bip/styles/bip-bootstrap.css';
+ * (voir « Thèmes Bootstrap et Tailwind » dans le README pour l'entrée d'importmap.php).
+ *
+ * Les toasts, alertes et dialogues reprennent les variables de Bootstrap : police, arrondis, ombre,
+ * couleur primaire et couleurs des alertes. Ils suivent son mode sombre (data-bs-theme="dark").
+ * Les variables sont posées sur les éléments de Bip avec une spécificité nulle :
+ * .bip-toaster { --bip-radius: 0; } suffit pour en changer une.
+ */
+
+:where(.bip-toaster, .bip-dialog, .bip-alert) {
+    --bip-font: var(--bs-body-font-family, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    --bip-radius: var(--bs-border-radius-lg, 0.5rem);
+    --bip-surface: var(--bs-body-bg, #ffffff);
+    --bip-text: var(--bs-body-color, #212529);
+    --bip-muted: var(--bs-secondary-color, rgba(33, 37, 41, 0.75));
+    --bip-border: var(--bs-border-color, #dee2e6);
+    --bip-shadow: var(--bs-box-shadow, 0 0.5rem 1rem rgba(0, 0, 0, 0.15));
+    --bip-accent: var(--bs-primary, #0d6efd);
+    --bip-accent-contrast: #ffffff;
+    --bip-danger: var(--bs-danger, #dc3545);
+
+    --bip-success: var(--bs-success-text-emphasis, #0a3622);
+    --bip-success-soft: var(--bs-success-bg-subtle, #d1e7dd);
+    --bip-error: var(--bs-danger-text-emphasis, #58151c);
+    --bip-error-soft: var(--bs-danger-bg-subtle, #f8d7da);
+    --bip-warning: var(--bs-warning-text-emphasis, #664d03);
+    --bip-warning-soft: var(--bs-warning-bg-subtle, #fff3cd);
+    --bip-info: var(--bs-info-text-emphasis, #055160);
+    --bip-info-soft: var(--bs-info-bg-subtle, #cff4fc);
+}

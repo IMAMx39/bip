@@ -1,0 +1,78 @@
+/*
+ * Bip — thème Tailwind CSS 4.
+ * En plus de bip.css, dans n'importe quel ordre : import '@imamx95/bip/styles/bip-tailwind.css';
+ * (voir « Thèmes Bootstrap et Tailwind » dans le README pour l'entrée d'importmap.php).
+ *
+ * Les toasts, alertes et dialogues reprennent les variables du thème Tailwind (--font-sans, --radius-xl,
+ * --shadow-lg, --color-*) : un @theme qui les modifie modifie aussi Bip. Une valeur de repli s'applique
+ * quand Tailwind n'a pas généré la variable (il ne génère que celles qu'il voit utilisées).
+ *
+ * Mode sombre : celui de Tailwind par défaut (prefers-color-scheme), forcé par la classe dark
+ * ou data-theme="dark" sur <html>, annulé par la classe light ou data-theme="light".
+ * Les variables sont posées sur les éléments de Bip avec une spécificité nulle :
+ * .bip-toaster { --bip-radius: 0; } suffit pour en changer une.
+ */
+
+:where(.bip-toaster, .bip-dialog, .bip-alert) {
+    --bip-font: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    --bip-radius: var(--radius-xl, 0.75rem);
+    --bip-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
+    --bip-surface: var(--color-white, #ffffff);
+    --bip-text: var(--color-zinc-900, #18181b);
+    --bip-muted: var(--color-zinc-600, #52525b);
+    --bip-border: var(--color-zinc-200, #e4e4e7);
+    --bip-accent: var(--color-indigo-600, #4f46e5);
+    --bip-accent-contrast: var(--color-white, #ffffff);
+    --bip-danger: var(--color-red-600, #dc2626);
+
+    --bip-success: var(--color-green-700, #15803d);
+    --bip-success-soft: var(--color-green-100, #dcfce7);
+    --bip-error: var(--color-red-700, #b91c1c);
+    --bip-error-soft: var(--color-red-100, #fee2e2);
+    --bip-warning: var(--color-amber-700, #b45309);
+    --bip-warning-soft: var(--color-amber-100, #fef3c7);
+    --bip-info: var(--color-blue-700, #1d4ed8);
+    --bip-info-soft: var(--color-blue-100, #dbeafe);
+}
+
+@media (prefers-color-scheme: dark) {
+    :where(html:not(.light, [data-theme='light'])) :where(.bip-toaster, .bip-dialog, .bip-alert) {
+        --bip-surface: var(--color-zinc-900, #18181b);
+        --bip-text: var(--color-zinc-100, #f4f4f5);
+        --bip-muted: var(--color-zinc-400, #a1a1aa);
+        --bip-border: var(--color-zinc-700, #3f3f46);
+        --bip-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
+        --bip-accent: var(--color-indigo-400, #818cf8);
+        --bip-accent-contrast: var(--color-zinc-950, #09090b);
+        --bip-danger: var(--color-red-500, #ef4444);
+
+        --bip-success: var(--color-green-400, #4ade80);
+        --bip-success-soft: color-mix(in oklab, var(--color-green-400, #4ade80) 14%, transparent);
+        --bip-error: var(--color-red-400, #f87171);
+        --bip-error-soft: color-mix(in oklab, var(--color-red-400, #f87171) 14%, transparent);
+        --bip-warning: var(--color-amber-400, #fbbf24);
+        --bip-warning-soft: color-mix(in oklab, var(--color-amber-400, #fbbf24) 14%, transparent);
+        --bip-info: var(--color-blue-400, #60a5fa);
+        --bip-info-soft: color-mix(in oklab, var(--color-blue-400, #60a5fa) 14%, transparent);
+    }
+}
+
+:where(html.dark, html[data-theme='dark']) :where(.bip-toaster, .bip-dialog, .bip-alert) {
+    --bip-surface: var(--color-zinc-900, #18181b);
+    --bip-text: var(--color-zinc-100, #f4f4f5);
+    --bip-muted: var(--color-zinc-400, #a1a1aa);
+    --bip-border: var(--color-zinc-700, #3f3f46);
+    --bip-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
+    --bip-accent: var(--color-indigo-400, #818cf8);
+    --bip-accent-contrast: var(--color-zinc-950, #09090b);
+    --bip-danger: var(--color-red-500, #ef4444);
+
+    --bip-success: var(--color-green-400, #4ade80);
+    --bip-success-soft: color-mix(in oklab, var(--color-green-400, #4ade80) 14%, transparent);
+    --bip-error: var(--color-red-400, #f87171);
+    --bip-error-soft: color-mix(in oklab, var(--color-red-400, #f87171) 14%, transparent);
+    --bip-warning: var(--color-amber-400, #fbbf24);
+    --bip-warning-soft: color-mix(in oklab, var(--color-amber-400, #fbbf24) 14%, transparent);
+    --bip-info: var(--color-blue-400, #60a5fa);
+    --bip-info-soft: color-mix(in oklab, var(--color-blue-400, #60a5fa) 14%, transparent);
+}

@@ -261,6 +261,8 @@ final class BipBundleTest extends TestCase
 
         self::assertNotNull($mapper->getAsset('@imamx95/bip/controllers/toaster_controller.js'));
         self::assertNotNull($mapper->getAsset('@imamx95/bip/styles/bip.css'));
+        self::assertNotNull($mapper->getAsset('@imamx95/bip/styles/bip-bootstrap.css'));
+        self::assertNotNull($mapper->getAsset('@imamx95/bip/styles/bip-tailwind.css'));
     }
 
     public function testLabelsFollowTheLocale(): void

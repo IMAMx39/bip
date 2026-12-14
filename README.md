@@ -1340,6 +1340,48 @@ Toutes les couleurs et dimensions sont des variables CSS, à surcharger dans vot
 
 **Thème sombre** : il suit `prefers-color-scheme`. Pour le forcer, ajoutez `data-theme="dark"` (ou `light`) sur `<html>`.
 
+### Thèmes Bootstrap et Tailwind
+
+Deux feuilles de style relient les variables de Bip à celles de votre framework CSS : les toasts, alertes et dialogues
+prennent sa police, ses arrondis, son ombre et ses couleurs, et suivent son mode sombre.
+
+| Feuille | Pour | Mode sombre |
+|---|---|---|
+| `bip-bootstrap.css` | Bootstrap 5.3 (`--bs-*`) | celui de Bootstrap : `data-bs-theme="dark"` |
+| `bip-tailwind.css` | Tailwind CSS 4 (`--font-sans`, `--radius-xl`, `--color-*`…) | celui de Tailwind (`prefers-color-scheme`), forcé par la classe `dark` ou `data-theme="dark"`, annulé par la classe `light` ou `data-theme="light"` |
+
+Déclarez la feuille dans `importmap.php`, puis importez-la dans `assets/app.js`, en plus de `bip.css` :
+
+```php
+// importmap.php
+return [
+    // …
+    '@imamx95/bip/styles/bip-bootstrap.css' => [
+        'path' => '@imamx95/bip/styles/bip-bootstrap.css',
+        'type' => 'css',
+    ],
+];
+```
+
+```js
+// assets/app.js
+import '@imamx95/bip/styles/bip-bootstrap.css';
+```
+
+L'ordre de chargement n'a pas d'importance : le thème pose ses variables sur les éléments de Bip, avec une spécificité nulle.
+Pour en changer une, visez ces éléments plutôt que `:root` :
+
+```css
+.bip-toaster, .bip-dialog, .bip-alert {
+    --bip-radius: 0;
+}
+```
+
+Sans la variable du framework, une valeur de repli s'applique. Tailwind ne génère que les variables de thème qu'il voit
+utilisées : pour que Bip suive un `@theme` personnalisé, déclarez-le avec `@theme static`.
+Avec un mode sombre Tailwind par classe seulement, ajoutez la classe `light` sur `<html>` en mode clair,
+sinon Bip suit le système.
+
 **Animations réduites** : avec `prefers-reduced-motion: reduce`, les animations sont désactivées : toasts et dialogues apparaissent et disparaissent directement.
 
 ## Comment ça marche
