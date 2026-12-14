@@ -182,6 +182,6 @@ setTimeout(() => {
     setTimeout(() => toast.success('Bienvenue sur Bip', {
         id,
         description: 'Cliquez sur les boutons de la démo.',
-        actions: [{ label: 'Voir la démo', url: '#demo' }],
+        actions: [{ label: 'Voir la démo', url: 'https://bip-lab.imamdev.fr/' }],
     }), 1100);
 }, 500);
