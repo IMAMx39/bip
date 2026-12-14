@@ -3,6 +3,7 @@ import { Toaster } from '../toaster.js';
 import { confirm } from '../dialog.js';
 import { label } from '../labels.js';
 import { installAutoErrors } from '../auto_errors.js';
+import { installConfirmAttributes } from '../confirm_attributes.js';
 import { syncMercure } from '../mercure.js';
 import { setActiveToaster, toast, watchPayloads } from '../index.js';
 
@@ -28,6 +29,7 @@ export default class extends Controller {
         this.element.bipOptionsAttribute = `data-${this.identifier}-options-value`;
         toasters.add(this.element);
         installRenderSync();
+        installConfirmAttributes(); // data-bip-confirm, avec ou sans Turbo
 
         setActiveToaster(this.element.bipToaster);
         this.element.bipToaster.flushDeferred(); // toasts reçus pendant que Turbo déplaçait le conteneur

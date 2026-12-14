@@ -22,7 +22,7 @@ Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes
 - **Animations physiques** (ressort masse / raideur / amortissement) : une animation interrompue garde son élan.
 - **Transformation sur place** : un toast renvoyé avec le même `id` se transforme (chargement → succès).
 - **Turbo** : compatible Turbo Drive, Turbo Frames et Turbo Streams ; les toasts survivent aux navigations.
-- **Dialogues** sur `<dialog>` natif (focus piégé, Échap) et confirmation qui remplace `data-turbo-confirm`.
+- **Dialogues** sur `<dialog>` natif (focus piégé, Échap) et confirmation déclarative (`data-bip-confirm`, qui remplace aussi `data-turbo-confirm`).
 - **Temps réel** : toasts poussés depuis un worker Messenger ou une commande (Mercure), et depuis une `#[LiveAction]`.
 - **Traduit** en 7 langues, avec toasts d'erreur automatiques (5xx, 401, 403, hors ligne) et toasts de connexion.
 - **Thème clair / sombre**, `prefers-reduced-motion` respecté, aucune dépendance JS hors Stimulus.
@@ -425,30 +425,50 @@ Classes de bouton fournies : `bip-button`, `bip-button--primary`, `bip-button--d
 
 ![Confirmation destructive en thème sombre](docs/images/confirm-sombre.png)
 
-### Contrôleur Stimulus
+### Attributs `data-bip-confirm`
 
-Sur un formulaire, un bouton ou un lien :
+Sur un formulaire, un bouton d'envoi, un lien ou tout élément cliquable, **avec ou sans Turbo** :
 
 ```twig
 <form method="post" action="{{ path('client_delete', {id: client.id}) }}"
+      data-bip-confirm="Supprimer le client ?"
+      data-bip-confirm-message="Ses devis et contacts seront supprimés."
+      data-bip-confirm-label="Supprimer"
+      data-bip-confirm-danger>
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ client.id) }}">
+    <button class="bip-button bip-button--danger">Supprimer</button>
+</form>
+```
+
+| Attribut | Effet | Défaut |
+|---|---|---|
+| `data-bip-confirm` | Titre du dialogue | libellé traduit : `Confirmer ?` en français |
+| `data-bip-confirm-message` | Texte sous le titre | aucun |
+| `data-bip-confirm-label` | Libellé du bouton de confirmation | libellé traduit : `Confirmer` en français |
+| `data-bip-confirm-cancel-label` | Libellé du bouton d'annulation | libellé traduit : `Annuler` en français |
+| `data-bip-confirm-danger` | Bouton de confirmation en rouge (`="false"` pour le désactiver) | absent |
+
+- Sur un bouton d'envoi, seul ce bouton demande confirmation ; son `name` / `value` est bien envoyé.
+- La touche Entrée et `form.requestSubmit()` sont aussi interceptés.
+- Les éléments ajoutés après le chargement (Turbo Stream, Live Component, JavaScript) sont pris en charge.
+- Il suffit que `{{ bip_toaster() }}` soit sur la page.
+- Avec Turbo, utilisez `data-bip-confirm` **ou** `data-turbo-confirm` sur un même élément, pas les deux.
+
+### Contrôleur Stimulus
+
+Le contrôleur `imamx95/bip/confirm` fait la même chose. Il reste disponible, mais les attributs ci-dessus sont plus simples :
+
+```twig
+<form method="post" action="…"
       {{ stimulus_controller('imamx95/bip/confirm', {
           title: 'Supprimer le client ?',
           message: 'Ses devis et contacts seront supprimés.',
           confirmLabel: 'Supprimer',
           danger: true,
       }) }}>
-    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ client.id) }}">
-    <button class="bip-button bip-button--danger">Supprimer</button>
-</form>
 ```
 
-| Valeur | Défaut |
-|---|---|
-| `title` | libellé traduit : `Confirmer ?` en français |
-| `message` | aucun |
-| `confirmLabel` | libellé traduit : `Confirmer` en français |
-| `cancelLabel` | libellé traduit : `Annuler` en français |
-| `danger` | `false` (bouton rouge si `true`) |
+Valeurs : `title`, `message`, `confirmLabel`, `cancelLabel`, `danger`, avec les mêmes défauts que les attributs.
 
 ### Avec Turbo : `data-turbo-confirm`
 
@@ -781,7 +801,7 @@ public function delete(Request $request, Client $client, EntityManagerInterface 
 }
 ```
 
-Côté template, le formulaire de la section [Confirmations](#contrôleur-stimulus) suffit : dialogue de confirmation, puis toast après la redirection.
+Côté template, le formulaire de la section [Confirmations](#attributs-data-bip-confirm) suffit : dialogue de confirmation, puis toast après la redirection.
 
 ### Supprimer, puis annuler depuis le toast
 

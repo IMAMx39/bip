@@ -5,6 +5,7 @@ import DialogController from '../src/controllers/dialog_controller.js';
 import ToasterController, { resetRenderSync } from '../src/controllers/toaster_controller.js';
 import { resetForTests } from '../src/index.js';
 import { label } from '../src/labels.js';
+import { uninstallConfirmAttributes } from '../src/confirm_attributes.js';
 
 let app;
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -15,7 +16,7 @@ beforeEach(() => {
     app.register('imamx95--bip--dialog', DialogController);
     app.register('imamx95--bip--toaster', ToasterController);
 });
-afterEach(() => { app.stop(); resetForTests(); resetRenderSync(); });
+afterEach(() => { app.stop(); resetForTests(); resetRenderSync(); uninstallConfirmAttributes(); });
 
 describe('toaster_controller', () => {
     it('affiche les flashes rendus par Twig et garde son instance si Turbo déplace l\'élément', async () => {
@@ -161,6 +162,27 @@ describe('confirm_controller', () => {
             <form data-controller="imamx95--bip--confirm" data-imamx95--bip--confirm-title-value="Supprimer ?">
                 <button type="submit">Supprimer</button>
             </form>`;
+        await tick();
+        const form = document.querySelector('form');
+        const submitted = vi.fn((e) => e.preventDefault());
+        form.addEventListener('submit', submitted);
+
+        form.querySelector('button').click();
+        await tick();
+        expect(submitted).not.toHaveBeenCalled();
+
+        document.querySelector('[data-bip-dismiss="confirm"].bip-button').click();
+        await tick();
+        expect(submitted).toHaveBeenCalledOnce();
+    });
+});
+
+describe('data-bip-confirm', () => {
+    it('est actif dès que {{ bip_toaster() }} est sur la page, sans Turbo', async () => {
+        document.body.innerHTML = `
+            <section id="bip-toaster" data-controller="imamx95--bip--toaster"
+                data-imamx95--bip--toaster-options-value='{"turboConfirm":false}'></section>
+            <form data-bip-confirm="Supprimer ?"><button>Supprimer</button></form>`;
         await tick();
         const form = document.querySelector('form');
         const submitted = vi.fn((e) => e.preventDefault());

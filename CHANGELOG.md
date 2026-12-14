@@ -1,5 +1,11 @@
 # Changelog
 
+## Non publié
+
+### Ajouts
+
+- **`data-bip-confirm`** : confirmation déclarative sur un formulaire, un bouton d'envoi, un lien ou tout élément cliquable, avec ou sans Turbo (`data-bip-confirm-message`, `-label`, `-cancel-label`, `-danger`). Plus besoin de `{{ stimulus_controller('imamx95/bip/confirm', …) }}`, qui reste disponible. Les éléments ajoutés après le chargement (Turbo Stream, Live Component) sont pris en charge.
+
 ## 1.0.1 — 2026-12-11
 
 ### Corrections
