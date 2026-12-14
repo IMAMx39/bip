@@ -23,6 +23,17 @@ describe('Toaster', () => {
         expect(root.dataset.position).toBe('bottom-right');
     });
 
+    it('anime les toasts avec le ressort configuré (bip.spring)', () => {
+        const { toaster } = setup({ spring: { stiffness: 600, damping: 18 } });
+        toaster.show({ title: 'Vif' });
+        expect(toaster.toasts[0].y.config).toMatchObject({ stiffness: 600, damping: 18, mass: 1 });
+
+        // Sans réglage : le ressort par défaut
+        const other = setup().toaster;
+        other.show({ title: 'Normal' });
+        expect(other.toasts[0].y.config).toMatchObject({ stiffness: 380, damping: 30 });
+    });
+
     it('échappe le contenu (pas d\'injection HTML)', () => {
         const { root, toaster } = setup();
         toaster.show({ title: '<img src=x onerror=alert(1)>' });

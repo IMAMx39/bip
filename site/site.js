@@ -9,7 +9,26 @@ const toaster = new Toaster($('#bip-toaster'));
 setActiveToaster(toaster);
 
 const settings = { position: 'bottom-right', stack: 'expanded', feedback: { sound: false, vibrate: false }, spring: { stiffness: 380, damping: 30 } };
-const applySettings = () => toaster.configure(settings);
+// Configuration équivalente, affichée sous les réglages
+const renderYaml = () => {
+    const on = settings.feedback.sound;
+    $('#settings-yaml code').textContent = [
+        'bip:',
+        `    position: ${settings.position}`,
+        `    stack: ${settings.stack}`,
+        '    feedback:',
+        `        sound: ${on}`,
+        `        vibrate: ${on}`,
+        '    spring:',
+        `        stiffness: ${settings.spring.stiffness}`,
+        `        damping: ${settings.spring.damping}`,
+    ].join('\n');
+};
+const applySettings = () => {
+    toaster.configure(settings);
+    renderYaml();
+};
+renderYaml();
 
 $('#position').addEventListener('change', (e) => {
     toast.clear();

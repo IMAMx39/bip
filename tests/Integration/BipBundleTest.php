@@ -91,6 +91,21 @@ final class BipBundleTest extends TestCase
         self::assertStringContainsString('&quot;loading&quot;:null', $html);
     }
 
+    public function testSpringOption(): void
+    {
+        $html = $this->render($this->boot(), '{{ bip_toaster() }}');
+        self::assertStringContainsString('&quot;spring&quot;:{&quot;stiffness&quot;:380,&quot;damping&quot;:30}', $html);
+
+        $html = $this->render($this->boot(['spring' => ['stiffness' => 600, 'damping' => 18.5]]), '{{ bip_toaster() }}');
+        self::assertStringContainsString('&quot;spring&quot;:{&quot;stiffness&quot;:600,&quot;damping&quot;:18.5}', $html);
+    }
+
+    public function testSpringWithoutDampingIsRejected(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->boot(['spring' => ['damping' => 0]]);
+    }
+
     public function testStackOption(): void
     {
         self::assertStringContainsString('&quot;stack&quot;:&quot;expanded&quot;', $this->render($this->boot(), '{{ bip_toaster() }}'));

@@ -44,7 +44,7 @@
 
     <section class="hero wrap">
         <svg class="hero__symbol" viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="54" rx="16" fill="none" stroke="var(--logo-ink)" stroke-width="6"/><rect class="hero__prev" x="30" y="25" width="21" height="8" rx="4" fill="var(--logo-accent)" opacity=".4"/><rect class="hero__toast" x="21" y="37" width="30" height="14" rx="7" fill="var(--logo-accent)"/></svg>
-        <p class="badge">Symfony 7.4 / 8 · Symfony UX · v1.0</p>
+        <p class="badge">Symfony 7.4 / 8 · Symfony UX · v1.3</p>
         <h1>Vos <code>addFlash()</code> deviennent<br><span class="grad">des toasts vivants.</span></h1>
         <p class="lead">
             Bip est un bundle Symfony UX de toasts, alertes et dialogues animés par de vrais ressorts.
@@ -129,6 +129,8 @@
                     <span>Amortissement <output id="damping-out">30</output></span>
                     <input type="range" id="damping" min="6" max="60" step="1" value="30">
                 </label>
+                <p class="hint">Les mêmes réglages dans <code>config/packages/bip.yaml</code> :</p>
+<pre class="code code--compact" id="settings-yaml"><code></code></pre>
             </div>
 
             <div class="card card--wide">
@@ -165,6 +167,9 @@
             <article><span class="f-ico">◫</span><h3>Dialogues accessibles</h3><p>Sur <code>&lt;dialog&gt;</code> natif : focus piégé, Échap, et une confirmation qui remplace <code>data-turbo-confirm</code>.</p></article>
             <article><span class="f-ico">◐</span><h3>Clair, sombre, sobre</h3><p>Variables CSS, thème sombre automatique, <code>prefers-reduced-motion</code> respecté, aucune dépendance hors Stimulus.</p></article>
             <article><span class="f-ico">⇄</span><h3>Temps réel</h3><p>Un toast poussé depuis un worker Messenger ou une commande, via Mercure, sur le topic privé de chaque utilisateur. Et depuis une <code>#[LiveAction]</code>.</p></article>
+            <article><span class="f-ico">⏱</span><h3>Fin de tâche Messenger</h3><p>Un <code>ToastStamp</code> joint au message : « Export prêt » quand il est traité, « Export échoué » s'il échoue pour de bon. Le handler ne change pas.</p></article>
+            <article><span class="f-ico">⛔</span><h3>Exceptions métier</h3><p>« Stock insuffisant » s'affiche en toast au lieu d'une page 500, sans <code>try</code>/<code>catch</code>. Le domaine ne dépend pas de Bip.</p></article>
+            <article><span class="f-ico">▦</span><h3>Bootstrap et Tailwind</h3><p>Une feuille de thème reprend la police, les arrondis, les couleurs et le mode sombre de Bootstrap 5.3 ou de Tailwind CSS 4.</p></article>
             <article><span class="f-ico">⌘</span><h3>Traduit en 7 langues</h3><p>Libellés en anglais, français, allemand, espagnol, italien, néerlandais et portugais ; toasts en <code>TranslatableMessage</code>.</p></article>
             <article><span class="f-ico">⚠</span><h3>Erreurs automatiques</h3><p>Réponse 5xx, session expirée, accès refusé, réseau coupé, hors ligne : un toast clair, sans une ligne de code.</p></article>
             <article><span class="f-ico">⚿</span><h3>Connexion et sécurité</h3><p>Bienvenue, déconnexion, page protégée, rappel « Vous agissez en tant que… » avec un bouton Quitter. Annuler en POST avec jeton CSRF.</p></article>
@@ -183,6 +188,7 @@
             <button role="tab" aria-selected="true" data-tab="php">Contrôleur</button>
             <button role="tab" aria-selected="false" data-tab="stream">Turbo Stream</button>
             <button role="tab" aria-selected="false" data-tab="mercure">Temps réel</button>
+            <button role="tab" aria-selected="false" data-tab="exceptions">Exceptions</button>
             <button role="tab" aria-selected="false" data-tab="twig">Twig</button>
             <button role="tab" aria-selected="false" data-tab="js">JavaScript</button>
         </div>
@@ -227,6 +233,19 @@ $this-&gt;toast(
             -&gt;id(<span class="s">'export-'</span>.$message-&gt;id)
             -&gt;action(<span class="s">'Télécharger'</span>, $url));
     }
+}</code></pre>
+<pre class="code" data-panel="exceptions" hidden><code><span class="c"># config/packages/bip.yaml : le domaine ne dépend pas de Bip</span>
+bip:
+    exceptions:
+        App\Domain\StockInsuffisant: warning
+
+<span class="c">// Le contrôleur lève l'exception, simplement</span>
+#[Route(<span class="s">'/commandes/{id}/valider'</span>, methods: [<span class="s">'POST'</span>])]
+<span class="k">public function</span> valider(Commande $commande): Response
+{
+    $commande-&gt;valider(); <span class="c">// StockInsuffisant : toast, la page reste en place</span>
+
+    <span class="k">return</span> $this-&gt;redirectToRoute(<span class="s">'commande_show'</span>, [<span class="s">'id'</span> =&gt; $commande-&gt;getId()]);
 }</code></pre>
 <pre class="code" data-panel="twig" hidden><code><span class="c">{# base.html.twig, une seule fois #}</span>
 {{ bip_toaster() }}

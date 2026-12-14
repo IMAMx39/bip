@@ -23,11 +23,14 @@ Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes
 - **Transformation sur place** : un toast renvoyé avec le même `id` se transforme (chargement → succès).
 - **Turbo** : compatible Turbo Drive, Turbo Frames et Turbo Streams ; les toasts survivent aux navigations.
 - **Dialogues** sur `<dialog>` natif (focus piégé, Échap) et confirmation déclarative (`data-bip-confirm`, qui remplace aussi `data-turbo-confirm`).
-- **Temps réel** : toasts poussés depuis un worker Messenger ou une commande (Mercure), et depuis une `#[LiveAction]`.
+- **Temps réel** : toasts poussés depuis un worker Messenger ou une commande (Mercure), et depuis une `#[LiveAction]` ;
+  toast automatique de fin de tâche Messenger (`ToastStamp`) et commande `bip:toast` pour essayer.
+- **Exceptions métier** : une règle métier refusée s'affiche en toast au lieu de la page d'erreur, sans `try`/`catch`.
 - **Traduit** en 7 langues, avec toasts d'erreur automatiques (5xx, 401, 403, hors ligne) et toasts de connexion.
-- **Thème clair / sombre**, `prefers-reduced-motion` respecté, aucune dépendance JS hors Stimulus.
+- **Thème clair / sombre**, thèmes Bootstrap 5.3 et Tailwind CSS 4, `prefers-reduced-motion` respecté,
+  aucune dépendance JS hors Stimulus.
 
-> **Statut : 1.0, stable.** L'API publique suit le [versionnage sémantique](https://semver.org/lang/fr/) ;
+> **Statut : 1.3, stable.** L'API publique suit le [versionnage sémantique](https://semver.org/lang/fr/) ;
 > les changements sont listés dans le [CHANGELOG](CHANGELOG.md).
 
 ## Sommaire
@@ -1265,6 +1268,9 @@ bip:
     position: bottom-right   # top-left, top-center, top-right, bottom-left, bottom-center, bottom-right
     max_visible: 5           # nombre maximal de toasts affichés en même temps
     stack: expanded          # expanded : toasts empilés ; collapsed : pile repliée, dépliée au survol
+    spring:                  # ressort qui anime les toasts
+        stiffness: 380       # raideur : plus haut = plus vif (1 à 10000)
+        damping: 30          # amortissement : plus bas = plus de rebond (1 à 400)
     convert_flashes: true    # afficher les addFlash() classiques en toasts
     flash_translation_domain: null  # domaine pour traduire les addFlash(), par exemple messages ; null = pas de traduction
     turbo_confirm: true      # utiliser le dialogue Bip pour data-turbo-confirm
@@ -1337,6 +1343,15 @@ Toutes les couleurs et dimensions sont des variables CSS, à surcharger dans vot
 | `--bip-success`, `--bip-error`, `--bip-warning`, `--bip-info` | Couleurs par type |
 | `--bip-success-soft`, `--bip-error-soft`, `--bip-warning-soft`, `--bip-info-soft` | Fonds clairs par type |
 | `--bip-toaster-width`, `--bip-toaster-offset` | Largeur de la pile et marge au bord de l'écran |
+
+**Animation** : les toasts sont animés par un ressort. Réglez sa raideur et son amortissement dans la configuration :
+
+```yaml
+bip:
+    spring:
+        stiffness: 600   # plus vif (380 par défaut)
+        damping: 22      # un peu plus de rebond (30 par défaut)
+```
 
 **Thème sombre** : il suit `prefers-color-scheme`. Pour le forcer, ajoutez `data-theme="dark"` (ou `light`) sur `<html>`.
 

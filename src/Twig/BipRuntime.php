@@ -48,7 +48,7 @@ final class BipRuntime implements RuntimeExtensionInterface
     ];
 
     /**
-     * @param array{position: string, max_visible: int, stack?: string, durations: array<string, int|null>, turbo_confirm: bool, security?: array{enabled: bool, firewalls: list<string>, switch_user: bool, user_name: string|null}, feedback?: array{sound: bool, vibrate: bool, volume: float|int, types: list<string>, sounds: array<string, string>}, auto_errors?: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool, keep_page?: bool|null}, debug?: bool} $options
+     * @param array{position: string, max_visible: int, stack?: string, spring?: array{stiffness: float|int, damping: float|int}, durations: array<string, int|null>, turbo_confirm: bool, security?: array{enabled: bool, firewalls: list<string>, switch_user: bool, user_name: string|null}, feedback?: array{sound: bool, vibrate: bool, volume: float|int, types: list<string>, sounds: array<string, string>}, auto_errors?: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool, keep_page?: bool|null}, debug?: bool} $options
      */
     public function __construct(
         private readonly Environment $twig,
@@ -83,6 +83,7 @@ final class BipRuntime implements RuntimeExtensionInterface
                 'position' => $position,
                 'maxVisible' => $this->options['max_visible'],
                 'stack' => $this->options['stack'] ?? 'expanded',
+                'spring' => $this->options['spring'] ?? ['stiffness' => 380, 'damping' => 30],
                 'durations' => $this->options['durations'],
                 'turboConfirm' => $this->options['turbo_confirm'],
                 'labels' => $this->labels(),

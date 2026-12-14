@@ -101,7 +101,9 @@ code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: -1px; }
 .tabs button { padding: 10px 16px; border: 1px solid transparent; border-bottom: none; border-radius: 10px 10px 0 0; background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
 .tabs button[aria-selected='true'] { background: var(--code-bg); color: var(--code-fg); border-color: var(--line); }
+.hint { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 .code { margin: 0; padding: 20px 22px; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; font-size: 14px; line-height: 1.65; }
+.code--compact { padding: 12px 14px; font-size: 12.5px; line-height: 1.55; }
 .tabs + .code, .tabs ~ .code { border-top-left-radius: 0; }
 .code .c { color: #71717a; }
 .code .s { color: #86efac; }

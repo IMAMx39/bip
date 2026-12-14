@@ -62,6 +62,14 @@ final class BipBundle extends AbstractBundle
             ->defaultValue('expanded')
             ->info('expanded : toasts empilés les uns au-dessus des autres. collapsed : pile repliée, dépliée au survol.');
 
+        $spring = $children->arrayNode('spring')
+            ->info('Ressort qui anime les toasts.')
+            ->addDefaultsIfNotSet()
+            ->children();
+        // Au-delà, l'intégration à pas fixe (1/240 s) n'est plus stable ; sans amortissement, le toast oscillerait sans fin
+        $spring->floatNode('stiffness')->min(1)->max(10000)->defaultValue(380)->info('Raideur : plus elle est haute, plus le mouvement est vif.');
+        $spring->floatNode('damping')->min(1)->max(400)->defaultValue(30)->info('Amortissement : plus il est bas, plus le toast rebondit.');
+
         $children->booleanNode('convert_flashes')
             ->defaultTrue()
             ->info('Afficher aussi les flashes classiques (addFlash) sous forme de toasts.');
@@ -190,7 +198,7 @@ final class BipBundle extends AbstractBundle
     }
 
     /**
-     * @param array{position: string, max_visible: int, stack: string, convert_flashes: bool, flash_translation_domain: string|null, turbo_confirm: bool, auto_errors: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool, keep_page: bool|null}, exceptions: array<string, array{type: string, title: string|null, translation_domain: string|null}>, mercure: array{enabled: bool, topic: string, hub: string|null}, security: array{enabled: bool, firewalls: list<string>, login: bool, logout: bool, login_required: bool, switch_user: bool, user_name: string|null, remember_me: bool}, feedback: array{sound: bool, vibrate: bool, volume: float, types: list<string>, sounds: array<string, string>}, durations: array<string, int|null>} $config
+     * @param array{position: string, max_visible: int, stack: string, spring: array{stiffness: float, damping: float}, convert_flashes: bool, flash_translation_domain: string|null, turbo_confirm: bool, auto_errors: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool, keep_page: bool|null}, exceptions: array<string, array{type: string, title: string|null, translation_domain: string|null}>, mercure: array{enabled: bool, topic: string, hub: string|null}, security: array{enabled: bool, firewalls: list<string>, login: bool, logout: bool, login_required: bool, switch_user: bool, user_name: string|null, remember_me: bool}, feedback: array{sound: bool, vibrate: bool, volume: float, types: list<string>, sounds: array<string, string>}, durations: array<string, int|null>} $config
      */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
@@ -217,6 +225,7 @@ final class BipBundle extends AbstractBundle
                         'position' => $config['position'],
                         'max_visible' => $config['max_visible'],
                         'stack' => $config['stack'],
+                        'spring' => $config['spring'],
                         'convert_flashes' => $config['convert_flashes'],
                         'flash_translation_domain' => $config['flash_translation_domain'],
                         'turbo_confirm' => $config['turbo_confirm'],
@@ -300,6 +309,7 @@ final class BipBundle extends AbstractBundle
                     'position' => $config['position'],
                     'max_visible' => $config['max_visible'],
                     'stack' => $config['stack'],
+                    'spring' => $config['spring'],
                     'durations' => $config['durations'],
                     'turbo_confirm' => $config['turbo_confirm'],
                     'auto_errors' => $config['auto_errors'],

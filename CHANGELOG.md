@@ -1,5 +1,11 @@
 # Changelog
 
+## Non publié
+
+### Ajouts
+
+- **`bip.spring`** : raideur (`stiffness`) et amortissement (`damping`) du ressort qui anime les toasts, réglables dans la configuration au lieu du seul JavaScript (`new Toaster(element, { spring })`).
+
 ## 1.2.0 — 2026-12-14
 
 ### Ajouts
