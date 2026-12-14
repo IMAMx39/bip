@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <h1>Accueil</h1>
+
+    <form method="post" action="{{ path('save') }}">
+        <button id="save">Enregistrer</button>
+    </form>
+
+    <form method="post" action="{{ path('stream') }}">
+        <button id="stream">Ajouter au panier</button>
+    </form>
+
+    <form method="post" action="{{ path('delete') }}" data-turbo-confirm="Supprimer ce devis ?" data-turbo-confirm-danger>
+        <button id="turbo-confirm">Supprimer (data-turbo-confirm)</button>
+    </form>
+
+    <form method="post" action="{{ path('delete') }}" data-bip-confirm="Supprimer le client ?" data-bip-confirm-label="Supprimer" data-bip-confirm-danger>
+        <button id="bip-confirm">Supprimer (data-bip-confirm)</button>
+    </form>
+
+    <a href="{{ path('other') }}" id="bip-confirm-link" data-bip-confirm="Quitter la page ?">Quitter (lien)</a>
+
+    <form method="post" action="{{ path('server_error') }}">
+        <button id="server-error">Provoquer une erreur 500</button>
+    </form>
+
+    <button type="button" data-e2e="morph">Chargement puis succès</button>
+    <button type="button" data-e2e="persistent">Toast persistant</button>
+{% endblock %}

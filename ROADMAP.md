@@ -11,7 +11,7 @@ Effort : **S** = moins d'une journée, **M** = quelques jours, **L** = une semai
 | [x] | Confirmation déclarative `data-bip-confirm`, sans Stimulus ni Turbo | S |
 | [x] | Mettre les minuteries en pause quand l'onglet est caché | S |
 | [ ] | Balayer pour fermer sur écran tactile | M |
-| [ ] | Tests E2E Playwright avec une petite application Turbo | M |
+| [x] | Tests E2E Playwright avec une petite application Turbo | M |
 | [ ] | CI : job `--prefer-lowest` et PHP-CS-Fixer | S |
 | [ ] | Types TypeScript (`index.d.ts`) pour l'API JS | S |
 

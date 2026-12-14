@@ -5,6 +5,8 @@
 /tests export-ignore
 /assets/tests export-ignore
 /assets/vitest.config.js export-ignore
+/assets/e2e export-ignore
+/assets/playwright.config.js export-ignore
 /phpunit.xml.dist export-ignore
 /phpstan.dist.neon export-ignore
 /.gitattributes export-ignore

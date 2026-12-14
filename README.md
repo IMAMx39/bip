@@ -1228,6 +1228,15 @@ vendor/bin/phpstan analyse
 cd assets && npm install && npm test
 ```
 
+Tests de bout en bout dans un vrai navigateur : une petite application Symfony (`tests/E2E`), avec AssetMapper,
+Turbo et les contrôleurs Stimulus du bundle, servie par `php -S` et pilotée par Playwright.
+
+```bash
+cd assets
+npx playwright install chromium   # la première fois
+npm run test:e2e
+```
+
 Démo du cœur JavaScript, sans Symfony : lancez `php -S localhost:8000` à la racine du dépôt,
 puis ouvrez `http://localhost:8000/demo/`.
 

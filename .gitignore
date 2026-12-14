@@ -4,4 +4,6 @@
 /.phpunit.result.cache
 /assets/node_modules/
 /assets/package-lock.json
+/assets/test-results/
+/assets/playwright-report/
 /_site/

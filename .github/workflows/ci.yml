@@ -46,3 +46,36 @@ jobs:
                   node-version: 22
             - run: npm install
             - run: npm test
+
+    e2e:
+        name: Bout en bout (Playwright)
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.4'
+                  tools: flex
+            - name: Installer les dépendances PHP
+              env:
+                  SYMFONY_REQUIRE: '8.*'
+              run: composer update --no-interaction --prefer-dist
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+            - name: Installer les dépendances JS et Chromium
+              working-directory: assets
+              run: |
+                  npm install
+                  npx playwright install --with-deps chromium
+            - name: Lancer les tests
+              working-directory: assets
+              run: npm run test:e2e
+            - uses: actions/upload-artifact@v4
+              if: failure()
+              with:
+                  name: playwright-report
+                  path: |
+                      assets/playwright-report/
+                      assets/test-results/
+                  retention-days: 7

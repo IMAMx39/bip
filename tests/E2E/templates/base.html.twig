@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}Bip E2E{% endblock %}</title>
+    {{ importmap('app') }}
+</head>
+<body>
+    <nav>
+        <a href="{{ path('home') }}" id="nav-home">Accueil</a>
+        <a href="{{ path('other') }}" id="nav-other">Autre page</a>
+        <a href="{{ path('flash', {_locale: 'en'}) }}" id="nav-english">English</a>
+        <a href="{{ path('with_action') }}" id="nav-action">Prise de contrôle</a>
+    </nav>
+    <main>{% block body %}{% endblock %}</main>
+    {{ bip_toaster() }}
+</body>
+</html>
