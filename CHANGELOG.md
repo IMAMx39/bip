@@ -6,6 +6,7 @@
 
 - **`ToastStamp`** (Messenger) : joint à un message, il affiche un toast de succès quand le message a été traité, ou d'échec quand son traitement a définitivement échoué, par Mercure. Le middleware est ajouté à tous les bus sans configuration ; un toast de chargement de même id (`$stamp->getId()`) se transforme en succès ou en erreur.
 - **Exceptions métier en toasts** : une exception listée dans `bip.exceptions` (`App\Domain\StockInsuffisant: warning`) ou qui implémente `ToastableException` s'affiche en toast au lieu de la page d'erreur. Un formulaire Turbo reçoit un Turbo Stream (422) et garde sa page ; les autres requêtes HTML reviennent sur la page précédente (303). Les exceptions enveloppées (`getPrevious()`, bus Messenger synchrone) sont trouvées, et l'exception est journalisée en `info` et non en erreur.
+- **Commande `bip:toast`** : `bin/console bip:toast <utilisateur> "Titre" --type=success` envoie un toast par Mercure, pour essayer la configuration sans écrire de code (options `--description`, `--id`, `--duration`, `--persistent`, `--progress`, `--action`, `--locale`).
 - `Toast::getId()`.
 
 ## 1.1.0 — 2026-12-14

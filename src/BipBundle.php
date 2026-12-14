@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Imamx95\Bip;
 
+use Imamx95\Bip\Command\ToastCommand;
 use Imamx95\Bip\DataCollector\BipDataCollector;
 use Imamx95\Bip\DependencyInjection\Compiler\MessengerToastPass;
 use Imamx95\Bip\Exception\ExceptionToastSubscriber;
@@ -17,6 +18,7 @@ use Symfony\Bundle\FrameworkBundle\DataCollector\AbstractDataCollector;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -253,6 +255,13 @@ final class BipBundle extends AbstractBundle
             ])
             ->tag('kernel.event_subscriber')
             ->tag('monolog.logger', ['channel' => 'request']);
+
+        // Toujours enregistrée : sans Mercure, elle explique comment l'activer
+        if (class_exists(Command::class)) {
+            $services->set(ToastCommand::class)
+                ->args([service(ToastPublisher::class)->nullOnInvalid()])
+                ->tag('console.command', ['command' => ToastCommand::NAME, 'description' => 'Envoie un toast à un utilisateur par Mercure']);
+        }
 
         // ToastStamp : le middleware est ajouté à chaque bus par MessengerToastPass
         if (interface_exists(MessageBusInterface::class)) {

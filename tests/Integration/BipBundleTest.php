@@ -9,8 +9,10 @@ use Imamx95\Bip\Tests\Integration\Fixtures\TestKernel;
 use Imamx95\Bip\Toast\Toast;
 use Imamx95\Bip\Toast\Toaster;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -131,6 +133,42 @@ final class BipBundleTest extends TestCase
         ]]);
 
         self::assertTrue($container->has(ExceptionToastSubscriber::class));
+    }
+
+    public function testToastCommandIsAvailable(): void
+    {
+        $this->kernel = new TestKernel(
+            [],
+            [],
+            ['hubs' => ['default' => ['url' => 'http://localhost/.well-known/mercure', 'jwt' => ['secret' => str_repeat('s', 32), 'publish' => '*']]]],
+        );
+        $application = new Application($this->kernel);
+        $application->setAutoExit(false);
+
+        $tester = new CommandTester($application->find('bip:toast'));
+        $tester->execute(['user' => '42', 'title' => 'Titre']);
+
+        // Mercure installé mais bip.mercure désactivé : la commande explique quoi faire
+        self::assertSame(1, $tester->getStatusCode());
+        self::assertStringContainsString('activez bip.mercure', preg_replace('/\s+/', ' ', $tester->getDisplay()) ?? '');
+    }
+
+    public function testToastCommandUsesTheToastPublisher(): void
+    {
+        $this->kernel = new TestKernel(
+            ['mercure' => true],
+            [],
+            ['hubs' => ['default' => ['url' => 'http://localhost/.well-known/mercure', 'jwt' => ['secret' => str_repeat('s', 32), 'publish' => '*']]]],
+        );
+        $application = new Application($this->kernel);
+        $application->setAutoExit(false);
+
+        // Une saisie invalide est refusée avant tout envoi : aucun hub n'est contacté
+        $tester = new CommandTester($application->find('bip:toast'));
+        $tester->execute(['user' => '42', 'title' => 'Titre', '--type' => 'danger']);
+
+        self::assertSame(2, $tester->getStatusCode());
+        self::assertStringContainsString('Type "danger" inconnu', $tester->getDisplay());
     }
 
     public function testSecurityNeedsSecurityBundleClassesOnly(): void

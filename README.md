@@ -631,6 +631,30 @@ bip:
         hub: null                    # nom du hub Mercure ; null = hub par défaut
 ```
 
+### Essayer depuis la console (`bip:toast`)
+
+Pour vérifier la configuration Mercure sans écrire de code, ouvrez une page de l'application en étant connecté,
+puis envoyez-vous un toast :
+
+```bash
+bin/console bip:toast imam@exemple.fr "Export prêt" --type=success
+bin/console bip:toast imam@exemple.fr "Import des articles…" --type=loading --id=import --progress=40
+bin/console bip:toast imam@exemple.fr "Facture validée" -d "Envoyée au client" -a "Ouvrir=/factures/118"
+```
+
+| Option | Rôle |
+|---|---|
+| `--type`, `-t` | `success`, `error`, `warning`, `info` (défaut) ou `loading` |
+| `--description`, `-d` | texte sous le titre |
+| `--id` | un toast déjà affiché avec cet id est remplacé (relancez avec `--progress=80`, puis `--type=success`) |
+| `--duration` | durée en millisecondes ; `--persistent` : jusqu'à fermeture |
+| `--progress` | barre de progression, de 0 à 100 |
+| `--action`, `-a` | bouton `"Libellé=/url"`, répétable |
+| `--locale`, `-l` | langue des libellés traduits |
+
+La commande indique le topic utilisé ; si le toast n'apparaît pas, comparez-le à celui auquel la page
+s'abonne (clé `mercure.topic` des options du conteneur `#bip-toaster`, dans le code source de la page).
+
 ### Toast automatique de fin de tâche (`ToastStamp`)
 
 Plutôt que d'appeler `push()` dans chaque handler, joignez un `ToastStamp` au message : Bip affiche
