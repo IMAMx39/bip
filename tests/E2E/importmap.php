@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 // Importmap de l'application de bout en bout, comme celle qu'écrit Flex dans un projet.
 return [
     'app' => ['path' => 'app.js', 'entrypoint' => true],

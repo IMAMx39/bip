@@ -1237,6 +1237,7 @@ Toutes les couleurs et dimensions sont des variables CSS, à surcharger dans vot
 composer install
 vendor/bin/phpunit
 vendor/bin/phpstan analyse
+vendor/bin/php-cs-fixer fix      # style de code (conventions Symfony) ; la CI lance « check --diff »
 
 cd assets && npm install && npm test
 ```

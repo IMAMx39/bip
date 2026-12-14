@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Imamx95\Bip\Tests\Integration\Fixtures;
 
 use Imamx95\Bip\BipBundle;
+use Imamx95\Bip\Tests\Integration\Fixtures\Controller\ToastController;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\MercureBundle\MercureBundle;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Bundle\WebProfilerBundle\WebProfilerBundle;
-use Imamx95\Bip\Tests\Integration\Fixtures\Controller\ToastController;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
@@ -24,11 +24,11 @@ final class TestKernel extends Kernel
     use MicroKernelTrait;
 
     /**
-     * @param array<string, mixed> $bipConfig
-     * @param array<string, mixed> $frameworkConfig ajouts à la configuration de FrameworkBundle
-     * @param array<string, mixed>|null $mercureConfig configuration de MercureBundle ; null = bundle absent
-     * @param bool $profiler activer le Profiler et WebProfilerBundle
-     * @param array<string, mixed>|null $securityConfig configuration de SecurityBundle ; null = bundle absent
+     * @param array<string, mixed>      $bipConfig
+     * @param array<string, mixed>      $frameworkConfig ajouts à la configuration de FrameworkBundle
+     * @param array<string, mixed>|null $mercureConfig   configuration de MercureBundle ; null = bundle absent
+     * @param bool                      $profiler        activer le Profiler et WebProfilerBundle
+     * @param array<string, mixed>|null $securityConfig  configuration de SecurityBundle ; null = bundle absent
      */
     public function __construct(
         private readonly array $bipConfig = [],
@@ -36,8 +36,7 @@ final class TestKernel extends Kernel
         private readonly ?array $mercureConfig = null,
         private readonly bool $profiler = false,
         private readonly ?array $securityConfig = null,
-    )
-    {
+    ) {
         parent::__construct('test', true);
     }
 

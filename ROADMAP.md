@@ -12,7 +12,7 @@ Effort : **S** = moins d'une journée, **M** = quelques jours, **L** = une semai
 | [x] | Mettre les minuteries en pause quand l'onglet est caché | S |
 | [ ] | Balayer pour fermer sur écran tactile | M |
 | [x] | Tests E2E Playwright avec une petite application Turbo | M |
-| [ ] | CI : job `--prefer-lowest` et PHP-CS-Fixer | S |
+| [x] | CI : job `--prefer-lowest` et PHP-CS-Fixer | S |
 | [ ] | Types TypeScript (`index.d.ts`) pour l'API JS | S |
 
 **`data-bip-confirm`.** Aujourd'hui, une confirmation sans Turbo demande `{{ stimulus_controller('imamx95/bip/confirm', {…}) }}` : il faut connaître le nom interne du contrôleur.

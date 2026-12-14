@@ -21,8 +21,8 @@ final class BipBundleTest extends TestCase
     private TestKernel $kernel;
 
     /**
-     * @param array<string, mixed> $config
-     * @param array<string, mixed> $framework
+     * @param array<string, mixed>      $config
+     * @param array<string, mixed>      $framework
      * @param array<string, mixed>|null $mercure
      */
     private function boot(array $config = [], array $framework = [], ?array $mercure = null): ContainerInterface
@@ -110,7 +110,7 @@ final class BipBundleTest extends TestCase
 
     public function testInvalidFeedbackTypeIsRejected(): void
     {
-        $this->expectException(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);
+        $this->expectException(InvalidConfigurationException::class);
         $this->boot(['feedback' => ['types' => ['loading']]]);
     }
 
@@ -123,19 +123,19 @@ final class BipBundleTest extends TestCase
 
     public function testInvalidStackIsRejected(): void
     {
-        $this->expectException(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);
+        $this->expectException(InvalidConfigurationException::class);
         $this->boot(['stack' => 'pile']);
     }
 
     public function testInvalidDurationIsRejected(): void
     {
-        $this->expectException(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);
+        $this->expectException(InvalidConfigurationException::class);
         $this->boot(['durations' => ['success' => -5]]);
     }
 
     public function testInvalidPositionIsRejectedAtCompileTime(): void
     {
-        $this->expectException(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);
+        $this->expectException(InvalidConfigurationException::class);
         $this->boot(['position' => 'middle']);
     }
 
@@ -362,7 +362,7 @@ final class BipBundleTest extends TestCase
 
     public function testMercureTopicMustContainTheUser(): void
     {
-        $this->expectException(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);
+        $this->expectException(InvalidConfigurationException::class);
         $this->boot(['mercure' => ['topic' => 'bip/toasts']]);
     }
 }
