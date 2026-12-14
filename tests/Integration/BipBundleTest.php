@@ -423,13 +423,31 @@ final class BipBundleTest extends TestCase
         self::assertInstanceOf(\Imamx95\Bip\Mercure\ToastPublisher::class, $container->get('bip.toast_publisher'));
     }
 
-    public function testHubOnAnotherDomainDoesNotBreakThePage(): void
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function hubsWithoutCookie(): iterable
     {
-        // Page sur localhost, hub sur 127.0.0.1 : symfony/mercure ne peut pas créer le cookie d'autorisation
+        // Page sur localhost, hub sur 127.0.0.1 : RuntimeException
+        yield 'autre domaine' => [['url' => 'http://127.0.0.1/.well-known/mercure']];
+        // Cookie « __Secure- » (protocole 1.0 hors mode debug) avec un hub en HTTP : InvalidArgumentException
+        yield 'cookie __Secure- en HTTP' => [['url' => 'http://localhost/.well-known/mercure', 'cookie_name' => '__Secure-mercure_access_token']];
+    }
+
+    /**
+     * @param array<string, mixed> $hub
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('hubsWithoutCookie')]
+    public function testHubWithoutCookieDoesNotBreakThePage(array $hub): void
+    {
+        if (isset($hub['cookie_name']) && !enum_exists(\Symfony\Component\Mercure\ProtocolVersion::class)) {
+            self::markTestSkipped('L\'option cookie_name arrive avec symfony/mercure-bundle 0.7.');
+        }
+
         $container = $this->boot(
             ['mercure' => true],
             [],
-            ['hubs' => ['default' => ['url' => 'http://127.0.0.1/.well-known/mercure', 'jwt' => ['secret' => str_repeat('s', 32), 'subscribe' => '*']]]],
+            ['hubs' => ['default' => $hub + ['jwt' => ['secret' => str_repeat('s', 32), 'subscribe' => '*']]]],
         );
         $container->get('security.token_storage')->setToken(new \Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken(
             new \Symfony\Component\Security\Core\User\InMemoryUser('imam@exemple.fr', null, ['ROLE_USER']),

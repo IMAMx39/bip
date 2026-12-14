@@ -13,7 +13,7 @@ use Imamx95\Bip\Turbo\ToastStream;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mercure\Authorization;
-use Symfony\Component\Mercure\Exception\RuntimeException as MercureException;
+use Symfony\Component\Mercure\Exception\ExceptionInterface as MercureException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
@@ -144,7 +144,8 @@ final class BipRuntime implements RuntimeExtensionInterface
             try {
                 $this->mercureAuthorization->setCookie($request, [$topic], [], [], $this->publisher->getHubName());
             } catch (MercureException $e) {
-                // Par exemple, page sur localhost et hub sur 127.0.0.1 : sans cookie, le hub refuserait l'abonnement.
+                // Hub sur un autre domaine (page sur localhost, hub sur 127.0.0.1), ou cookie « __Secure- » avec un hub
+                // en HTTP : sans cookie, le hub refuserait l'abonnement.
                 // La page reste affichée, sans les toasts temps réel.
                 $this->logger?->warning('Bip : toasts temps réel désactivés sur cette page, le cookie d\'autorisation Mercure n\'a pas pu être créé : {error}', [
                     'error' => $e->getMessage(),
