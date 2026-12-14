@@ -92,17 +92,19 @@ $bus->dispatch(new ExportClients($id), [
 
 | | Tâche | Effort |
 |---|---|---|
-| [ ] | Publier `@imamx95/bip` sur npm, support de Webpack Encore | M |
 | [ ] | Thèmes Bootstrap 5 et Tailwind | M |
 | [ ] | Recette Flex dans `symfony/recipes-contrib` | S |
 | [ ] | Symfony Notifier : correspondance importance → type | S |
 | [ ] | Raccourci clavier pour atteindre les toasts | S |
 
-- **npm et Encore** : la doc n'annonce qu'AssetMapper ; beaucoup de projets existants sont encore sur Encore. Documenter l'installation Encore dans le README.
 - **Thèmes** : feuilles `bip-bootstrap.css` et `bip-tailwind.css` qui relient les variables CSS de Bip à celles du framework.
 - **Recette Flex** : crée un `config/packages/bip.yaml` commenté.
 - **Notifier** : un `FlashMessageImportanceMapper` propre à Bip (urgent → erreur, high → avertissement…) et une recette dans le README.
 - **Raccourci clavier** : par exemple Alt + T pour placer le focus sur la pile ; configurable, désactivable.
+
+## Écarté
+
+- **Webpack Encore et paquet npm** : Bip reste centré sur AssetMapper, la façon recommandée par Symfony depuis la 6.3.
 
 ## 2.0 : pistes
 
