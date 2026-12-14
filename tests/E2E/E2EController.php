@@ -78,6 +78,13 @@ final class E2EController extends AbstractController
         return $this->render('other.html.twig');
     }
 
+    /** Exception métier listée dans bip.exceptions. */
+    #[Route('/commander', name: 'order', methods: ['POST'])]
+    public function order(): Response
+    {
+        throw new \DomainException('Plus que 2 articles en stock.');
+    }
+
     /** Réponses d'erreur en HTML, comme les pages d'erreur de Symfony. */
     #[Route('/erreur/{status}', name: 'error', requirements: ['status' => '401|403|500'], methods: ['POST'])]
     public function error(int $status): Response

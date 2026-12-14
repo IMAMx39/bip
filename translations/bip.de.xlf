@@ -46,6 +46,10 @@
                 <source>bip.error.forbidden</source>
                 <target>Dazu sind Sie nicht berechtigt.</target>
             </trans-unit>
+            <trans-unit id="bip.error.action_failed">
+                <source>bip.error.action_failed</source>
+                <target>Diese Aktion konnte nicht ausgeführt werden.</target>
+            </trans-unit>
             <trans-unit id="bip.offline">
                 <source>bip.offline</source>
                 <target>Sie sind offline.</target>

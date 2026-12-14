@@ -46,6 +46,10 @@
                 <source>bip.error.forbidden</source>
                 <target>Non hai l'autorizzazione per farlo.</target>
             </trans-unit>
+            <trans-unit id="bip.error.action_failed">
+                <source>bip.error.action_failed</source>
+                <target>Impossibile completare questa azione.</target>
+            </trans-unit>
             <trans-unit id="bip.offline">
                 <source>bip.offline</source>
                 <target>Sei offline.</target>

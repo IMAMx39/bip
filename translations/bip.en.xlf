@@ -46,6 +46,10 @@
                 <source>bip.error.forbidden</source>
                 <target>You are not allowed to do this.</target>
             </trans-unit>
+            <trans-unit id="bip.error.action_failed">
+                <source>bip.error.action_failed</source>
+                <target>This action could not be completed.</target>
+            </trans-unit>
             <trans-unit id="bip.offline">
                 <source>bip.offline</source>
                 <target>You are offline.</target>

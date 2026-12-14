@@ -46,6 +46,10 @@
                 <source>bip.error.forbidden</source>
                 <target>No tiene permiso para hacer esto.</target>
             </trans-unit>
+            <trans-unit id="bip.error.action_failed">
+                <source>bip.error.action_failed</source>
+                <target>No se ha podido completar esta acción.</target>
+            </trans-unit>
             <trans-unit id="bip.offline">
                 <source>bip.offline</source>
                 <target>Está sin conexión.</target>

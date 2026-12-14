@@ -93,9 +93,10 @@ final class Kernel extends BaseKernel
         $container->extension('twig', ['default_path' => __DIR__.'/templates']);
         $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => []]);
 
-        if ($this->keepPage) {
-            $container->extension('bip', ['auto_errors' => ['keep_page' => true]]);
-        }
+        $container->extension('bip', [
+            'exceptions' => [\DomainException::class => 'warning'],
+            ...($this->keepPage ? ['auto_errors' => ['keep_page' => true]] : []),
+        ]);
 
         $container->services()
             ->set(E2EController::class)

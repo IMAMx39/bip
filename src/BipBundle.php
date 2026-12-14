@@ -6,6 +6,7 @@ namespace Imamx95\Bip;
 
 use Imamx95\Bip\DataCollector\BipDataCollector;
 use Imamx95\Bip\DependencyInjection\Compiler\MessengerToastPass;
+use Imamx95\Bip\Exception\ExceptionToastSubscriber;
 use Imamx95\Bip\Mercure\ToastPublisher;
 use Imamx95\Bip\Messenger\ToastMiddleware;
 use Imamx95\Bip\Security\SecurityToastSubscriber;
@@ -15,6 +16,7 @@ use Imamx95\Bip\Twig\BipRuntime;
 use Symfony\Bundle\FrameworkBundle\DataCollector\AbstractDataCollector;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -93,6 +95,40 @@ final class BipBundle extends AbstractBundle
                 ->thenInvalid('keep_page doit être true, false ou null, %s donné.')
             ->end();
 
+        $children->arrayNode('exceptions')
+            ->info('Exceptions métier affichées en toast au lieu de la page d\'erreur, dans l\'ordre : { App\\Domain\\StockInsuffisant: warning }. Titre par défaut : le message de l\'exception.')
+            ->useAttributeAsKey('class')
+            ->arrayPrototype()
+                ->beforeNormalization()
+                    ->ifString()->then(static fn (string $v): array => ['type' => $v])
+                ->end()
+                ->beforeNormalization()
+                    ->ifNull()->then(static fn (): array => [])
+                ->end()
+                ->children()
+                    ->enumNode('type')->values(['error', 'warning', 'info'])->defaultValue('error')->end()
+                    ->scalarNode('title')
+                        ->defaultNull()
+                        ->info('Titre du toast (clé de traduction si translation_domain est défini) ; null = message de l\'exception.')
+                    ->end()
+                    ->scalarNode('translation_domain')
+                        ->defaultNull()
+                        ->info('Domaine de traduction du titre ; null = pas de traduction.')
+                    ->end()
+                ->end()
+            ->end()
+            ->validate()
+                ->always(static function (array $exceptions): array {
+                    foreach (array_keys($exceptions) as $class) {
+                        if (!is_a((string) $class, \Throwable::class, true)) {
+                            throw new InvalidConfigurationException(\sprintf('bip.exceptions : « %s » n\'est pas une classe ou une interface d\'exception.', $class));
+                        }
+                    }
+
+                    return $exceptions;
+                })
+            ->end();
+
         $mercure = $children->arrayNode('mercure')
             ->info('Toasts en temps réel via Mercure (symfony/mercure-bundle) : ToastPublisher et abonnement automatique.')
             ->canBeEnabled()
@@ -152,7 +188,7 @@ final class BipBundle extends AbstractBundle
     }
 
     /**
-     * @param array{position: string, max_visible: int, stack: string, convert_flashes: bool, flash_translation_domain: string|null, turbo_confirm: bool, auto_errors: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool, keep_page: bool|null}, mercure: array{enabled: bool, topic: string, hub: string|null}, security: array{enabled: bool, firewalls: list<string>, login: bool, logout: bool, login_required: bool, switch_user: bool, user_name: string|null, remember_me: bool}, feedback: array{sound: bool, vibrate: bool, volume: float, types: list<string>, sounds: array<string, string>}, durations: array<string, int|null>} $config
+     * @param array{position: string, max_visible: int, stack: string, convert_flashes: bool, flash_translation_domain: string|null, turbo_confirm: bool, auto_errors: array{enabled: bool, server_error: bool, network: bool, forbidden: bool, session_expired: bool, login_route: string|null, offline: bool, keep_page: bool|null}, exceptions: array<string, array{type: string, title: string|null, translation_domain: string|null}>, mercure: array{enabled: bool, topic: string, hub: string|null}, security: array{enabled: bool, firewalls: list<string>, login: bool, logout: bool, login_required: bool, switch_user: bool, user_name: string|null, remember_me: bool}, feedback: array{sound: bool, vibrate: bool, volume: float, types: list<string>, sounds: array<string, string>}, durations: array<string, int|null>} $config
      */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
@@ -183,6 +219,7 @@ final class BipBundle extends AbstractBundle
                         'flash_translation_domain' => $config['flash_translation_domain'],
                         'turbo_confirm' => $config['turbo_confirm'],
                         'auto_errors' => $config['auto_errors']['enabled'] ? $config['auto_errors'] : false,
+                        'exceptions' => $config['exceptions'],
                         'mercure' => $config['mercure']['enabled'] ? $config['mercure'] : false,
                         'security' => $config['security']['enabled'] ? $config['security'] : false,
                         'feedback' => $config['feedback'],
@@ -206,6 +243,16 @@ final class BipBundle extends AbstractBundle
                 ]);
             $services->alias('bip.toast_publisher', ToastPublisher::class)->public();
         }
+
+        $services->set(ExceptionToastSubscriber::class)
+            ->args([
+                service(Toaster::class),
+                $config['exceptions'],
+                service('translator')->nullOnInvalid(),
+                service('logger')->nullOnInvalid(),
+            ])
+            ->tag('kernel.event_subscriber')
+            ->tag('monolog.logger', ['channel' => 'request']);
 
         // ToastStamp : le middleware est ajouté à chaque bus par MessengerToastPass
         if (interface_exists(MessageBusInterface::class)) {

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Imamx95\Bip\Tests\Integration\Fixtures\Controller;
 
 use Imamx95\Bip\Controller\ToastTrait;
+use Imamx95\Bip\Tests\Integration\Fixtures\Exception\OrderLocked;
+use Imamx95\Bip\Tests\Integration\Fixtures\Exception\OutOfStock;
 use Imamx95\Bip\Toast\Toast;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -32,5 +34,14 @@ final class ToastController extends AbstractController
     public function addToCart(): Response
     {
         return $this->toastStream(Toast::info('Ajouté au panier'));
+    }
+
+    public function fail(string $kind): Response
+    {
+        throw match ($kind) {
+            'stock' => new OutOfStock('Plus que 2 articles en stock.'),
+            'locked' => new OrderLocked(),
+            default => new \RuntimeException('Base de données indisponible'),
+        };
     }
 }

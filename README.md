@@ -42,6 +42,7 @@ Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes
 - [Temps réel (Mercure)](#temps-réel-mercure)
 - [Live Components](#live-components)
 - [Erreurs automatiques](#erreurs-automatiques)
+- [Exceptions métier](#exceptions-métier)
 - [Connexion et sécurité](#connexion-et-sécurité)
 - [Son et vibration](#son-et-vibration)
 - [Recettes](#recettes)
@@ -736,6 +737,65 @@ bip:
 `auto_errors: false` désactive le tout. Les textes sont dans le domaine de traduction `bip`
 (clés `bip.error.*`, `bip.offline`, `bip.online`).
 
+## Exceptions métier
+
+Une règle métier refusée (« stock insuffisant », « commande déjà expédiée ») n'a pas à afficher une page d'erreur 500 :
+Bip peut la transformer en toast, sans `try`/`catch` dans les contrôleurs.
+
+Listez les exceptions dans la configuration ; votre domaine ne dépend pas de Bip :
+
+```yaml
+# config/packages/bip.yaml
+bip:
+    exceptions:
+        App\Domain\Stock\StockInsuffisant: warning      # titre : le message de l'exception
+        App\Domain\Commande\CommandeVerrouillee:
+            type: error                                 # error (défaut), warning ou info
+            title: commande.verrouillee                 # null (défaut) : le message de l'exception
+            translation_domain: messages                # null (défaut) : pas de traduction
+```
+
+Ou implémentez `ToastableException` pour choisir le toast vous-même :
+
+```php
+use Imamx95\Bip\Exception\ToastableException;
+use Imamx95\Bip\Toast\Toast;
+
+final class CommandeVerrouillee extends \DomainException implements ToastableException
+{
+    public function toToast(): Toast
+    {
+        return Toast::error('Commande verrouillée')->description('Elle a déjà été expédiée.');
+    }
+}
+```
+
+Le contrôleur lève l'exception, simplement :
+
+```php
+#[Route('/commandes/{id}/valider', methods: ['POST'])]
+public function valider(Commande $commande): Response
+{
+    $commande->valider(); // peut lever StockInsuffisant
+
+    return $this->redirectToRoute('commande_show', ['id' => $commande->getId()]);
+}
+```
+
+| Requête | Réponse |
+|---|---|
+| Formulaire Turbo (la requête accepte Turbo Stream) | toast en Turbo Stream, statut 422 : la page et les saisies restent en place |
+| Autre requête HTML (formulaire sans Turbo, lien) | toast en session et redirection 303 vers la page précédente |
+
+Les exceptions sont cherchées dans l'ordre de la configuration, avec `instanceof` : une interface ou une classe parente
+couvre toutes ses exceptions. Une exception enveloppée est trouvée aussi (`getPrevious()`), par exemple
+dans le `HandlerFailedException` d'un bus Messenger synchrone.
+
+Symfony garde son comportement habituel (page d'erreur, réponse JSON…) pour les autres exceptions, les requêtes JSON
+et Live Components, les sous-requêtes, et quand la page précédente est inconnue ou sur un autre site.
+Une exception affichée en toast est journalisée au niveau `info` et non comme une erreur.
+Sans message ni `title`, le toast dit « Cette action n'a pas pu aboutir. » (clé `bip.error.action_failed`).
+
 ## Connexion et sécurité
 
 Avec SecurityBundle, Bip peut afficher les toasts de connexion sans une ligne de code dans vos contrôleurs.
@@ -1193,6 +1253,7 @@ bip:
         login_route: null
         offline: true
         keep_page: null      # 401, 403, 5xx : garder la page plutôt que la page d'erreur (null = sauf 5xx en mode debug)
+    exceptions: {}           # exceptions métier affichées en toast (voir Exceptions métier)
     mercure:                 # toasts en temps réel (voir Temps réel)
         enabled: false
         topic: 'bip/toasts/{user}'

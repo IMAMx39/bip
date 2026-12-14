@@ -21,6 +21,15 @@
 
     <a href="{{ path('other') }}" id="bip-confirm-link" data-bip-confirm="Quitter la page ?">Quitter (lien)</a>
 
+    <form method="post" action="{{ path('order') }}">
+        <input name="quantity" id="quantity">
+        <button id="order">Commander (formulaire Turbo)</button>
+    </form>
+
+    <form method="post" action="{{ path('order') }}" data-turbo="false">
+        <button id="order-classic">Commander (sans Turbo)</button>
+    </form>
+
     {% for status in [401, 403, 500] %}
         <form method="post" action="{{ path('error', {status: status}) }}">
             <input name="note" id="note-{{ status }}">

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Imamx95\Bip\Tests\Integration;
 
+use Imamx95\Bip\Exception\ExceptionToastSubscriber;
 use Imamx95\Bip\Tests\Integration\Fixtures\TestKernel;
 use Imamx95\Bip\Toast\Toast;
 use Imamx95\Bip\Toast\Toaster;
@@ -112,6 +113,24 @@ final class BipBundleTest extends TestCase
     {
         $this->expectException(InvalidConfigurationException::class);
         $this->boot(['feedback' => ['types' => ['loading']]]);
+    }
+
+    public function testExceptionsMustBeThrowableClasses(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('« App\\Domain\\Inconnue » n\'est pas une classe ou une interface d\'exception');
+        $this->boot(['exceptions' => ['App\\Domain\\Inconnue' => 'warning']]);
+    }
+
+    public function testExceptionsAcceptAShortAndALongForm(): void
+    {
+        $container = $this->boot(['exceptions' => [
+            \DomainException::class => 'warning',
+            \LengthException::class => null,
+            \RuntimeException::class => ['type' => 'info', 'title' => 'order.failed', 'translation_domain' => 'messages'],
+        ]]);
+
+        self::assertTrue($container->has(ExceptionToastSubscriber::class));
     }
 
     public function testSecurityNeedsSecurityBundleClassesOnly(): void

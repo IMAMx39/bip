@@ -138,6 +138,7 @@ final class TestKernel extends Kernel
         $routes->add('save', '/save')->controller([ToastController::class, 'save']);
         $routes->add('page', '/page')->controller([ToastController::class, 'page']);
         $routes->add('stream', '/stream')->controller([ToastController::class, 'addToCart']);
+        $routes->add('fail', '/fail/{kind}')->controller([ToastController::class, 'fail']);
 
         if (null !== $this->securityConfig) {
             $routes->add('login', '/login')->controller([ToastController::class, 'page']);
