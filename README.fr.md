@@ -42,7 +42,7 @@ toasts, Turbo Streams, dialogues, confirmations, erreurs automatiques, exception
 Live Components, connexion, réglages et tests. Chaque page affiche à gauche le code qui s'exécute et,
 à droite, le bouton pour l'essayer.
 
-**Démo en ligne : [bip-lab.imamdev.fr](https://bip-lab.imamdev.fr/)**. Connectez-vous avec `alice@bip.lab` et le mot de passe `demo`
+**Démo en ligne : [bip-lab.up.railway.app](https://bip-lab.up.railway.app/)**. Connectez-vous avec `alice@bip.lab` et le mot de passe `demo`
 pour recevoir les toasts en temps réel. L'hébergement gratuit se met en veille sans visiteur : la première visite peut prendre
 quelques secondes.
 
