@@ -1,89 +1,91 @@
 <p align="center">
     <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/art/indigo/banner-dark.png">
-        <img src="docs/art/indigo/banner-light.png" alt="Bip, toasts, alertes et dialogues animés pour Symfony UX" width="640">
+        <img src="docs/art/indigo/banner-light.png" alt="Bip, animated toasts, alerts and dialogs for Symfony UX" width="640">
     </picture>
 </p>
 
 # Bip
 
-**Toasts, alertes et dialogues animés par ressorts pour Symfony UX.**
+**English** · [Français](README.fr.md)
+
+**Spring-animated toasts, alerts and dialogs for Symfony UX.**
 
 [![Version](https://img.shields.io/packagist/v/imamx95/bip.svg)](https://packagist.org/packages/imamx95/bip)
 [![PHP](https://img.shields.io/packagist/dependency-v/imamx95/bip/php.svg)](https://packagist.org/packages/imamx95/bip)
-[![Licence](https://img.shields.io/packagist/l/imamx95/bip.svg)](LICENSE)
+[![License](https://img.shields.io/packagist/l/imamx95/bip.svg)](LICENSE)
 
-![Toasts Bip en thème clair](docs/images/toasts.png)
+![Bip toasts in the light theme](docs/images/toasts.png)
 
-Vos `addFlash()` existants deviennent des toasts, **sans toucher aux contrôleurs**.
-Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes et les confirmations.
+Your existing `addFlash()` calls become toasts, **without touching your controllers**.
+On top of that, Bip adds a PHP, Twig and JavaScript API for notifications, alerts and confirmations.
 
-- **Zéro migration** : les flashes `success`, `error`/`danger`, `warning`, `info`/`notice` s'affichent en toasts.
-- **Animations physiques** (ressort masse / raideur / amortissement) : une animation interrompue garde son élan.
-- **Transformation sur place** : un toast renvoyé avec le même `id` se transforme (chargement → succès).
-- **Turbo** : compatible Turbo Drive, Turbo Frames et Turbo Streams ; les toasts survivent aux navigations.
-- **Dialogues** sur `<dialog>` natif (focus piégé, Échap) et confirmation déclarative (`data-bip-confirm`, qui remplace aussi `data-turbo-confirm`).
-- **Temps réel** : toasts poussés depuis un worker Messenger ou une commande (Mercure), et depuis une `#[LiveAction]` ;
-  toast automatique de fin de tâche Messenger (`ToastStamp`) et commande `bip:toast` pour essayer.
-- **Exceptions métier** : une règle métier refusée s'affiche en toast au lieu de la page d'erreur, sans `try`/`catch`.
-- **Traduit** en 7 langues, avec toasts d'erreur automatiques (5xx, 401, 403, hors ligne) et toasts de connexion.
-- **Thème clair / sombre**, thèmes Bootstrap 5.3 et Tailwind CSS 4, `prefers-reduced-motion` respecté,
-  aucune dépendance JS hors Stimulus.
+- **Zero migration**: `success`, `error`/`danger`, `warning` and `info`/`notice` flashes are shown as toasts.
+- **Physics-based animations** (mass / stiffness / damping spring): an interrupted animation keeps its momentum.
+- **In-place morphing**: a toast sent again with the same `id` morphs into the new one (loading → success).
+- **Turbo**: works with Turbo Drive, Turbo Frames and Turbo Streams; toasts survive page navigations.
+- **Dialogs** built on the native `<dialog>` (focus trap, Escape) and declarative confirmation (`data-bip-confirm`, which also replaces `data-turbo-confirm`).
+- **Real time**: toasts pushed from a Messenger worker or a console command (Mercure), and from a `#[LiveAction]`;
+  automatic "task done" toast for Messenger messages (`ToastStamp`) and a `bip:toast` command to try it out.
+- **Business exceptions**: a rejected business rule is shown as a toast instead of the error page, without `try`/`catch`.
+- **Translated** into 7 languages, with automatic error toasts (5xx, 401, 403, offline) and login toasts.
+- **Light / dark theme**, Bootstrap 5.3 and Tailwind CSS 4 themes, respects `prefers-reduced-motion`,
+  no JS dependency besides Stimulus.
 
-> **Statut : 1.3, stable.** L'API publique suit le [versionnage sémantique](https://semver.org/lang/fr/) ;
-> les changements sont listés dans le [CHANGELOG](CHANGELOG.md).
+> **Status: 1.3, stable.** The public API follows [semantic versioning](https://semver.org/);
+> changes are listed in the [CHANGELOG](CHANGELOG.md) (in French).
 
-## Essayer : Bip Lab
+## Try it: Bip Lab
 
-[Bip Lab](https://github.com/IMAMx39/bip-lab) est une application Symfony 8 qui montre Bip en action :
-toasts, Turbo Streams, dialogues, confirmations, erreurs automatiques, exceptions métier, Mercure,
-Live Components, connexion, réglages et tests. Chaque page affiche à gauche le code qui s'exécute et,
-à droite, le bouton pour l'essayer.
+[Bip Lab](https://github.com/IMAMx39/bip-lab) is a Symfony 8 application that shows Bip in action:
+toasts, Turbo Streams, dialogs, confirmations, automatic errors, business exceptions, Mercure,
+Live Components, login, settings and tests. Each page shows the code being run on the left and,
+on the right, the button to try it.
 
 ```bash
 git clone https://github.com/IMAMx39/bip-lab.git && cd bip-lab
 composer install
-docker compose up -d        # hub Mercure
+docker compose up -d        # Mercure hub
 symfony serve -d
 ```
 
-Ouvrez ensuite http://127.0.0.1:8000. Il faut PHP 8.4+, Composer, la [Symfony CLI](https://symfony.com/download)
-et Docker ; le [README du lab](https://github.com/IMAMx39/bip-lab#readme) donne le détail.
+Then open http://127.0.0.1:8000. You need PHP 8.4+, Composer, the [Symfony CLI](https://symfony.com/download)
+and Docker; the [lab's README](https://github.com/IMAMx39/bip-lab#readme) has the details.
 
-## Sommaire
+## Contents
 
-- [Essayer : Bip Lab](#essayer--bip-lab)
-- [Prérequis](#prérequis)
+- [Try it: Bip Lab](#try-it-bip-lab)
+- [Requirements](#requirements)
 - [Installation](#installation)
-- [Démarrage rapide](#démarrage-rapide)
-- [Toasts](#toasts) : [flashes](#1-flashes-existants), [objet Toast](#2-lobjet-toast), [Turbo Stream](#3-depuis-une-réponse-turbo-stream), [JavaScript](#4-depuis-javascript)
-- [Alertes](#alertes)
-- [Dialogues](#dialogues)
+- [Quick start](#quick-start)
+- [Toasts](#toasts): [flashes](#1-existing-flashes), [Toast object](#2-the-toast-object), [Turbo Stream](#3-from-a-turbo-stream-response), [JavaScript](#4-from-javascript)
+- [Alerts](#alerts)
+- [Dialogs](#dialogs)
 - [Confirmations](#confirmations)
-- [Temps réel (Mercure)](#temps-réel-mercure)
+- [Real time (Mercure)](#real-time-mercure)
 - [Live Components](#live-components)
-- [Erreurs automatiques](#erreurs-automatiques)
-- [Exceptions métier](#exceptions-métier)
-- [Connexion et sécurité](#connexion-et-sécurité)
-- [Son et vibration](#son-et-vibration)
-- [Recettes](#recettes)
-- [Traduction](#traduction)
+- [Automatic errors](#automatic-errors)
+- [Business exceptions](#business-exceptions)
+- [Login and security](#login-and-security)
+- [Sound and vibration](#sound-and-vibration)
+- [Recipes](#recipes)
+- [Translation](#translation)
 - [Tests](#tests)
 - [Profiler](#profiler)
 - [Configuration](#configuration)
-- [Personnaliser l'apparence](#personnaliser-lapparence)
-- [Comment ça marche](#comment-ça-marche)
-- [Développement](#développement)
+- [Customizing the look](#customizing-the-look)
+- [How it works](#how-it-works)
+- [Development](#development)
 
-## Prérequis
+## Requirements
 
 | | Version |
 |---|---|
-| PHP | 8.2 ou plus (8.4 ou plus avec Symfony 8) |
-| Symfony | 7.4 LTS ou 8.x |
-| Symfony UX | StimulusBundle et TwigComponent 2.20 ou plus, ou 3.x |
+| PHP | 8.2 or later (8.4 or later with Symfony 8) |
+| Symfony | 7.4 LTS or 8.x |
+| Symfony UX | StimulusBundle and TwigComponent 2.20 or later, or 3.x |
 | Assets | AssetMapper |
-| Turbo | facultatif (`symfony/ux-turbo`), pour les Turbo Streams et `data-turbo-confirm` |
+| Turbo | optional (`symfony/ux-turbo`), for Turbo Streams and `data-turbo-confirm` |
 
 ## Installation
 
@@ -91,11 +93,11 @@ et Docker ; le [README du lab](https://github.com/IMAMx39/bip-lab#readme) donne 
 composer require imamx95/bip
 ```
 
-> Vous venez de la 0.1 ? Quatre comportements changent en 1.0 : voir
-> [Mettre à jour depuis 0.1](CHANGELOG.md#mettre-à-jour-depuis-01) dans le CHANGELOG.
+> Coming from 0.1? Four behaviors change in 1.0: see
+> [Upgrading from 0.1](CHANGELOG.md#mettre-à-jour-depuis-01) in the CHANGELOG.
 
-Avec **Symfony Flex**, le bundle et ses contrôleurs Stimulus sont activés automatiquement.
-Sans Flex, ajoutez-les à la main :
+With **Symfony Flex**, the bundle and its Stimulus controllers are enabled automatically.
+Without Flex, add them by hand:
 
 ```php
 // config/bundles.php
@@ -120,19 +122,19 @@ return [
 }
 ```
 
-Ensuite, placez le conteneur **une seule fois** dans `templates/base.html.twig`, juste avant `</body>` :
+Then place the container **once** in `templates/base.html.twig`, right before `</body>`:
 
 ```twig
     {{ bip_toaster() }}
 </body>
 ```
 
-C'est tout : vos `addFlash()` s'affichent désormais en toasts.
+That's it: your `addFlash()` calls are now shown as toasts.
 
-### API JavaScript
+### JavaScript API
 
-Avec Flex, le module `@imamx95/bip` est ajouté à `importmap.php`, et `import { toast } from '@imamx95/bip'`
-fonctionne directement. Sans Flex, déclarez-le à la main :
+With Flex, the `@imamx95/bip` module is added to `importmap.php`, and `import { toast } from '@imamx95/bip'`
+works right away. Without Flex, declare it by hand:
 
 ```php
 // importmap.php
@@ -144,35 +146,35 @@ return [
 ];
 ```
 
-## Démarrage rapide
+## Quick start
 
 ```php
-// Un contrôleur existant, inchangé
-$this->addFlash('success', 'Commande enregistrée');
+// An existing controller, unchanged
+$this->addFlash('success', 'Order saved');
 
 return $this->redirectToRoute('order_index');
 ```
 
-La page suivante affiche un toast vert « Commande enregistrée », qui disparaît au bout de 4 secondes.
+The next page shows a green "Order saved" toast, which disappears after 4 seconds.
 
 ## Toasts
 
-### 1. Flashes existants
+### 1. Existing flashes
 
-Aucune modification n'est nécessaire. Les types de flash sont convertis ainsi :
+No change is needed. Flash types are converted as follows:
 
-| Flash Symfony | Toast |
+| Symfony flash | Toast |
 |---|---|
-| `success` | succès (vert) |
-| `error`, `danger` | erreur (rouge) |
-| `warning` | avertissement (orange) |
-| `info`, `notice` et tout autre type | info (bleu) |
+| `success` | success (green) |
+| `error`, `danger` | error (red) |
+| `warning` | warning (orange) |
+| `info`, `notice` and any other type | info (blue) |
 
-Pour garder vos flashes affichés à l'ancienne, passez `convert_flashes: false` (voir [Configuration](#configuration)).
+To keep your flashes displayed the old way, set `convert_flashes: false` (see [Configuration](#configuration)).
 
-### 2. L'objet `Toast`
+### 2. The `Toast` object
 
-Pour une description, des boutons ou une durée précise, utilisez l'objet `Toast` avec le `ToastTrait` :
+For a description, buttons or a specific duration, use the `Toast` object with the `ToastTrait`:
 
 ```php
 use Imamx95\Bip\Controller\ToastTrait;
@@ -185,16 +187,16 @@ final class InvoiceController extends AbstractController
 {
     use ToastTrait;
 
-    #[Route('/factures/{id}/valider', name: 'invoice_validate', methods: ['POST'])]
+    #[Route('/invoices/{id}/validate', name: 'invoice_validate', methods: ['POST'])]
     public function validate(Invoice $invoice): Response
     {
         // …
 
         $this->toast(
-            Toast::success('Facture validée')
-                ->description(sprintf('Envoyée à %s', $invoice->getEmail()))
-                ->action('Ouvrir', $this->generateUrl('invoice_show', ['id' => $invoice->getId()]))
-                ->action('Télécharger le PDF', $this->generateUrl('invoice_pdf', ['id' => $invoice->getId()]))
+            Toast::success('Invoice validated')
+                ->description(sprintf('Sent to %s', $invoice->getEmail()))
+                ->action('Open', $this->generateUrl('invoice_show', ['id' => $invoice->getId()]))
+                ->action('Download PDF', $this->generateUrl('invoice_pdf', ['id' => $invoice->getId()]))
         );
 
         return $this->redirectToRoute('invoice_index');
@@ -202,24 +204,24 @@ final class InvoiceController extends AbstractController
 }
 ```
 
-`Toast` est immuable : chaque méthode renvoie une nouvelle instance.
+`Toast` is immutable: each method returns a new instance.
 
-| Méthode | Effet |
+| Method | Effect |
 |---|---|
-| `Toast::success()`, `::error()`, `::warning()`, `::info()`, `::loading()` | Crée un toast avec son titre |
-| `Toast::create(ToastType $type, string $titre)` | Idem, avec le type en paramètre |
-| `->description(?string $texte)` | Ligne secondaire sous le titre |
-| `->id(?string $id)` | Si un toast visible a le même id, il se transforme sur place |
-| `->duration(?int $ms)` | Durée d'affichage en millisecondes (`null` = jusqu'à fermeture) |
-| `->persistent()` | Reste affiché jusqu'à fermeture |
-| `->sound(?bool)`, `->vibrate(?bool)`, `->silent()` | Son et vibration de ce toast, quelle que soit la configuration (voir [Son et vibration](#son-et-vibration)) |
-| `->progress(?float $pourcentage)` | Barre de progression, de 0 à 100 (voir [Import avec progression](#import-avec-progression-messenger--mercure)) |
-| `->action(string $libellé, string $url)` | Bouton-lien ; le premier est mis en avant |
-| `->action($libellé, $url, method: 'POST', csrfTokenId: 'id')` | Bouton qui envoie un formulaire POST, avec jeton CSRF (voir [Annuler une suppression](#supprimer-puis-annuler-depuis-le-toast)) |
+| `Toast::success()`, `::error()`, `::warning()`, `::info()`, `::loading()` | Creates a toast with its title |
+| `Toast::create(ToastType $type, string $title)` | Same, with the type as a parameter |
+| `->description(?string $text)` | Secondary line below the title |
+| `->id(?string $id)` | If a visible toast has the same id, it morphs in place |
+| `->duration(?int $ms)` | Display time in milliseconds (`null` = until dismissed) |
+| `->persistent()` | Stays visible until dismissed |
+| `->sound(?bool)`, `->vibrate(?bool)`, `->silent()` | Sound and vibration for this toast, whatever the configuration (see [Sound and vibration](#sound-and-vibration)) |
+| `->progress(?float $percent)` | Progress bar, from 0 to 100 (see [Import with progress](#import-with-progress-messenger--mercure)) |
+| `->action(string $label, string $url)` | Link button; the first one is highlighted |
+| `->action($label, $url, method: 'POST', csrfTokenId: 'id')` | Button that submits a POST form, with a CSRF token (see [Undo a deletion](#delete-then-undo-from-the-toast)) |
 
-#### Depuis un service
+#### From a service
 
-Le service `Imamx95\Bip\Toast\Toaster` est injectable partout (gestionnaire de formulaire, listener, etc.) :
+The `Imamx95\Bip\Toast\Toaster` service can be injected anywhere (form handler, listener, etc.):
 
 ```php
 use Imamx95\Bip\Toast\Toast;
@@ -235,8 +237,8 @@ final class StockAlertNotifier
     {
         if ($product->getStock() < 5) {
             $this->toaster->add(
-                Toast::warning('Stock bas')
-                    ->description(sprintf('Il reste %d unités de %s.', $product->getStock(), $product->getReference()))
+                Toast::warning('Low stock')
+                    ->description(sprintf('%d units of %s left.', $product->getStock(), $product->getReference()))
                     ->persistent()
             );
         }
@@ -244,193 +246,193 @@ final class StockAlertNotifier
 }
 ```
 
-Raccourcis : `$toaster->success($titre, $description)`, `->error()`, `->warning()`, `->info()`.
+Shortcuts: `$toaster->success($title, $description)`, `->error()`, `->warning()`, `->info()`.
 
-Les toasts sont stockés en session, comme des flashes : ils survivent à une redirection et s'affichent au prochain rendu de `{{ bip_toaster() }}`.
+Toasts are stored in the session, like flashes: they survive a redirect and are shown the next time `{{ bip_toaster() }}` is rendered.
 
-### 3. Depuis une réponse Turbo Stream
+### 3. From a Turbo Stream response
 
-Pour afficher un toast **sans recharger la page** :
+To show a toast **without reloading the page**:
 
 ```php
 use Imamx95\Bip\Controller\ToastTrait;
 use Imamx95\Bip\Toast\Toast;
 
-// Dans un contrôleur qui utilise ToastTrait
-#[Route('/panier/ajouter/{id}', methods: ['POST'])]
+// In a controller that uses ToastTrait
+#[Route('/cart/add/{id}', methods: ['POST'])]
 public function addToCart(Product $product): Response
 {
     // …
 
-    return $this->toastStream(Toast::success('Ajouté au panier')->description($product->getName()));
+    return $this->toastStream(Toast::success('Added to cart')->description($product->getName()));
 }
 ```
 
-`toastStream()` accepte plusieurs toasts : `$this->toastStream($toast1, $toast2)`.
-Hors contrôleur, utilisez `$toaster->streamResponse(...)` (service `Toaster`).
+`toastStream()` accepts several toasts: `$this->toastStream($toast1, $toast2)`.
+Outside a controller, use `$toaster->streamResponse(...)` (`Toaster` service).
 
-`ToastStream::response()` (méthode statique, sans service) fonctionne aussi, mais ne traduit pas les
-messages traduisibles (voir [Traduction](#traduction)).
+`ToastStream::response()` (static method, no service) works too, but does not translate
+translatable messages (see [Translation](#translation)).
 
-Dans un template `*.stream.html.twig` qui met déjà la page à jour, ajoutez simplement :
+In a `*.stream.html.twig` template that already updates the page, simply add:
 
 ```twig
 {{ bip_toast_stream(toast) }}
 ```
 
-Voir la recette [Ajouter une ligne en Turbo Stream](#ajouter-une-ligne-sans-recharger-turbo-stream).
+See the recipe [Add a row without reloading](#add-a-row-without-reloading-turbo-stream).
 
-### 4. Depuis JavaScript
+### 4. From JavaScript
 
 ```js
 import { toast } from '@imamx95/bip';
 
-toast.success('Enregistré');
-toast.error('Synchronisation échouée', { description: "Le terminal n'a pas répondu." });
+toast.success('Saved');
+toast.error('Sync failed', { description: 'The terminal did not respond.' });
 
-// Objet complet
-toast({ type: 'warning', title: 'Stock bas', duration: null });
+// Full object
+toast({ type: 'warning', title: 'Low stock', duration: null });
 ```
 
-**Chargement puis succès** : en réutilisant le même `id`, le toast se transforme au lieu d'en empiler un second.
+**Loading, then success**: by reusing the same `id`, the toast morphs instead of stacking a second one.
 
 ```js
-toast.loading('Génération du PDF…', { id: 'pdf-42' });
+toast.loading('Generating PDF…', { id: 'pdf-42' });
 
 try {
     const url = await generatePdf(42);
-    toast.success('PDF prêt', { id: 'pdf-42', actions: [{ label: 'Ouvrir', url }] });
+    toast.success('PDF ready', { id: 'pdf-42', actions: [{ label: 'Open', url }] });
 } catch (e) {
-    toast.error('La génération a échoué', { id: 'pdf-42' });
+    toast.error('PDF generation failed', { id: 'pdf-42' });
 }
 ```
 
-![Toast transformé de « chargement » en « succès »](docs/images/chargement-succes.png)
+![Toast morphing from "loading" to "success"](docs/images/chargement-succes.png)
 
-**Avec une promesse** : `toast.promise()` fait la même chose en une ligne.
+**With a promise**: `toast.promise()` does the same in one line.
 
 ```js
 await toast.promise(generatePdf(42), {
-    loading: 'Génération du PDF…',
-    success: (url) => ({ title: 'PDF prêt', actions: [{ label: 'Ouvrir', url }] }),
-    error: (e) => ({ title: 'La génération a échoué', description: e.message }),
+    loading: 'Generating PDF…',
+    success: (url) => ({ title: 'PDF ready', actions: [{ label: 'Open', url }] }),
+    error: (e) => ({ title: 'PDF generation failed', description: e.message }),
 });
 ```
 
-- Chaque message est une chaîne, un objet (comme pour `toast()`) ou une fonction qui reçoit le résultat ou l'erreur.
-- Sans message `success` (ou `error`), le toast de chargement se ferme simplement.
-- Une `Response` de `fetch()` dont le statut n'est pas 2xx compte comme une erreur (`httpErrors: false` pour l'éviter).
-- `toast.promise()` renvoie la promesse d'origine : vous gardez son résultat et ses erreurs.
-- Options : `id` (sinon généré), `httpErrors` (`true` par défaut).
+- Each message is a string, an object (as for `toast()`) or a function that receives the result or the error.
+- Without a `success` (or `error`) message, the loading toast simply closes.
+- A `fetch()` `Response` whose status is not 2xx counts as an error (`httpErrors: false` to avoid this).
+- `toast.promise()` returns the original promise: you keep its result and its errors.
+- Options: `id` (generated otherwise), `httpErrors` (`true` by default).
 
-**Barre de progression** : `progress` (0 à 100) ajoute une barre, `toast.progress(id, valeur)` la fait avancer
-sans réafficher le toast.
+**Progress bar**: `progress` (0 to 100) adds a bar, and `toast.progress(id, value)` moves it forward
+without showing the toast again.
 
 ```js
-const id = toast.loading('Import des articles…', { progress: 0 });
+const id = toast.loading('Importing products…', { progress: 0 });
 
-for (const [index, lot] of lots.entries()) {
-    await importer(lot);
-    toast.progress(id, ((index + 1) / lots.length) * 100);
+for (const [index, batch] of batches.entries()) {
+    await importBatch(batch);
+    toast.progress(id, ((index + 1) / batches.length) * 100);
 }
 
-toast.success(`${lots.length} lots importés`, { id });
+toast.success(`${batches.length} batches imported`, { id });
 ```
 
-Renvoyer le même toast (même `id`, même titre) avec une autre valeur de `progress` ne fait aussi qu'avancer la barre :
-c'est ce qui se passe avec des mises à jour envoyées par Mercure ou en Turbo Stream.
-`toast.progress(id, null)` retire la barre ; le passage en succès ou en erreur la retire aussi.
+Sending the same toast again (same `id`, same title) with another `progress` value also just moves the bar:
+this is what happens with updates sent through Mercure or as a Turbo Stream.
+`toast.progress(id, null)` removes the bar; switching to success or error removes it too.
 
-**Action côté client** :
+**Client-side action**:
 
 ```js
-toast.info('3 lignes supprimées', {
-    actions: [{ label: 'Annuler', onClick: () => restoreLines() }],
+toast.info('3 rows deleted', {
+    actions: [{ label: 'Undo', onClick: () => restoreRows() }],
 });
 ```
 
-**Fermer** : `toast.dismiss(id)` ferme un toast ; `toast.clear()` les ferme tous.
+**Dismiss**: `toast.dismiss(id)` closes a toast; `toast.clear()` closes them all.
 
-**Sans import**, depuis n'importe quel script (y compris un script tiers) :
+**Without an import**, from any script (including a third-party script):
 
 ```js
 window.dispatchEvent(new CustomEvent('bip:toast', {
-    detail: { type: 'error', title: 'Échec de connexion' },
+    detail: { type: 'error', title: 'Connection failed' },
 }));
 ```
 
-| Option JS | Type | Description |
+| JS option | Type | Description |
 |---|---|---|
-| `type` | `success`, `error`, `warning`, `info`, `loading` | Type du toast (`info` par défaut) |
-| `title` | `string` | Titre (obligatoire) |
-| `description` | `string` | Ligne secondaire |
-| `id` | `string` | Même id qu'un toast visible = transformation sur place |
-| `duration` | `number` ou `null` | Millisecondes ; `null` = jusqu'à fermeture |
-| `actions` | `{ label, url?, method?, token?, onClick? }[]` | Boutons ; le premier est mis en avant. `method: 'POST'` envoie un formulaire, avec `token` dans le champ `_token` |
-| `progress` | `number` ou `null` | Barre de progression, de 0 à 100 |
-| `sound`, `vibrate` | `boolean` | Force (`true`) ou coupe (`false`) le son ou la vibration de ce toast |
+| `type` | `success`, `error`, `warning`, `info`, `loading` | Toast type (`info` by default) |
+| `title` | `string` | Title (required) |
+| `description` | `string` | Secondary line |
+| `id` | `string` | Same id as a visible toast = in-place morphing |
+| `duration` | `number` or `null` | Milliseconds; `null` = until dismissed |
+| `actions` | `{ label, url?, method?, token?, onClick? }[]` | Buttons; the first one is highlighted. `method: 'POST'` submits a form, with `token` in the `_token` field |
+| `progress` | `number` or `null` | Progress bar, from 0 to 100 |
+| `sound`, `vibrate` | `boolean` | Forces (`true`) or mutes (`false`) the sound or vibration of this toast |
 
-Les toasts se mettent en pause au survol, au focus clavier, et tant que l'onglet est en arrière-plan :
-un toast arrivé pendant que l'utilisateur est sur un autre onglet (fin d'export via Mercure…) l'attend.
+Toasts pause on hover, on keyboard focus, and while the tab is in the background:
+a toast that arrives while the user is on another tab (export finished via Mercure…) waits for them.
 
-## Alertes
+## Alerts
 
-Messages intégrés à la page, rendus par un composant Twig, sans JavaScript (sauf pour l'option `dismissible`) :
+Messages embedded in the page, rendered by a Twig component, with no JavaScript (except for the `dismissible` option):
 
 ```twig
-<twig:Bip:Alert type="warning" title="Client au-dessus de son encours">
-    Encours autorisé 15 000 € · actuel 17 420 €.
+<twig:Bip:Alert type="warning" title="Customer over their credit limit">
+    Credit limit $15,000 · current $17,420.
 </twig:Bip:Alert>
 
-<twig:Bip:Alert type="success" compact>Enregistré automatiquement à 15:42</twig:Bip:Alert>
+<twig:Bip:Alert type="success" compact>Saved automatically at 3:42 PM</twig:Bip:Alert>
 
 <twig:Bip:Alert type="info" dismissible>
-    Mode brouillon : le client ne voit pas encore ce devis.
+    Draft mode: the customer cannot see this quote yet.
 </twig:Bip:Alert>
 
-<twig:Bip:Alert type="error" title="Paiement refusé" class="mb-4" data-testid="payment-error">
-    La banque a rejeté la transaction. <a href="{{ path('checkout') }}">Réessayer</a>
+<twig:Bip:Alert type="error" title="Payment declined" class="mb-4" data-testid="payment-error">
+    The bank rejected the transaction. <a href="{{ path('checkout') }}">Try again</a>
 </twig:Bip:Alert>
 ```
 
-| Prop | Valeurs | Défaut |
+| Prop | Values | Default |
 |---|---|---|
 | `type` | `success`, `error`, `warning`, `info` | `info` |
-| `title` | texte | aucun |
-| `compact` | booléen | `false` |
-| `dismissible` | booléen (bouton de fermeture) | `false` |
+| `title` | text | none |
+| `compact` | boolean | `false` |
+| `dismissible` | boolean (close button) | `false` |
 
-Les autres attributs (`class`, `id`, `data-*`…) sont transmis à l'élément racine.
-Les alertes `error` et `warning` reçoivent `role="alert"`, les autres `role="status"`.
+Other attributes (`class`, `id`, `data-*`…) are passed to the root element.
+`error` and `warning` alerts get `role="alert"`, the others `role="status"`.
 
-## Dialogues
+## Dialogs
 
 ```twig
-<button type="button" class="bip-button" data-bip-open="new-contact">Nouveau contact</button>
+<button type="button" class="bip-button" data-bip-open="new-contact">New contact</button>
 
-<twig:Bip:Dialog id="new-contact" title="Nouveau contact">
-    <p class="bip-dialog__text">Le contact sera ajouté à votre carnet partagé.</p>
+<twig:Bip:Dialog id="new-contact" title="New contact">
+    <p class="bip-dialog__text">The contact will be added to your shared address book.</p>
 
     <twig:block name="footer">
-        <button type="button" class="bip-button" data-bip-dismiss>Annuler</button>
-        <button type="button" class="bip-button bip-button--primary" data-bip-dismiss="save">Créer</button>
+        <button type="button" class="bip-button" data-bip-dismiss>Cancel</button>
+        <button type="button" class="bip-button bip-button--primary" data-bip-dismiss="save">Create</button>
     </twig:block>
 </twig:Bip:Dialog>
 ```
 
-- Tout élément `data-bip-open="<id>"` ouvre le dialogue, avec une animation qui part du bouton.
-- Tout élément `data-bip-dismiss` le ferme. Sa valeur éventuelle est transmise dans l'événement `bip:dialog:close` (`event.detail.returnValue`).
-- Échap et clic sur le fond ferment aussi le dialogue ; le focus reste piégé à l'intérieur.
+- Any `data-bip-open="<id>"` element opens the dialog, with an animation that starts from the button.
+- Any `data-bip-dismiss` element closes it. Its value, if any, is passed in the `bip:dialog:close` event (`event.detail.returnValue`).
+- Escape and a click on the backdrop also close the dialog; focus stays trapped inside.
 
-| Prop | Valeurs | Défaut |
+| Prop | Values | Default |
 |---|---|---|
-| `id` | identifiant unique (**obligatoire**) | |
-| `title` | texte | aucun |
+| `id` | unique identifier (**required**) | |
+| `title` | text | none |
 | `size` | `md`, `lg` | `md` |
-| `open` | booléen : ouvert dès le chargement | `false` |
-| `closable` | booléen : bouton × dans l'en-tête | `true` |
+| `open` | boolean: open on page load | `false` |
+| `closable` | boolean: × button in the header | `true` |
 
-Réagir à la fermeture :
+Reacting to the close:
 
 ```js
 document.getElementById('new-contact').addEventListener('bip:dialog:close', (event) => {
@@ -440,145 +442,145 @@ document.getElementById('new-contact').addEventListener('bip:dialog:close', (eve
 });
 ```
 
-Événements émis sur le `<dialog>` : `bip:dialog:open` et `bip:dialog:close`.
+Events dispatched on the `<dialog>`: `bip:dialog:open` and `bip:dialog:close`.
 
-Classes de bouton fournies : `bip-button`, `bip-button--primary`, `bip-button--danger`.
+Provided button classes: `bip-button`, `bip-button--primary`, `bip-button--danger`.
 
 ## Confirmations
 
-![Confirmation destructive en thème sombre](docs/images/confirm-sombre.png)
+![Destructive confirmation in the dark theme](docs/images/confirm-sombre.png)
 
-### Attributs `data-bip-confirm`
+### `data-bip-confirm` attributes
 
-Sur un formulaire, un bouton d'envoi, un lien ou tout élément cliquable, **avec ou sans Turbo** :
+On a form, a submit button, a link or any clickable element, **with or without Turbo**:
 
 ```twig
 <form method="post" action="{{ path('client_delete', {id: client.id}) }}"
-      data-bip-confirm="Supprimer le client ?"
-      data-bip-confirm-message="Ses devis et contacts seront supprimés."
-      data-bip-confirm-label="Supprimer"
+      data-bip-confirm="Delete this client?"
+      data-bip-confirm-message="Their quotes and contacts will be deleted."
+      data-bip-confirm-label="Delete"
       data-bip-confirm-danger>
     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ client.id) }}">
-    <button class="bip-button bip-button--danger">Supprimer</button>
+    <button class="bip-button bip-button--danger">Delete</button>
 </form>
 ```
 
-| Attribut | Effet | Défaut |
+| Attribute | Effect | Default |
 |---|---|---|
-| `data-bip-confirm` | Titre du dialogue | libellé traduit : `Confirmer ?` en français |
-| `data-bip-confirm-message` | Texte sous le titre | aucun |
-| `data-bip-confirm-label` | Libellé du bouton de confirmation | libellé traduit : `Confirmer` en français |
-| `data-bip-confirm-cancel-label` | Libellé du bouton d'annulation | libellé traduit : `Annuler` en français |
-| `data-bip-confirm-danger` | Bouton de confirmation en rouge (`="false"` pour le désactiver) | absent |
+| `data-bip-confirm` | Dialog title | translated label: `Confirm?` in English |
+| `data-bip-confirm-message` | Text below the title | none |
+| `data-bip-confirm-label` | Confirm button label | translated label: `Confirm` in English |
+| `data-bip-confirm-cancel-label` | Cancel button label | translated label: `Cancel` in English |
+| `data-bip-confirm-danger` | Red confirm button (`="false"` to turn it off) | absent |
 
-- Sur un bouton d'envoi, seul ce bouton demande confirmation ; son `name` / `value` est bien envoyé.
-- La touche Entrée et `form.requestSubmit()` sont aussi interceptés.
-- Les éléments ajoutés après le chargement (Turbo Stream, Live Component, JavaScript) sont pris en charge.
-- Il suffit que `{{ bip_toaster() }}` soit sur la page.
-- Avec Turbo, utilisez `data-bip-confirm` **ou** `data-turbo-confirm` sur un même élément, pas les deux.
+- On a submit button, only that button asks for confirmation; its `name` / `value` is still sent.
+- The Enter key and `form.requestSubmit()` are intercepted too.
+- Elements added after page load (Turbo Stream, Live Component, JavaScript) are supported.
+- All you need is `{{ bip_toaster() }}` on the page.
+- With Turbo, use `data-bip-confirm` **or** `data-turbo-confirm` on a given element, not both.
 
-### Contrôleur Stimulus
+### Stimulus controller
 
-Le contrôleur `imamx95/bip/confirm` fait la même chose. Il reste disponible, mais les attributs ci-dessus sont plus simples :
+The `imamx95/bip/confirm` controller does the same thing. It is still available, but the attributes above are simpler:
 
 ```twig
 <form method="post" action="…"
       {{ stimulus_controller('imamx95/bip/confirm', {
-          title: 'Supprimer le client ?',
-          message: 'Ses devis et contacts seront supprimés.',
-          confirmLabel: 'Supprimer',
+          title: 'Delete this client?',
+          message: 'Their quotes and contacts will be deleted.',
+          confirmLabel: 'Delete',
           danger: true,
       }) }}>
 ```
 
-Valeurs : `title`, `message`, `confirmLabel`, `cancelLabel`, `danger`, avec les mêmes défauts que les attributs.
+Values: `title`, `message`, `confirmLabel`, `cancelLabel`, `danger`, with the same defaults as the attributes.
 
-### Avec Turbo : `data-turbo-confirm`
+### With Turbo: `data-turbo-confirm`
 
-Si Turbo est présent, `data-turbo-confirm` utilise automatiquement le dialogue Bip au lieu du `confirm()` du navigateur
-(désactivable avec `turbo_confirm: false`) :
+When Turbo is present, `data-turbo-confirm` automatically uses the Bip dialog instead of the browser's `confirm()`
+(can be turned off with `turbo_confirm: false`):
 
 ```twig
 <form method="post" action="{{ path('quote_delete', {id: quote.id}) }}"
-      data-turbo-confirm="Supprimer ce devis ?"
-      data-turbo-confirm-message="Cette action est irréversible."
-      data-turbo-confirm-label="Supprimer"
+      data-turbo-confirm="Delete this quote?"
+      data-turbo-confirm-message="This cannot be undone."
+      data-turbo-confirm-label="Delete"
       data-turbo-confirm-danger>
-    <button class="bip-button">Supprimer</button>
+    <button class="bip-button">Delete</button>
 </form>
 ```
 
-| Attribut | Effet |
+| Attribute | Effect |
 |---|---|
-| `data-turbo-confirm` | Titre du dialogue |
-| `data-turbo-confirm-message` | Texte sous le titre |
-| `data-turbo-confirm-label` | Libellé du bouton de confirmation |
-| `data-turbo-confirm-danger` | Bouton de confirmation en rouge |
+| `data-turbo-confirm` | Dialog title |
+| `data-turbo-confirm-message` | Text below the title |
+| `data-turbo-confirm-label` | Confirm button label |
+| `data-turbo-confirm-danger` | Red confirm button |
 
-### En JavaScript
+### In JavaScript
 
 ```js
 import { confirm, toast } from '@imamx95/bip';
 
 const ok = await confirm({
-    title: 'Valider la facture ?',
-    message: 'Elle ne pourra plus être modifiée.',
-    confirmLabel: 'Valider',
+    title: 'Validate this invoice?',
+    message: 'It can no longer be edited afterwards.',
+    confirmLabel: 'Validate',
 });
 
 if (ok) {
     await validateInvoice();
-    toast.success('Facture validée');
+    toast.success('Invoice validated');
 }
 ```
 
-`confirm()` accepte aussi `cancelLabel`, `danger` et `trigger` (l'élément d'où part l'animation).
+`confirm()` also accepts `cancelLabel`, `danger` and `trigger` (the element the animation starts from).
 
-### Saisir une valeur : `prompt()`
+### Asking for a value: `prompt()`
 
-Remplace `window.prompt()` : renvoie la valeur saisie, ou `null` si l'utilisateur annule.
+Replaces `window.prompt()`: returns the entered value, or `null` if the user cancels.
 
 ```js
 import { prompt, toast } from '@imamx95/bip';
 
-const motif = await prompt({
-    title: 'Refuser le devis',
-    label: 'Motif du refus',
+const reason = await prompt({
+    title: 'Decline the quote',
+    label: 'Reason for declining',
     required: true,
     multiline: true,
 });
 
-if (motif !== null) {
-    await refuserDevis(42, motif);
-    toast.info('Devis refusé');
+if (reason !== null) {
+    await declineQuote(42, reason);
+    toast.info('Quote declined');
 }
 ```
 
 | Option | Description |
 |---|---|
-| `title`, `message` | Titre et texte du dialogue |
-| `label`, `placeholder`, `value` | Libellé, texte indicatif et valeur initiale du champ |
-| `type` | `text` (par défaut), `email`, `number`, `password`, `search`, `tel`, `url`, `date` |
-| `multiline` | Zone de texte sur plusieurs lignes ; Ctrl + Entrée (⌘ + Entrée) valide |
-| `required`, `maxLength` | Champ obligatoire, longueur maximale |
-| `validate` | `(valeur) => message d'erreur` ; ne rien renvoyer si la valeur convient |
-| `confirmLabel`, `cancelLabel`, `trigger` | Comme pour `confirm()` |
+| `title`, `message` | Dialog title and text |
+| `label`, `placeholder`, `value` | Field label, placeholder and initial value |
+| `type` | `text` (default), `email`, `number`, `password`, `search`, `tel`, `url`, `date` |
+| `multiline` | Multi-line text area; Ctrl + Enter (⌘ + Enter) submits |
+| `required`, `maxLength` | Required field, maximum length |
+| `validate` | `(value) => error message`; return nothing if the value is fine |
+| `confirmLabel`, `cancelLabel`, `trigger` | Same as for `confirm()` |
 
-Les erreurs s'affichent sous le champ, sans fermer le dialogue :
+Errors are shown below the field, without closing the dialog:
 
 ```js
-const quantite = await prompt({
-    title: 'Quantité à commander',
+const quantity = await prompt({
+    title: 'Quantity to order',
     type: 'number',
     value: '1',
-    validate: (v) => (Number(v) > 0 ? null : 'La quantité doit être positive.'),
+    validate: (v) => (Number(v) > 0 ? null : 'The quantity must be positive.'),
 });
 ```
 
-## Temps réel (Mercure)
+## Real time (Mercure)
 
-Afficher un toast chez un utilisateur **sans qu'il ait fait de requête** : à la fin d'un export lancé
-dans un worker Messenger, d'un import, d'une synchronisation de terminaux…
+Show a toast to a user **who did not make any request**: when an export started in a Messenger
+worker finishes, after an import, a terminal sync…
 
 ```bash
 composer require symfony/mercure-bundle
@@ -612,77 +614,77 @@ final class ExportClientsHandler
 
         $this->toasts->push(
             $user,
-            Toast::success('Export prêt')->id('export-'.$message->exportId)->action('Télécharger', $url),
-            locale: $user->getLocale(), // pas de requête dans un worker : langue des messages traduisibles
+            Toast::success('Export ready')->id('export-'.$message->exportId)->action('Download', $url),
+            locale: $user->getLocale(), // no request in a worker: language of translatable messages
         );
     }
 }
 ```
 
-Dans le contrôleur qui lance la tâche, un toast de chargement avec **le même id** se transforme
-en succès à l'arrivée du message :
+In the controller that starts the task, a loading toast with **the same id** morphs
+into a success toast when the message arrives:
 
 ```php
-$this->toast(Toast::loading('Export en cours…')->id('export-'.$exportId));
+$this->toast(Toast::loading('Exporting…')->id('export-'.$exportId));
 $bus->dispatch(new ExportClients($exportId, $user->getId()));
 ```
 
-Fonctionnement :
+How it works:
 
-- `{{ bip_toaster() }}` abonne automatiquement l'utilisateur connecté à **son topic privé**
-  (`bip/toasts/{user}`, `{user}` étant son identifiant) et prépare le cookie d'autorisation Mercure.
-  Personne d'autre ne peut lire ses toasts.
-- La connexion survit aux navigations Turbo et suit l'utilisateur sans rechargement de page :
-  elle s'ouvre à la connexion, change de topic avec `switch_user` et se ferme à la déconnexion.
-- `push()` accepte un `Toast` ou une liste, et un utilisateur (`UserInterface`) ou son identifiant.
+- `{{ bip_toaster() }}` automatically subscribes the logged-in user to **their private topic**
+  (`bip/toasts/{user}`, `{user}` being their identifier) and sets up the Mercure authorization cookie.
+  Nobody else can read their toasts.
+- The connection survives Turbo navigations and follows the user without a page reload:
+  it opens on login, switches topic with `switch_user` and closes on logout.
+- `push()` accepts a `Toast` or a list, and a user (`UserInterface`) or their identifier.
 
-À savoir :
+Good to know:
 
-- Le hub Mercure doit être sur le même domaine que l'application (par exemple `app.exemple.fr` et `mercure.exemple.fr`) :
-  c'est une condition du cookie d'autorisation.
-- Les actions POST avec jeton CSRF ne sont pas possibles dans `push()` (pas de session dans un worker) :
-  utilisez une action GET.
-- Un utilisateur sans page ouverte ne reçoit rien : Mercure ne garde pas les messages.
-- Les hubs Mercure 1.x (protocole 1.0) et 0.x sont pris en charge : Bip s'abonne avec `match=` ou `topic=`
-  selon le `protocol_version` du hub dans `mercure.yaml` (1.0 par défaut depuis symfony/mercure-bundle 0.7).
+- The Mercure hub must be on the same domain as the application (for example `app.example.com` and `mercure.example.com`):
+  this is a requirement of the authorization cookie.
+- POST actions with a CSRF token are not possible in `push()` (no session in a worker):
+  use a GET action.
+- A user with no open page receives nothing: Mercure does not keep messages.
+- Mercure 1.x (protocol 1.0) and 0.x hubs are supported: Bip subscribes with `match=` or `topic=`
+  depending on the hub's `protocol_version` in `mercure.yaml` (1.0 by default since symfony/mercure-bundle 0.7).
 
 ```yaml
 bip:
     mercure:
         enabled: true
-        topic: 'bip/toasts/{user}'   # doit contenir {user}
-        hub: null                    # nom du hub Mercure ; null = hub par défaut
+        topic: 'bip/toasts/{user}'   # must contain {user}
+        hub: null                    # Mercure hub name; null = default hub
 ```
 
-### Essayer depuis la console (`bip:toast`)
+### Try it from the console (`bip:toast`)
 
-Pour vérifier la configuration Mercure sans écrire de code, ouvrez une page de l'application en étant connecté,
-puis envoyez-vous un toast :
+To check your Mercure setup without writing any code, open a page of the application while logged in,
+then send yourself a toast:
 
 ```bash
-bin/console bip:toast imam@exemple.fr "Export prêt" --type=success
-bin/console bip:toast imam@exemple.fr "Import des articles…" --type=loading --id=import --progress=40
-bin/console bip:toast imam@exemple.fr "Facture validée" -d "Envoyée au client" -a "Ouvrir=/factures/118"
+bin/console bip:toast imam@example.com "Export ready" --type=success
+bin/console bip:toast imam@example.com "Importing products…" --type=loading --id=import --progress=40
+bin/console bip:toast imam@example.com "Invoice validated" -d "Sent to the customer" -a "Open=/invoices/118"
 ```
 
-| Option | Rôle |
+| Option | Purpose |
 |---|---|
-| `--type`, `-t` | `success`, `error`, `warning`, `info` (défaut) ou `loading` |
-| `--description`, `-d` | texte sous le titre |
-| `--id` | un toast déjà affiché avec cet id est remplacé (relancez avec `--progress=80`, puis `--type=success`) |
-| `--duration` | durée en millisecondes ; `--persistent` : jusqu'à fermeture |
-| `--progress` | barre de progression, de 0 à 100 |
-| `--action`, `-a` | bouton `"Libellé=/url"`, répétable |
-| `--locale`, `-l` | langue des libellés traduits |
+| `--type`, `-t` | `success`, `error`, `warning`, `info` (default) or `loading` |
+| `--description`, `-d` | text below the title |
+| `--id` | a toast already shown with this id is replaced (run again with `--progress=80`, then `--type=success`) |
+| `--duration` | duration in milliseconds; `--persistent`: until dismissed |
+| `--progress` | progress bar, from 0 to 100 |
+| `--action`, `-a` | `"Label=/url"` button, repeatable |
+| `--locale`, `-l` | language of translated labels |
 
-La commande indique le topic utilisé ; si le toast n'apparaît pas, comparez-le à celui auquel la page
-s'abonne (clé `mercure.topic` des options du conteneur `#bip-toaster`, dans le code source de la page).
+The command prints the topic it uses; if the toast does not show up, compare it with the one the page
+subscribes to (`mercure.topic` key in the options of the `#bip-toaster` container, in the page source).
 
-### Toast automatique de fin de tâche (`ToastStamp`)
+### Automatic "task done" toast (`ToastStamp`)
 
-Plutôt que d'appeler `push()` dans chaque handler, joignez un `ToastStamp` au message : Bip affiche
-le toast de succès quand le message a été traité, ou celui d'échec quand le traitement a définitivement échoué.
-Le handler ne change pas.
+Instead of calling `push()` in every handler, attach a `ToastStamp` to the message: Bip shows
+the success toast once the message has been handled, or the failure toast once handling has definitively failed.
+The handler does not change.
 
 ```php
 use Imamx95\Bip\Messenger\ToastStamp;
@@ -690,34 +692,34 @@ use Imamx95\Bip\Toast\Toast;
 
 $stamp = new ToastStamp(
     $this->getUser(),
-    success: Toast::success('Export prêt')->action('Télécharger', $this->generateUrl('export_download', ['id' => $id])),
-    failure: Toast::error('L\'export a échoué'),
+    success: Toast::success('Export ready')->action('Download', $this->generateUrl('export_download', ['id' => $id])),
+    failure: Toast::error('The export failed'),
     locale: $request->getLocale(),
 );
 
-$this->toast(Toast::loading('Export en cours…')->id($stamp->getId()));
+$this->toast(Toast::loading('Exporting…')->id($stamp->getId()));
 $bus->dispatch(new ExportClients($id), [$stamp]);
 ```
 
-Le toast de chargement se transforme en succès ou en erreur, sur la page où se trouve l'utilisateur.
+The loading toast morphs into success or error, on whatever page the user is on.
 
 | Argument | Description |
 |---|---|
-| `$user` | Utilisateur (`UserInterface`) ou son identifiant ; seul l'identifiant voyage avec le message |
-| `success`, `failure` | Toasts à afficher ; au moins l'un des deux |
-| `id` | Id commun aux toasts qui n'en ont pas (généré sinon, lisible avec `getId()`) |
-| `locale` | Langue des messages traduisibles, le worker n'ayant pas de requête |
+| `$user` | User (`UserInterface`) or their identifier; only the identifier travels with the message |
+| `success`, `failure` | Toasts to show; at least one of the two |
+| `id` | Shared id for toasts that have none (generated otherwise, readable with `getId()`) |
+| `locale` | Language of translatable messages, since the worker has no request |
 
-- Le middleware est ajouté à tous vos bus, sans configuration. Il faut `bip.mercure` (voir ci-dessus) et symfony/messenger.
-- Worker : l'échec n'est affiché qu'à l'abandon, quand Messenger ne fera plus de nouvelle tentative.
-- Transport `sync://` ou message traité sans transport : le toast part aussitôt, une seule fois.
-- Une erreur de Mercure ne fait jamais échouer le message : elle est seulement journalisée.
-- Le stamp est sérialisé avec le message : il fonctionne avec le sérialiseur par défaut de Messenger (PHP).
-  Avec un sérialiseur JSON, les toasts ne peuvent pas être transportés.
+- The middleware is added to all your buses, with no configuration. It requires `bip.mercure` (see above) and symfony/messenger.
+- Worker: failure is only shown when the message is given up, once Messenger will not retry anymore.
+- `sync://` transport or message handled without a transport: the toast is sent immediately, once.
+- A Mercure error never makes the message fail: it is only logged.
+- The stamp is serialized with the message: it works with Messenger's default (PHP) serializer.
+  With a JSON serializer, toasts cannot be transported.
 
 ## Live Components
 
-Depuis une `#[LiveAction]`, avec `LiveToastTrait` :
+From a `#[LiveAction]`, with `LiveToastTrait`:
 
 ```php
 use Imamx95\Bip\LiveComponent\LiveToastTrait;
@@ -736,38 +738,38 @@ final class QuoteLines
     public function save(): void
     {
         // …
-        $this->toast(Toast::success('Devis enregistré'));
+        $this->toast(Toast::success('Quote saved'));
     }
 }
 ```
 
-Le toast arrive avec la réponse du composant, sans rechargement ni JavaScript.
+The toast arrives with the component's response, with no reload and no JavaScript.
 
-## Erreurs automatiques
+## Automatic errors
 
-Sans rien coder, Bip affiche un toast quand une requête Turbo échoue :
+Without writing any code, Bip shows a toast when a Turbo request fails:
 
 | Situation | Toast |
 |---|---|
-| Réponse 5xx à un formulaire ou une frame Turbo | « Une erreur est survenue. Réessayez. » |
-| Requête impossible (serveur injoignable) | « Connexion au serveur impossible. » |
-| Réponse 401 | « Votre session a expiré. », avec un bouton « Se reconnecter » si `login_route` est défini |
-| Réponse 403 | « Vous n'avez pas l'autorisation de faire cela. » |
-| Passage hors ligne, puis retour | « Vous êtes hors ligne. », puis « Connexion rétablie. » |
+| 5xx response to a Turbo form or frame | "Something went wrong. Please try again." |
+| Request impossible (server unreachable) | "Unable to reach the server." |
+| 401 response | "Your session has expired.", with a "Log in again" button if `login_route` is set |
+| 403 response | "You are not allowed to do this." |
+| Going offline, then back | "You are offline.", then "Back online." |
 
-Les navigations de page (Turbo Drive) affichent déjà leur page d'erreur : elles sont ignorées pour les erreurs HTTP,
-comme les préchargements de liens. Les erreurs de validation (422) ne déclenchent rien.
+Page navigations (Turbo Drive) already show their own error page: they are ignored for HTTP errors,
+as are link prefetches. Validation errors (422) trigger nothing.
 
-Pour un formulaire ou une frame, Turbo remplacerait la page par la page d'erreur renvoyée par Symfony, et le toast
-disparaîtrait avec elle. Bip garde donc la page : l'utilisateur voit le toast et retrouve ses saisies.
-En mode debug, une erreur 5xx affiche quand même la page d'exception de Symfony, pour que vous voyiez l'erreur.
-Réglez ce comportement avec `keep_page` :
+For a form or a frame, Turbo would replace the page with the error page returned by Symfony, and the toast
+would disappear with it. So Bip keeps the page: the user sees the toast and keeps what they typed.
+In debug mode, a 5xx error still shows the Symfony exception page, so that you see the error.
+Adjust this behavior with `keep_page`:
 
-| `keep_page` | 401 et 403 | 5xx |
+| `keep_page` | 401 and 403 | 5xx |
 |---|---|---|
-| `null` (défaut) | page gardée, toast | page gardée, toast ; page d'exception en mode debug |
-| `true` | page gardée, toast | page gardée, toast, même en mode debug |
-| `false` | page d'erreur de Turbo, toast perdu | page d'erreur de Turbo, toast perdu |
+| `null` (default) | page kept, toast | page kept, toast; exception page in debug mode |
+| `true` | page kept, toast | page kept, toast, even in debug mode |
+| `false` | Turbo error page, toast lost | Turbo error page, toast lost |
 
 ```yaml
 bip:
@@ -776,77 +778,77 @@ bip:
         network: true
         forbidden: true
         session_expired: true
-        login_route: app_login   # null par défaut : pas de bouton « Se reconnecter »
+        login_route: app_login   # null by default: no "Log in again" button
         offline: true
-        keep_page: null          # voir le tableau ci-dessus
+        keep_page: null          # see the table above
 ```
 
-`auto_errors: false` désactive le tout. Les textes sont dans le domaine de traduction `bip`
-(clés `bip.error.*`, `bip.offline`, `bip.online`).
+`auto_errors: false` turns it all off. The texts are in the `bip` translation domain
+(`bip.error.*`, `bip.offline`, `bip.online` keys).
 
-## Exceptions métier
+## Business exceptions
 
-Une règle métier refusée (« stock insuffisant », « commande déjà expédiée ») n'a pas à afficher une page d'erreur 500 :
-Bip peut la transformer en toast, sans `try`/`catch` dans les contrôleurs.
+A rejected business rule ("insufficient stock", "order already shipped") does not have to show a 500 error page:
+Bip can turn it into a toast, without `try`/`catch` in your controllers.
 
-Listez les exceptions dans la configuration ; votre domaine ne dépend pas de Bip :
+List the exceptions in the configuration; your domain does not depend on Bip:
 
 ```yaml
 # config/packages/bip.yaml
 bip:
     exceptions:
-        App\Domain\Stock\StockInsuffisant: warning      # titre : le message de l'exception
-        App\Domain\Commande\CommandeVerrouillee:
-            type: error                                 # error (défaut), warning ou info
-            title: commande.verrouillee                 # null (défaut) : le message de l'exception
-            translation_domain: messages                # null (défaut) : pas de traduction
+        App\Domain\Stock\InsufficientStock: warning      # title: the exception message
+        App\Domain\Order\OrderLocked:
+            type: error                                 # error (default), warning or info
+            title: order.locked                         # null (default): the exception message
+            translation_domain: messages                # null (default): no translation
 ```
 
-Ou implémentez `ToastableException` pour choisir le toast vous-même :
+Or implement `ToastableException` to build the toast yourself:
 
 ```php
 use Imamx95\Bip\Exception\ToastableException;
 use Imamx95\Bip\Toast\Toast;
 
-final class CommandeVerrouillee extends \DomainException implements ToastableException
+final class OrderLocked extends \DomainException implements ToastableException
 {
     public function toToast(): Toast
     {
-        return Toast::error('Commande verrouillée')->description('Elle a déjà été expédiée.');
+        return Toast::error('Order locked')->description('It has already been shipped.');
     }
 }
 ```
 
-Le contrôleur lève l'exception, simplement :
+The controller simply throws the exception:
 
 ```php
-#[Route('/commandes/{id}/valider', methods: ['POST'])]
-public function valider(Commande $commande): Response
+#[Route('/orders/{id}/validate', methods: ['POST'])]
+public function validate(Order $order): Response
 {
-    $commande->valider(); // peut lever StockInsuffisant
+    $order->validate(); // may throw InsufficientStock
 
-    return $this->redirectToRoute('commande_show', ['id' => $commande->getId()]);
+    return $this->redirectToRoute('order_show', ['id' => $order->getId()]);
 }
 ```
 
-| Requête | Réponse |
+| Request | Response |
 |---|---|
-| Formulaire Turbo (la requête accepte Turbo Stream) | toast en Turbo Stream, statut 422 : la page et les saisies restent en place |
-| Autre requête HTML (formulaire sans Turbo, lien) | toast en session et redirection 303 vers la page précédente |
+| Turbo form (the request accepts Turbo Stream) | Turbo Stream toast, status 422: the page and the user's input stay in place |
+| Other HTML request (form without Turbo, link) | toast in the session and 303 redirect to the previous page |
 
-Les exceptions sont cherchées dans l'ordre de la configuration, avec `instanceof` : une interface ou une classe parente
-couvre toutes ses exceptions. Une exception enveloppée est trouvée aussi (`getPrevious()`), par exemple
-dans le `HandlerFailedException` d'un bus Messenger synchrone.
+Exceptions are matched in configuration order, with `instanceof`: an interface or a parent class
+covers all its exceptions. A wrapped exception is found too (`getPrevious()`), for example
+inside the `HandlerFailedException` of a synchronous Messenger bus.
 
-Symfony garde son comportement habituel (page d'erreur, réponse JSON…) pour les autres exceptions, les requêtes JSON
-et Live Components, les sous-requêtes, et quand la page précédente est inconnue ou sur un autre site.
-Une exception affichée en toast est journalisée au niveau `info` et non comme une erreur.
-Sans message ni `title`, le toast dit « Cette action n'a pas pu aboutir. » (clé `bip.error.action_failed`).
+Symfony keeps its usual behavior (error page, JSON response…) for other exceptions, JSON
+and Live Component requests, sub-requests, and when the previous page is unknown or on another site.
+An exception shown as a toast is logged at `info` level, not as an error.
+With no message and no `title`, the toast says "This action could not be completed." (`bip.error.action_failed` key).
 
-## Connexion et sécurité
+## Login and security
 
-Avec SecurityBundle, Bip peut afficher les toasts de connexion sans une ligne de code dans vos contrôleurs.
-C'est désactivé par défaut :
+With SecurityBundle, Bip can show login toasts without a single line of code in your controllers.
+It is disabled by default:
 
 ```yaml
 # config/packages/bip.yaml
@@ -856,48 +858,48 @@ bip:
 
 | Situation | Toast |
 |---|---|
-| Connexion réussie | ✅ « Bienvenue, imam@exemple.fr » |
-| Déconnexion | ℹ️ « Vous êtes déconnecté. » |
-| Page protégée sans être connecté (redirection vers la connexion) | ⚠️ « Connectez-vous pour accéder à cette page. » |
-| Prise de contrôle d'un compte (`switch_user`) | ⚠️ « Vous agissez en tant que Paul Martin », avec un bouton **Quitter**, sur chaque page |
-| Fin de la prise de contrôle | ℹ️ « Vous êtes de retour sur votre compte. » |
+| Successful login | ✅ "Welcome, imam@example.com" |
+| Logout | ℹ️ "You have been logged out." |
+| Protected page while logged out (redirect to login) | ⚠️ "Log in to access this page." |
+| Impersonating an account (`switch_user`) | ⚠️ "You are acting as Paul Martin", with an **Exit** button, on every page |
+| End of impersonation | ℹ️ "You are back on your account." |
 
-Le rappel de prise de contrôle reste affiché jusqu'à ce qu'on le ferme, et revient à chaque page tant que
-le compte est pris en main : le support ne peut pas oublier qu'il agit pour un client.
+The impersonation reminder stays until it is dismissed, and comes back on every page as long as
+the account is impersonated: support staff cannot forget they are acting on behalf of a customer.
 
 ```yaml
 bip:
     security:
-        firewalls: [main]        # pare-feux concernés ; vide = tous
+        firewalls: [main]        # firewalls concerned; empty = all
         login: true
         logout: true
         login_required: true
         switch_user: true
-        user_name: firstName     # « Bienvenue, Imam » : getFirstName(), firstName() ou $firstName ; null = getUserIdentifier()
-        remember_me: false       # pas de « Bienvenue » à la reconnexion automatique (se souvenir de moi)
+        user_name: firstName     # "Welcome, Imam": getFirstName(), firstName() or $firstName; null = getUserIdentifier()
+        remember_me: false       # no "Welcome" on automatic re-login (remember me)
 ```
 
-À savoir :
+Good to know:
 
-- Les pare-feux sans session (`stateless: true`, API) sont toujours ignorés.
-- L'échec de connexion n'a pas de toast : le formulaire de connexion affiche déjà l'erreur.
-- Avec scheb/2fa-bundle, « Bienvenue » n'apparaît qu'une fois le second facteur validé.
-- « Connectez-vous… » n'apparaît que si le pare-feu redirige vers la connexion (pas pour une réponse 401 d'API).
-  Symfony ne distingue pas « jamais connecté » de « session expirée » : le message reste neutre.
-- Les textes sont dans le domaine `bip` (clés `bip.security.*`), à surcharger comme les autres libellés.
+- Stateless firewalls (`stateless: true`, APIs) are always ignored.
+- A failed login has no toast: the login form already shows the error.
+- With scheb/2fa-bundle, "Welcome" only appears once the second factor is validated.
+- "Log in…" only appears if the firewall redirects to the login page (not for an API 401 response).
+  Symfony does not distinguish "never logged in" from "session expired": the message stays neutral.
+- The texts are in the `bip` domain (`bip.security.*` keys), and can be overridden like the other labels.
 
-## Son et vibration
+## Sound and vibration
 
-Chaque type de toast a son signal : un opérateur qui scanne en entrepôt entend « erreur » sans quitter le colis des yeux.
-C'est désactivé par défaut.
+Each toast type has its own signal: a warehouse operator scanning parcels hears "error" without taking their eyes off the parcel.
+It is disabled by default.
 
-| Type | Son | Vibration |
+| Type | Sound | Vibration |
 |---|---|---|
-| succès | deux notes montantes | une impulsion brève |
-| erreur | deux bips graves | trois impulsions |
-| avertissement | une note | deux impulsions |
-| info | un « tic » léger (si activé dans `types`) | une impulsion légère |
-| chargement | aucun ; le son part quand il devient succès ou erreur | aucune |
+| success | two rising notes | one short pulse |
+| error | two low beeps | three pulses |
+| warning | one note | two pulses |
+| info | a light "tick" (if enabled in `types`) | one light pulse |
+| loading | none; the sound plays when it turns into success or error | none |
 
 ```yaml
 bip:
@@ -905,43 +907,43 @@ bip:
         sound: true
         vibrate: true
         volume: 0.4
-        types: [error, warning, success]    # types qui sonnent et vibrent
-        sounds:                             # vos fichiers à la place des sons générés (facultatif)
-            error: /sons/erreur-scan.mp3
+        types: [error, warning, success]    # types that play a sound and vibrate
+        sounds:                             # your own files instead of the generated sounds (optional)
+            error: /sounds/scan-error.mp3
 ```
 
-Pour ne l'activer que sur certaines pages ou certains appareils, passez-le à `bip_toaster()` :
+To enable it only on some pages or devices, pass it to `bip_toaster()`:
 
 ```twig
 {{ bip_toaster(sound: app.request.cookies.has('terminal'), vibrate: true) }}
 ```
 
-Pour un toast précis, côté PHP ou JS :
+For a specific toast, in PHP or JS:
 
 ```php
-$this->toast(Toast::error('Code-barres inconnu')->sound()->vibrate());   // même si c'est désactivé
-$this->toast(Toast::success('Colis validé')->silent());                   // jamais de son
+$this->toast(Toast::error('Unknown barcode')->sound()->vibrate());   // even if disabled
+$this->toast(Toast::success('Parcel validated')->silent());         // never any sound
 ```
 
 ```js
-toast.error('Code-barres inconnu', { sound: true, vibrate: true });
-toast.mute(true);   // l'utilisateur coupe tout ; gardé dans le navigateur. toast.mute() indique l'état.
+toast.error('Unknown barcode', { sound: true, vibrate: true });
+toast.mute(true);   // the user mutes everything; remembered by the browser. toast.mute() returns the state.
 ```
 
-À savoir :
+Good to know:
 
-- Les sons sont générés par le navigateur (Web Audio) : aucun fichier à charger.
-- Les navigateurs n'autorisent le son qu'après une première interaction (clic, touche). Bip prépare l'audio à ce moment-là.
-  Avec Turbo, la page n'est jamais rechargée et le son reste disponible ; sans Turbo, un toast affiché au chargement
-  d'une page peut rester muet. Sur les terminaux, le navigateur peut souvent être configuré pour autoriser le son d'office.
-  Un son qui ne peut pas partir tout de suite est abandonné : il n'est jamais joué en retard.
-- La vibration fonctionne sur Android (dont les terminaux Zebra), pas sur iPhone ni iPad.
-- Une rafale de toasts ne fait qu'un son ; l'avancée d'une barre de progression ou un toast identique renvoyé n'en font pas.
-- Le son complète l'affichage, il ne le remplace pas : les lecteurs d'écran annoncent toujours le texte.
+- Sounds are generated by the browser (Web Audio): no file to load.
+- Browsers only allow sound after a first interaction (click, key press). Bip prepares the audio at that moment.
+  With Turbo, the page is never reloaded and sound stays available; without Turbo, a toast shown when
+  a page loads may stay silent. On terminals, the browser can often be configured to allow sound right away.
+  A sound that cannot play immediately is dropped: it is never played late.
+- Vibration works on Android (including Zebra terminals), not on iPhone or iPad.
+- A burst of toasts plays a single sound; a progress bar moving forward or an identical toast sent again plays none.
+- Sound complements the display, it does not replace it: screen readers still announce the text.
 
-## Recettes
+## Recipes
 
-### Supprimer avec confirmation, puis afficher un toast
+### Delete with confirmation, then show a toast
 
 ```php
 #[Route('/clients/{id}', name: 'client_delete', methods: ['POST'])]
@@ -951,35 +953,35 @@ public function delete(Request $request, Client $client, EntityManagerInterface 
         $em->remove($client);
         $em->flush();
 
-        $this->addFlash('success', sprintf('Client « %s » supprimé', $client->getName()));
+        $this->addFlash('success', sprintf('Client "%s" deleted', $client->getName()));
     }
 
     return $this->redirectToRoute('client_index', [], Response::HTTP_SEE_OTHER);
 }
 ```
 
-Côté template, le formulaire de la section [Confirmations](#attributs-data-bip-confirm) suffit : dialogue de confirmation, puis toast après la redirection.
+In the template, the form from the [Confirmations](#data-bip-confirm-attributes) section is enough: confirmation dialog, then a toast after the redirect.
 
-### Supprimer, puis annuler depuis le toast
+### Delete, then undo from the toast
 
-Le toast propose un bouton **Annuler** qui envoie un POST protégé par un jeton CSRF.
-Il faut le composant CSRF (`composer require symfony/security-csrf`, avec `framework.csrf_protection` activé).
+The toast offers an **Undo** button that sends a POST protected by a CSRF token.
+This requires the CSRF component (`composer require symfony/security-csrf`, with `framework.csrf_protection` enabled).
 
 ```php
 use Imamx95\Bip\Controller\ToastTrait;
 use Imamx95\Bip\Toast\Toast;
 
-#[Route('/clients/{id}/supprimer', name: 'client_delete', methods: ['POST'])]
+#[Route('/clients/{id}/delete', name: 'client_delete', methods: ['POST'])]
 public function delete(Request $request, Client $client, EntityManagerInterface $em): Response
 {
     if ($this->isCsrfTokenValid('delete'.$client->getId(), $request->getPayload()->getString('_token'))) {
-        $client->setDeletedAt(new \DateTimeImmutable()); // suppression douce
+        $client->setDeletedAt(new \DateTimeImmutable()); // soft delete
         $em->flush();
 
         $this->toast(
-            Toast::success(sprintf('Client « %s » supprimé', $client->getName()))
+            Toast::success(sprintf('Client "%s" deleted', $client->getName()))
                 ->action(
-                    'Annuler',
+                    'Undo',
                     $this->generateUrl('client_restore', ['id' => $client->getId()]),
                     method: 'POST',
                     csrfTokenId: 'restore'.$client->getId(),
@@ -991,26 +993,26 @@ public function delete(Request $request, Client $client, EntityManagerInterface 
     return $this->redirectToRoute('client_index', [], Response::HTTP_SEE_OTHER);
 }
 
-#[Route('/clients/{id}/restaurer', name: 'client_restore', methods: ['POST'])]
+#[Route('/clients/{id}/restore', name: 'client_restore', methods: ['POST'])]
 public function restore(Request $request, Client $client, EntityManagerInterface $em): Response
 {
     if ($this->isCsrfTokenValid('restore'.$client->getId(), $request->getPayload()->getString('_token'))) {
         $client->setDeletedAt(null);
         $em->flush();
-        $this->toast(Toast::info('Suppression annulée'));
+        $this->toast(Toast::info('Deletion undone'));
     }
 
     return $this->redirectToRoute('client_index', [], Response::HTTP_SEE_OTHER);
 }
 ```
 
-- Le jeton est généré au moment de `$this->toast()` ; vérifiez-le avec le même identifiant (`'restore'.$id`).
-- Avec Turbo, le formulaire du toast est envoyé en arrière-plan : répondez par une redirection `303`
-  (comme ci-dessus) ou par `$this->toastStream(...)`.
-- Une action POST avec jeton ne peut pas passer par la méthode statique `ToastStream::response()` :
-  utilisez `$this->toastStream()` ou le service `Toaster`.
+- The token is generated when `$this->toast()` is called; check it with the same identifier (`'restore'.$id`).
+- With Turbo, the toast's form is submitted in the background: respond with a `303` redirect
+  (as above) or with `$this->toastStream(...)`.
+- A POST action with a token cannot go through the static `ToastStream::response()` method:
+  use `$this->toastStream()` or the `Toaster` service.
 
-### Formulaire dans un dialogue, rouvert en cas d'erreur
+### Form in a dialog, reopened on error
 
 ```php
 #[Route('/contacts', name: 'contact_index')]
@@ -1023,41 +1025,41 @@ public function index(Request $request, EntityManagerInterface $em): Response
     if ($form->isSubmitted() && $form->isValid()) {
         $em->persist($contact);
         $em->flush();
-        $this->toast(Toast::success('Contact créé')->description($contact->getEmail()));
+        $this->toast(Toast::success('Contact created')->description($contact->getEmail()));
 
         return $this->redirectToRoute('contact_index', [], Response::HTTP_SEE_OTHER);
     }
 
-    // Formulaire invalide : Symfony répond en 422 et la page est réaffichée
+    // Invalid form: Symfony responds with a 422 and the page is rendered again
     return $this->render('contact/index.html.twig', ['form' => $form]);
 }
 ```
 
 ```twig
 {# templates/contact/index.html.twig #}
-<button type="button" class="bip-button bip-button--primary" data-bip-open="new-contact">Nouveau contact</button>
+<button type="button" class="bip-button bip-button--primary" data-bip-open="new-contact">New contact</button>
 
-<twig:Bip:Dialog id="new-contact" title="Nouveau contact" :open="form.vars.submitted and not form.vars.valid">
+<twig:Bip:Dialog id="new-contact" title="New contact" :open="form.vars.submitted and not form.vars.valid">
     {{ form_start(form, {attr: {id: 'contact-form'}}) }}
         {{ form_widget(form) }}
     {{ form_end(form) }}
 
     <twig:block name="footer">
-        <button type="button" class="bip-button" data-bip-dismiss>Annuler</button>
-        <button type="submit" form="contact-form" class="bip-button bip-button--primary">Créer</button>
+        <button type="button" class="bip-button" data-bip-dismiss>Cancel</button>
+        <button type="submit" form="contact-form" class="bip-button bip-button--primary">Create</button>
     </twig:block>
 </twig:Bip:Dialog>
 ```
 
-Si le formulaire contient des erreurs, le dialogue s'ouvre de lui-même avec les messages d'erreur.
+If the form has errors, the dialog opens by itself with the error messages.
 
-### Ajouter une ligne sans recharger (Turbo Stream)
+### Add a row without reloading (Turbo Stream)
 
 ```php
 use Imamx95\Bip\Toast\Toast;
 use Symfony\UX\Turbo\TurboBundle;
 
-#[Route('/devis/{id}/lignes', name: 'quote_line_add', methods: ['POST'])]
+#[Route('/quotes/{id}/lines', name: 'quote_line_add', methods: ['POST'])]
 public function addLine(Request $request, Quote $quote, EntityManagerInterface $em): Response
 {
     $line = new QuoteLine($quote);
@@ -1073,11 +1075,11 @@ public function addLine(Request $request, Quote $quote, EntityManagerInterface $
 
             return $this->render('quote/line_added.stream.html.twig', [
                 'line' => $line,
-                'toast' => Toast::success('Ligne ajoutée')->description($line->getLabel()),
+                'toast' => Toast::success('Line added')->description($line->getLabel()),
             ]);
         }
 
-        $this->addFlash('success', 'Ligne ajoutée');
+        $this->addFlash('success', 'Line added');
 
         return $this->redirectToRoute('quote_show', ['id' => $quote->getId()], Response::HTTP_SEE_OTHER);
     }
@@ -1095,11 +1097,11 @@ public function addLine(Request $request, Quote $quote, EntityManagerInterface $
 {{ bip_toast_stream(toast) }}
 ```
 
-### Tâche longue : chargement puis résultat
+### Long task: loading, then result
 
 ```twig
 <button type="button" class="bip-button" data-controller="export" data-action="export#run">
-    Exporter en CSV
+    Export as CSV
 </button>
 ```
 
@@ -1112,71 +1114,71 @@ export default class extends Controller {
     async run() {
         await toast.promise(
             fetch('/export/clients', { method: 'POST' }).then((response) => {
-                if (!response.ok) throw new Error('Réessayez dans quelques instants.');
+                if (!response.ok) throw new Error('Please try again in a moment.');
                 return response.json();
             }),
             {
-                loading: 'Export en cours…',
-                success: ({ url }) => ({ title: 'Export prêt', actions: [{ label: 'Télécharger', url }] }),
-                error: (e) => ({ title: "L'export a échoué", description: e.message }),
+                loading: 'Exporting…',
+                success: ({ url }) => ({ title: 'Export ready', actions: [{ label: 'Download', url }] }),
+                error: (e) => ({ title: 'The export failed', description: e.message }),
             },
         );
     }
 }
 ```
 
-### Import avec progression (Messenger + Mercure)
+### Import with progress (Messenger + Mercure)
 
-Le contrôleur lance l'import et affiche un toast de chargement ; le worker fait avancer sa barre.
-Il faut la configuration de [Temps réel (Mercure)](#temps-réel-mercure).
+The controller starts the import and shows a loading toast; the worker moves its bar forward.
+This requires the [Real time (Mercure)](#real-time-mercure) setup.
 
 ```php
-// Contrôleur
-$this->toast(Toast::loading('Import des articles…')->id('import-'.$importId)->progress(0));
-$bus->dispatch(new ImportArticles($importId, $user->getId()));
+// Controller
+$this->toast(Toast::loading('Importing products…')->id('import-'.$importId)->progress(0));
+$bus->dispatch(new ImportProducts($importId, $user->getId()));
 ```
 
 ```php
-// Gestionnaire du message, dans le worker
-public function __invoke(ImportArticles $message): void
+// Message handler, in the worker
+public function __invoke(ImportProducts $message): void
 {
     $user = $this->users->find($message->userId);
-    $toast = Toast::loading('Import des articles…')->id('import-'.$message->importId);
+    $toast = Toast::loading('Importing products…')->id('import-'.$message->importId);
 
-    $lots = $this->reader->lots($message->importId);
-    foreach ($lots as $index => $lot) {
-        $this->importer->import($lot);
-        $this->toasts->push($user, $toast->progress(($index + 1) / \count($lots) * 100));
+    $batches = $this->reader->batches($message->importId);
+    foreach ($batches as $index => $batch) {
+        $this->importer->import($batch);
+        $this->toasts->push($user, $toast->progress(($index + 1) / \count($batches) * 100));
     }
 
-    $this->toasts->push($user, Toast::success(\sprintf('%d articles importés', $this->reader->count($message->importId)))->id('import-'.$message->importId));
+    $this->toasts->push($user, Toast::success(\sprintf('%d products imported', $this->reader->count($message->importId)))->id('import-'.$message->importId));
 }
 ```
 
-Chaque `push()` du même toast ne fait qu'avancer la barre. Espacez-les (par lot plutôt que par ligne) :
-chaque appel est une requête au hub Mercure.
+Each `push()` of the same toast only moves the bar forward. Space them out (per batch rather than per row):
+each call is a request to the Mercure hub.
 
-## Traduction
+## Translation
 
-### Libellés de l'interface
+### Interface labels
 
-Les boutons et libellés de Bip (« Fermer », « Annuler », « Confirmer »…) suivent la langue de la requête.
-Bip fournit les traductions en anglais, français, allemand, espagnol, italien, néerlandais et portugais
-(domaine `bip`). Il faut le composant Translation :
+Bip's buttons and labels ("Close", "Cancel", "Confirm"…) follow the request's locale.
+Bip ships translations in English, French, German, Spanish, Italian, Dutch and Portuguese
+(`bip` domain). This requires the Translation component:
 
 ```bash
 composer require symfony/translation
 ```
 
-Sans lui, ou pour une langue non fournie, les libellés sont en anglais.
-Pour en modifier un, surchargez-le dans `translations/bip.<langue>.yaml` :
+Without it, or for a language that is not provided, labels are in English.
+To change one, override it in `translations/bip.<locale>.yaml`:
 
 ```yaml
-# translations/bip.fr.yaml
-bip.cancel: Retour
+# translations/bip.en.yaml
+bip.cancel: Back
 ```
 
-| Clé | Anglais | Français |
+| Key | English | French |
 |---|---|---|
 | `bip.close` | Close | Fermer |
 | `bip.dismiss` | Dismiss | Masquer |
@@ -1186,12 +1188,12 @@ bip.cancel: Retour
 | `bip.notifications` | Notifications | Notifications |
 | `bip.required` | This field is required. | Ce champ est obligatoire. |
 
-Dans vos templates, `{{ bip_label('cancel') }}` renvoie le libellé traduit,
-par exemple pour le bouton Annuler d'un `<twig:Bip:Dialog>`.
+In your templates, `{{ bip_label('cancel') }}` returns the translated label,
+for example for the Cancel button of a `<twig:Bip:Dialog>`.
 
-### Titres et descriptions des toasts
+### Toast titles and descriptions
 
-`Toast` accepte un message traduisible (`TranslatableMessage`) :
+`Toast` accepts a translatable message (`TranslatableMessage`):
 
 ```php
 use Symfony\Component\Translation\TranslatableMessage;
@@ -1204,11 +1206,11 @@ $this->toast(
 $toaster->success(new TranslatableMessage('order.saved'));
 ```
 
-Le message est traduit **au moment de l'ajout**, dans la langue de la requête en cours.
+The message is translated **when it is added**, in the locale of the current request.
 
-### Flashes existants
+### Existing flashes
 
-Si vos `addFlash()` contiennent des clés de traduction, indiquez leur domaine :
+If your `addFlash()` calls contain translation keys, set their domain:
 
 ```yaml
 # config/packages/bip.yaml
@@ -1217,20 +1219,21 @@ bip:
 ```
 
 ```php
-$this->addFlash('success', 'order.saved'); // affiché traduit
+$this->addFlash('success', 'order.saved'); // shown translated
 ```
 
-### Sans Symfony (JavaScript seul)
+### Without Symfony (JavaScript only)
 
 ```js
 import { setLabels } from '@imamx95/bip';
 
+// For example, in French
 setLabels({ close: 'Fermer', confirm: 'Confirmer', cancel: 'Annuler', confirmTitle: 'Confirmer ?' });
 ```
 
 ## Tests
 
-`BipAssertionsTrait` vérifie les toasts affichés dans vos tests fonctionnels (`WebTestCase`) :
+`BipAssertionsTrait` checks the toasts displayed in your functional tests (`WebTestCase`):
 
 ```php
 use Imamx95\Bip\Test\BipAssertionsTrait;
@@ -1243,58 +1246,58 @@ final class InvoiceControllerTest extends WebTestCase
     public function testValidate(): void
     {
         $client = static::createClient();
-        $client->request('POST', '/factures/118/valider');
+        $client->request('POST', '/invoices/118/validate');
         $client->followRedirect();
 
-        self::assertToastDisplayed('success', 'Facture validée');
-        self::assertToastDisplayed('success', 'Facture validée', 'Envoyée à compta@client.fr');
+        self::assertToastDisplayed('success', 'Invoice validated');
+        self::assertToastDisplayed('success', 'Invoice validated', 'Sent to billing@customer.com');
         self::assertToastCount(1);
         self::assertNoToast('error');
     }
 }
 ```
 
-| Méthode | Vérifie |
+| Method | Checks |
 |---|---|
-| `assertToastDisplayed(?type, ?titre, ?description)` | Qu'un toast correspondant est affiché (`null` = n'importe quelle valeur) |
-| `assertNoToast(?type)` | Qu'aucun toast (de ce type) n'est affiché |
-| `assertToastCount(n, ?type)` | Le nombre de toasts (de ce type) |
-| `getDisplayedToasts(?réponse)` | Renvoie les toasts affichés, pour vos propres vérifications |
+| `assertToastDisplayed(?type, ?title, ?description)` | That a matching toast is displayed (`null` = any value) |
+| `assertNoToast(?type)` | That no toast (of this type) is displayed |
+| `assertToastCount(n, ?type)` | The number of toasts (of this type) |
+| `getDisplayedToasts(?response)` | Returns the displayed toasts, for your own checks |
 
-- Les assertions portent sur la **dernière réponse** du client de test : page rendue avec `{{ bip_toaster() }}`,
-  ou réponse Turbo Stream. Les `addFlash()` convertis en toasts sont pris en compte.
-- Les toasts s'affichent au rendu : après une redirection, appelez `$client->followRedirect()` avant de vérifier.
-- En cas d'échec, le message liste les toasts réellement affichés.
+- Assertions apply to the test client's **last response**: a page rendered with `{{ bip_toaster() }}`,
+  or a Turbo Stream response. `addFlash()` calls converted into toasts are included.
+- Toasts are displayed on render: after a redirect, call `$client->followRedirect()` before checking.
+- On failure, the message lists the toasts that were actually displayed.
 
 ## Profiler
 
-En environnement de développement, avec le WebProfilerBundle, la barre de débogage compte les toasts de la requête
-et le panneau **Bip** les détaille :
+In the dev environment, with WebProfilerBundle, the debug toolbar counts the request's toasts
+and the **Bip** panel details them:
 
-- **Affichés sur la page** : lus par `{{ bip_toaster() }}`, y compris ceux ajoutés avant une redirection et les flashes convertis ;
-- **En attente pour la page suivante** : ajoutés à la session mais pas encore affichés (réponse de redirection, page sans `bip_toaster()`) ;
-- **Envoyés pendant la requête**, avec leur canal : `session`, `turbo_stream`, `live_component` ou `mercure` ;
-- la configuration de Bip.
+- **Displayed on the page**: read by `{{ bip_toaster() }}`, including those added before a redirect and converted flashes;
+- **Pending for the next page**: added to the session but not displayed yet (redirect response, page without `bip_toaster()`);
+- **Sent during the request**, with their channel: `session`, `turbo_stream`, `live_component` or `mercure`;
+- Bip's configuration.
 
-Rien à configurer : le panneau apparaît dès que le Profiler est activé.
+Nothing to configure: the panel shows up as soon as the Profiler is enabled.
 
 ## Configuration
 
-Toutes les clés sont facultatives ; voici les valeurs par défaut :
+All keys are optional; here are the default values:
 
 ```yaml
 # config/packages/bip.yaml
 bip:
     position: bottom-right   # top-left, top-center, top-right, bottom-left, bottom-center, bottom-right
-    max_visible: 5           # nombre maximal de toasts affichés en même temps
-    stack: expanded          # expanded : toasts empilés ; collapsed : pile repliée, dépliée au survol
-    spring:                  # ressort qui anime les toasts
-        stiffness: 380       # raideur : plus haut = plus vif (1 à 10000)
-        damping: 30          # amortissement : plus bas = plus de rebond (1 à 400)
-    convert_flashes: true    # afficher les addFlash() classiques en toasts
-    flash_translation_domain: null  # domaine pour traduire les addFlash(), par exemple messages ; null = pas de traduction
-    turbo_confirm: true      # utiliser le dialogue Bip pour data-turbo-confirm
-    auto_errors:             # toasts d'erreur automatiques (auto_errors: false pour tout désactiver)
+    max_visible: 5           # maximum number of toasts shown at the same time
+    stack: expanded          # expanded: stacked toasts; collapsed: collapsed stack, expanded on hover
+    spring:                  # spring that animates the toasts
+        stiffness: 380       # higher = snappier (1 to 10000)
+        damping: 30          # lower = more bounce (1 to 400)
+    convert_flashes: true    # show regular addFlash() calls as toasts
+    flash_translation_domain: null  # domain used to translate addFlash() messages, for example messages; null = no translation
+    turbo_confirm: true      # use the Bip dialog for data-turbo-confirm
+    auto_errors:             # automatic error toasts (auto_errors: false to turn them all off)
         enabled: true
         server_error: true
         network: true
@@ -1302,13 +1305,13 @@ bip:
         session_expired: true
         login_route: null
         offline: true
-        keep_page: null      # 401, 403, 5xx : garder la page plutôt que la page d'erreur (null = sauf 5xx en mode debug)
-    exceptions: {}           # exceptions métier affichées en toast (voir Exceptions métier)
-    mercure:                 # toasts en temps réel (voir Temps réel)
+        keep_page: null      # 401, 403, 5xx: keep the page rather than the error page (null = except 5xx in debug mode)
+    exceptions: {}           # business exceptions shown as toasts (see Business exceptions)
+    mercure:                 # real-time toasts (see Real time)
         enabled: false
         topic: 'bip/toasts/{user}'
         hub: null
-    security:                # toasts de connexion (voir Connexion et sécurité)
+    security:                # login toasts (see Login and security)
         enabled: false
         firewalls: []
         login: true
@@ -1317,13 +1320,13 @@ bip:
         switch_user: true
         user_name: null
         remember_me: false
-    feedback:                # son et vibration (voir Son et vibration)
+    feedback:                # sound and vibration (see Sound and vibration)
         sound: false
         vibrate: false
         volume: 0.4
         types: [error, warning, success]
         sounds: {}
-    durations:               # millisecondes, null = jusqu'à fermeture
+    durations:               # milliseconds, null = until dismissed
         success: 4000
         info: 4000
         warning: 6000
@@ -1331,16 +1334,16 @@ bip:
         loading: null
 ```
 
-La position peut aussi être choisie dans le template : `{{ bip_toaster('top-center') }}`.
+The position can also be set in the template: `{{ bip_toaster('top-center') }}`.
 
-**Pile repliée** (`stack: collapsed`) : seul le dernier toast est affiché en entier, les deux précédents
-dépassent derrière lui. Au survol ou au focus clavier, la pile se déplie et toutes les minuteries
-se mettent en pause ; elles repartent quand la pile se replie. En JavaScript seul :
+**Collapsed stack** (`stack: collapsed`): only the latest toast is fully shown, the two previous ones
+peek out behind it. On hover or keyboard focus, the stack expands and all timers
+pause; they resume when the stack collapses. In JavaScript only:
 `new Toaster(element, { stack: 'collapsed' })`.
 
-## Personnaliser l'apparence
+## Customizing the look
 
-Toutes les couleurs et dimensions sont des variables CSS, à surcharger dans votre feuille de style :
+All colors and sizes are CSS variables, to override in your stylesheet:
 
 ```css
 :root {
@@ -1352,40 +1355,40 @@ Toutes les couleurs et dimensions sont des variables CSS, à surcharger dans vot
 }
 ```
 
-| Variable | Rôle |
+| Variable | Purpose |
 |---|---|
-| `--bip-font` | Police |
-| `--bip-radius` | Arrondi des toasts, alertes et dialogues |
-| `--bip-accent`, `--bip-accent-contrast` | Couleur principale (bouton primaire) et texte sur cette couleur |
-| `--bip-danger` | Bouton destructif |
-| `--bip-surface`, `--bip-text`, `--bip-muted`, `--bip-border` | Fond, texte, texte secondaire, bordures |
-| `--bip-shadow`, `--bip-scrim` | Ombre portée, fond assombri des dialogues |
-| `--bip-success`, `--bip-error`, `--bip-warning`, `--bip-info` | Couleurs par type |
-| `--bip-success-soft`, `--bip-error-soft`, `--bip-warning-soft`, `--bip-info-soft` | Fonds clairs par type |
-| `--bip-toaster-width`, `--bip-toaster-offset` | Largeur de la pile et marge au bord de l'écran |
+| `--bip-font` | Font |
+| `--bip-radius` | Corner radius of toasts, alerts and dialogs |
+| `--bip-accent`, `--bip-accent-contrast` | Main color (primary button) and text on that color |
+| `--bip-danger` | Destructive button |
+| `--bip-surface`, `--bip-text`, `--bip-muted`, `--bip-border` | Background, text, secondary text, borders |
+| `--bip-shadow`, `--bip-scrim` | Drop shadow, dimmed dialog backdrop |
+| `--bip-success`, `--bip-error`, `--bip-warning`, `--bip-info` | Colors per type |
+| `--bip-success-soft`, `--bip-error-soft`, `--bip-warning-soft`, `--bip-info-soft` | Light backgrounds per type |
+| `--bip-toaster-width`, `--bip-toaster-offset` | Stack width and margin from the screen edge |
 
-**Animation** : les toasts sont animés par un ressort. Réglez sa raideur et son amortissement dans la configuration :
+**Animation**: toasts are animated by a spring. Set its stiffness and damping in the configuration:
 
 ```yaml
 bip:
     spring:
-        stiffness: 600   # plus vif (380 par défaut)
-        damping: 22      # un peu plus de rebond (30 par défaut)
+        stiffness: 600   # snappier (380 by default)
+        damping: 22      # a bit more bounce (30 by default)
 ```
 
-**Thème sombre** : il suit `prefers-color-scheme`. Pour le forcer, ajoutez `data-theme="dark"` (ou `light`) sur `<html>`.
+**Dark theme**: it follows `prefers-color-scheme`. To force it, add `data-theme="dark"` (or `light`) on `<html>`.
 
-### Thèmes Bootstrap et Tailwind
+### Bootstrap and Tailwind themes
 
-Deux feuilles de style relient les variables de Bip à celles de votre framework CSS : les toasts, alertes et dialogues
-prennent sa police, ses arrondis, son ombre et ses couleurs, et suivent son mode sombre.
+Two stylesheets map Bip's variables to those of your CSS framework: toasts, alerts and dialogs
+pick up its font, corner radius, shadow and colors, and follow its dark mode.
 
-| Feuille | Pour | Mode sombre |
+| Stylesheet | For | Dark mode |
 |---|---|---|
-| `bip-bootstrap.css` | Bootstrap 5.3 (`--bs-*`) | celui de Bootstrap : `data-bs-theme="dark"` |
-| `bip-tailwind.css` | Tailwind CSS 4 (`--font-sans`, `--radius-xl`, `--color-*`…) | celui de Tailwind (`prefers-color-scheme`), forcé par la classe `dark` ou `data-theme="dark"`, annulé par la classe `light` ou `data-theme="light"` |
+| `bip-bootstrap.css` | Bootstrap 5.3 (`--bs-*`) | Bootstrap's: `data-bs-theme="dark"` |
+| `bip-tailwind.css` | Tailwind CSS 4 (`--font-sans`, `--radius-xl`, `--color-*`…) | Tailwind's (`prefers-color-scheme`), forced by the `dark` class or `data-theme="dark"`, cancelled by the `light` class or `data-theme="light"` |
 
-Déclarez la feuille dans `importmap.php`, puis importez-la dans `assets/app.js`, en plus de `bip.css` :
+Declare the stylesheet in `importmap.php`, then import it in `assets/app.js`, in addition to `bip.css`:
 
 ```php
 // importmap.php
@@ -1403,8 +1406,8 @@ return [
 import '@imamx95/bip/styles/bip-bootstrap.css';
 ```
 
-L'ordre de chargement n'a pas d'importance : le thème pose ses variables sur les éléments de Bip, avec une spécificité nulle.
-Pour en changer une, visez ces éléments plutôt que `:root` :
+Load order does not matter: the theme sets its variables on Bip's elements, with zero specificity.
+To change one, target those elements rather than `:root`:
 
 ```css
 .bip-toaster, .bip-dialog, .bip-alert {
@@ -1412,49 +1415,49 @@ Pour en changer une, visez ces éléments plutôt que `:root` :
 }
 ```
 
-Sans la variable du framework, une valeur de repli s'applique. Tailwind ne génère que les variables de thème qu'il voit
-utilisées : pour que Bip suive un `@theme` personnalisé, déclarez-le avec `@theme static`.
-Avec un mode sombre Tailwind par classe seulement, ajoutez la classe `light` sur `<html>` en mode clair,
-sinon Bip suit le système.
+When the framework variable is missing, a fallback value applies. Tailwind only generates the theme variables it sees
+used: for Bip to follow a custom `@theme`, declare it with `@theme static`.
+With a class-only Tailwind dark mode, add the `light` class on `<html>` in light mode,
+otherwise Bip follows the system.
 
-**Animations réduites** : avec `prefers-reduced-motion: reduce`, les animations sont désactivées : toasts et dialogues apparaissent et disparaissent directement.
+**Reduced motion**: with `prefers-reduced-motion: reduce`, animations are turned off: toasts and dialogs appear and disappear instantly.
 
-## Comment ça marche
+## How it works
 
-- `{{ bip_toaster() }}` rend un conteneur `data-turbo-permanent` et, à côté, un `<template data-bip-payload>`
-  contenant les toasts de la requête.
-- Le contrôleur Stimulus `toaster` observe le document : chaque `template[data-bip-payload]` ajouté
-  (rendu de page, navigation Turbo, Turbo Stream) est lu, affiché puis supprimé.
-- Le conteneur étant permanent, les toasts en cours survivent aux navigations Turbo Drive.
-  Ses options sont pourtant reprises de chaque nouvelle page (langue des libellés, utilisateur connecté
-  pour Mercure…), juste avant que Turbo l'affiche.
-- Les toasts envoyés en JavaScript avant la connexion du contrôleur sont mis en attente, puis affichés.
+- `{{ bip_toaster() }}` renders a `data-turbo-permanent` container and, next to it, a `<template data-bip-payload>`
+  holding the request's toasts.
+- The `toaster` Stimulus controller observes the document: each added `template[data-bip-payload]`
+  (page render, Turbo navigation, Turbo Stream) is read, displayed, then removed.
+- Since the container is permanent, the toasts on screen survive Turbo Drive navigations.
+  Its options are still taken from each new page (label language, logged-in user
+  for Mercure…), right before Turbo displays it.
+- Toasts sent from JavaScript before the controller connects are queued, then displayed.
 
-## Développement
+## Development
 
 ```bash
 composer install
 vendor/bin/phpunit
 vendor/bin/phpstan analyse
-vendor/bin/php-cs-fixer fix      # style de code (conventions Symfony) ; la CI lance « check --diff »
+vendor/bin/php-cs-fixer fix      # code style (Symfony conventions); CI runs "check --diff"
 
 cd assets && npm install && npm test
 ```
 
-Tests de bout en bout dans un vrai navigateur : une petite application Symfony (`tests/E2E`), avec AssetMapper,
-Turbo et les contrôleurs Stimulus du bundle, servie par `php -S` et pilotée par Playwright.
+End-to-end tests in a real browser: a small Symfony application (`tests/E2E`), with AssetMapper,
+Turbo and the bundle's Stimulus controllers, served by `php -S` and driven by Playwright.
 
 ```bash
 cd assets
-npx playwright install chromium   # la première fois
+npx playwright install chromium   # the first time
 npm run test:e2e
 ```
 
-Démo du cœur JavaScript, sans Symfony : lancez `php -S localhost:8000` à la racine du dépôt,
-puis ouvrez `http://localhost:8000/demo/`.
+JavaScript core demo, without Symfony: run `php -S localhost:8000` at the repository root,
+then open `http://localhost:8000/demo/`.
 
-Les contributions sont les bienvenues : ouvrez une issue pour discuter d'un changement avant une pull request importante.
+Contributions are welcome: open an issue to discuss a change before a large pull request.
 
-## Licence
+## License
 
 [MIT](LICENSE)
