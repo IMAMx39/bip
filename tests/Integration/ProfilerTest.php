@@ -66,7 +66,7 @@ final class ProfilerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $html = (string) $client->getResponse()->getContent();
         self::assertStringContainsString('<strong>Bip</strong>', $html);
-        self::assertStringContainsString('En attente pour la page suivante', $html);
+        self::assertStringContainsString('Queued for the next page', $html);
         self::assertStringContainsString('Facture validée', $html);
         self::assertStringContainsString('Envoyée à compta@client.fr', $html);
         self::assertMatchesRegularExpression('#<td class="font-normal">stack</td>\s*<td class="font-normal">collapsed</td>#', $html);
@@ -83,7 +83,7 @@ final class ProfilerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $html = (string) $client->getResponse()->getContent();
         self::assertStringContainsString('sf-toolbar-block-bip', $html);
-        self::assertStringContainsString('En attente (page suivante)', $html);
+        self::assertStringContainsString('Queued (next page)', $html);
     }
 
     private function bipCollector(KernelBrowser $client): BipDataCollector

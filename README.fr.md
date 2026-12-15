@@ -15,7 +15,10 @@
 [![PHP](https://img.shields.io/packagist/dependency-v/imamx95/bip/php.svg)](https://packagist.org/packages/imamx95/bip)
 [![Licence](https://img.shields.io/packagist/l/imamx95/bip.svg)](LICENSE)
 
-![Toasts Bip en thème clair](docs/images/toasts.png)
+<picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/toasts.png">
+    <img src="docs/images/demo.gif" alt="Un toast de chargement se transforme en succès, plusieurs toasts s'empilent, puis un dialogue demande de confirmer une suppression" width="800">
+</picture>
 
 Vos `addFlash()` existants deviennent des toasts, **sans toucher aux contrôleurs**.
 Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes et les confirmations.
@@ -32,8 +35,8 @@ Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes
 - **Thème clair / sombre**, thèmes Bootstrap 5.3 et Tailwind CSS 4, `prefers-reduced-motion` respecté,
   aucune dépendance JS hors Stimulus.
 
-> **Statut : 1.3, stable.** L'API publique suit le [versionnage sémantique](https://semver.org/lang/fr/) ;
-> les changements sont listés dans le [CHANGELOG](CHANGELOG.md).
+> **Statut : 1.4, stable.** L'API publique suit le [versionnage sémantique](https://semver.org/lang/fr/) ;
+> les changements sont listés dans le [CHANGELOG](CHANGELOG.md) (en anglais).
 
 ## Essayer : Bip Lab
 
@@ -81,7 +84,7 @@ et Docker ; le [README du lab](https://github.com/IMAMx39/bip-lab#readme) donne 
 - [Configuration](#configuration)
 - [Personnaliser l'apparence](#personnaliser-lapparence)
 - [Comment ça marche](#comment-ça-marche)
-- [Développement](#développement)
+- [Contribuer](#contribuer)
 
 ## Prérequis
 
@@ -100,7 +103,7 @@ composer require imamx95/bip
 ```
 
 > Vous venez de la 0.1 ? Quatre comportements changent en 1.0 : voir
-> [Mettre à jour depuis 0.1](CHANGELOG.md#mettre-à-jour-depuis-01) dans le CHANGELOG.
+> [Mettre à jour depuis 0.1](CHANGELOG.md#upgrading-from-01) dans le CHANGELOG.
 
 Avec **Symfony Flex**, le bundle et ses contrôleurs Stimulus sont activés automatiquement.
 Sans Flex, ajoutez-les à la main :
@@ -1438,30 +1441,11 @@ sinon Bip suit le système.
   pour Mercure…), juste avant que Turbo l'affiche.
 - Les toasts envoyés en JavaScript avant la connexion du contrôleur sont mis en attente, puis affichés.
 
-## Développement
+## Contribuer
 
-```bash
-composer install
-vendor/bin/phpunit
-vendor/bin/phpstan analyse
-vendor/bin/php-cs-fixer fix      # style de code (conventions Symfony) ; la CI lance « check --diff »
-
-cd assets && npm install && npm test
-```
-
-Tests de bout en bout dans un vrai navigateur : une petite application Symfony (`tests/E2E`), avec AssetMapper,
-Turbo et les contrôleurs Stimulus du bundle, servie par `php -S` et pilotée par Playwright.
-
-```bash
-cd assets
-npx playwright install chromium   # la première fois
-npm run test:e2e
-```
-
-Démo du cœur JavaScript, sans Symfony : lancez `php -S localhost:8000` à la racine du dépôt,
-puis ouvrez `http://localhost:8000/demo/`.
-
-Les contributions sont les bienvenues : ouvrez une issue pour discuter d'un changement avant une pull request importante.
+Signalements de bugs, idées et pull requests sont les bienvenus. [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais)
+explique comment installer le projet, lancer les tests et nommer votre branche. Pour signaler une faille de sécurité,
+voir [SECURITY.md](SECURITY.md).
 
 ## Licence
 

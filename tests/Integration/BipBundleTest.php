@@ -143,7 +143,7 @@ final class BipBundleTest extends TestCase
     public function testExceptionsMustBeThrowableClasses(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage('« App\\Domain\\Inconnue » n\'est pas une classe ou une interface d\'exception');
+        $this->expectExceptionMessage('"App\\Domain\\Inconnue" is not an exception class or interface');
         $this->boot(['exceptions' => ['App\\Domain\\Inconnue' => 'warning']]);
     }
 
@@ -173,7 +173,7 @@ final class BipBundleTest extends TestCase
 
         // Mercure installé mais bip.mercure désactivé : la commande explique quoi faire
         self::assertSame(1, $tester->getStatusCode());
-        self::assertStringContainsString('activez bip.mercure', preg_replace('/\s+/', ' ', $tester->getDisplay()) ?? '');
+        self::assertStringContainsString('enable bip.mercure', preg_replace('/\s+/', ' ', $tester->getDisplay()) ?? '');
     }
 
     public function testToastCommandUsesTheToastPublisher(): void
@@ -191,7 +191,7 @@ final class BipBundleTest extends TestCase
         $tester->execute(['user' => '42', 'title' => 'Titre', '--type' => 'danger']);
 
         self::assertSame(2, $tester->getStatusCode());
-        self::assertStringContainsString('Type "danger" inconnu', $tester->getDisplay());
+        self::assertStringContainsString('Unknown type "danger"', $tester->getDisplay());
     }
 
     public function testSecurityNeedsSecurityBundleClassesOnly(): void
@@ -403,7 +403,7 @@ final class BipBundleTest extends TestCase
     public function testKeepPageRejectsANonBooleanValue(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage('keep_page doit être true, false ou null');
+        $this->expectExceptionMessage('keep_page must be true, false or null');
 
         $this->boot(['auto_errors' => ['keep_page' => 'oui']]);
     }

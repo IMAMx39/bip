@@ -10,7 +10,7 @@ use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\UX\LiveComponent\LiveResponder;
 
 /**
- * Affiche un toast depuis une LiveAction, sans JavaScript :
+ * Shows a toast from a LiveAction, without JavaScript:
  *
  *     #[AsLiveComponent]
  *     final class QuoteLines
@@ -22,12 +22,12 @@ use Symfony\UX\LiveComponent\LiveResponder;
  *         public function save(): void
  *         {
  *             // …
- *             $this->toast(Toast::success('Devis enregistré'));
+ *             $this->toast(Toast::success('Quote saved'));
  *         }
  *     }
  *
- * Le toast est envoyé avec la réponse du composant (événement navigateur bip:toast) :
- * messages traduits et jetons CSRF générés comme avec le ToastTrait des contrôleurs.
+ * The toast is sent with the component response (bip:toast browser event):
+ * messages are translated and CSRF tokens generated, as with the ToastTrait of controllers.
  */
 trait LiveToastTrait
 {
@@ -44,7 +44,7 @@ trait LiveToastTrait
     protected function toast(Toast $toast): void
     {
         if (null === $this->bipLiveResponder || null === $this->bipLiveToaster) {
-            throw new \LogicException(\sprintf('LiveToastTrait n\'a pas été initialisé dans "%s". Le composant est-il autowiré ?', static::class));
+            throw new \LogicException(\sprintf('LiveToastTrait was not initialized in "%s". Is the component autowired?', static::class));
         }
 
         $data = $this->bipLiveToaster->normalize($toast);

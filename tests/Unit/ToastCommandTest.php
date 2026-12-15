@@ -59,7 +59,7 @@ final class ToastCommandTest extends TestCase
         $tester->execute(['user' => 'imam@exemple.fr', 'title' => 'Export prêt', '--type' => 'success']);
 
         $tester->assertCommandIsSuccessful();
-        self::assertStringContainsString('Toast envoyé à imam@exemple.fr (topic bip/toasts/imam%40exemple.fr)', preg_replace('/\s+/', ' ', $tester->getDisplay()) ?? '');
+        self::assertStringContainsString('Toast sent to imam@exemple.fr (topic bip/toasts/imam%40exemple.fr)', preg_replace('/\s+/', ' ', $tester->getDisplay()) ?? '');
         self::assertSame(['bip/toasts/imam%40exemple.fr'], $this->published[0]->getTopics());
         self::assertTrue($this->published[0]->isPrivate());
         self::assertSame([['type' => 'success', 'title' => 'Export prêt']], $this->lastPayload());
@@ -108,13 +108,13 @@ final class ToastCommandTest extends TestCase
      */
     public static function provideInvalidInput(): iterable
     {
-        yield 'type inconnu' => [['--type' => 'danger'], 'Type "danger" inconnu'];
-        yield 'durée invalide' => [['--duration' => '2s'], 'La durée doit être un nombre de millisecondes'];
-        yield 'progression invalide' => [['--progress' => 'moitié'], 'La progression doit être un nombre'];
-        yield 'progression hors limites' => [['--progress' => '150'], 'entre 0 et 100'];
-        yield 'action sans url' => [['--action' => ['Ouvrir']], 'Action "Ouvrir" invalide'];
-        yield 'titre vide' => [['title' => '  '], 'ne peut pas être vide'];
-        yield 'utilisateur vide' => [['user' => ''], 'Identifiant d\'utilisateur vide'];
+        yield 'type inconnu' => [['--type' => 'danger'], 'Unknown type "danger"'];
+        yield 'durée invalide' => [['--duration' => '2s'], 'The duration must be a number of milliseconds'];
+        yield 'progression invalide' => [['--progress' => 'moitié'], 'The progress must be a number'];
+        yield 'progression hors limites' => [['--progress' => '150'], 'between 0 and 100'];
+        yield 'action sans url' => [['--action' => ['Ouvrir']], 'Invalid action "Ouvrir"'];
+        yield 'titre vide' => [['title' => '  '], 'title cannot be empty'];
+        yield 'utilisateur vide' => [['user' => ''], 'user identifier cannot be empty'];
     }
 
     /**
@@ -138,7 +138,7 @@ final class ToastCommandTest extends TestCase
         $status = $tester->execute(['user' => '42', 'title' => 'Titre']);
 
         self::assertSame(Command::FAILURE, $status);
-        self::assertStringContainsString('Envoi impossible au hub Mercure : Connexion refusée', preg_replace('/\s+/', ' ', $tester->getDisplay()) ?? '');
+        self::assertStringContainsString('Unable to send the toast to the Mercure hub: Connexion refusée', preg_replace('/\s+/', ' ', $tester->getDisplay()) ?? '');
     }
 
     public function testWithoutMercureExplainsHowToEnableIt(): void
@@ -147,6 +147,6 @@ final class ToastCommandTest extends TestCase
         $status = $tester->execute(['user' => '42', 'title' => 'Titre']);
 
         self::assertSame(Command::FAILURE, $status);
-        self::assertStringContainsString('activez bip.mercure', preg_replace('/\s+/', ' ', $tester->getDisplay()) ?? '');
+        self::assertStringContainsString('enable bip.mercure', preg_replace('/\s+/', ' ', $tester->getDisplay()) ?? '');
     }
 }

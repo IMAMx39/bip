@@ -17,8 +17,8 @@ let observer = null;
 const onWindowToast = (event) => toast(event.detail);
 
 /**
- * Désigne le toaster qui reçoit les toasts (appelé par le contrôleur Stimulus).
- * Les toasts envoyés avant son arrivée sont affichés à ce moment-là.
+ * Sets the toaster that receives the toasts (called by the Stimulus controller).
+ * Toasts sent before it was ready are displayed at that time.
  */
 export function setActiveToaster(toaster) {
     active = toaster;
@@ -32,12 +32,12 @@ export function getActiveToaster() {
 }
 
 /**
- * Affiche un toast depuis n'importe quel script :
+ * Shows a toast from any script:
  *     import { toast } from '@imamx95/bip';
- *     toast({ type: 'success', title: 'Enregistré' });
+ *     toast({ type: 'success', title: 'Saved' });
  *
  * @param {import('./toaster.js').ToastData} data
- * @returns {string|null} l'id du toast, ou null s'il est mis en attente
+ * @returns {string|null} the toast id, or null if it is queued
  */
 export function toast(data) {
     if (active) {
@@ -56,18 +56,18 @@ toast.dismiss = (id) => active?.dismiss(id);
 toast.clear = () => active?.clear();
 
 /**
- * Fait avancer la barre de progression d'un toast (0 à 100), sans le réafficher :
+ * Moves the progress bar of a toast forward (0 to 100), without showing it again:
  *
- *     const id = toast.loading('Import des articles…', { progress: 0 });
+ *     const id = toast.loading('Importing products…', { progress: 0 });
  *     toast.progress(id, 40);
  *
- * null retire la barre.
+ * null removes the bar.
  */
 toast.progress = (id, value) => active?.setProgress(id, value);
 
 /**
- * Coupe (true) ou rétablit (false) son et vibration ; le choix est gardé dans le navigateur.
- * Sans argument : indique si c'est coupé.
+ * Mutes (true) or unmutes (false) sound and vibration; the choice is kept in the browser.
+ * Without an argument: tells whether they are muted.
  */
 toast.mute = (muted) => {
     if (muted !== undefined) setMuted(muted);
@@ -77,18 +77,18 @@ toast.mute = (muted) => {
 let promiseId = 0;
 
 /**
- * Affiche un toast de chargement le temps d'une promesse, puis le transforme en succès ou en erreur.
+ * Shows a loading toast while a promise is pending, then morphs it into a success or an error.
  *
  *     await toast.promise(fetch('/export', { method: 'POST' }), {
- *         loading: 'Export en cours…',
- *         success: 'Export prêt',
- *         error: (e) => ({ title: "L'export a échoué", description: e.message }),
+ *         loading: 'Exporting…',
+ *         success: 'Export ready',
+ *         error: (e) => ({ title: 'The export failed', description: e.message }),
  *     });
  *
- * Chaque message est une chaîne, un objet ToastData ou une fonction qui reçoit le résultat (ou l'erreur).
- * Sans message success / error, le toast de chargement se ferme simplement.
- * Une Response de fetch() dont le statut n'est pas 2xx compte comme une erreur (httpErrors: false pour l'éviter).
- * Renvoie la promesse d'origine : son résultat et ses erreurs restent à l'appelant.
+ * Each message is a string, a ToastData object or a function that receives the result (or the error).
+ * Without a success / error message, the loading toast simply closes.
+ * A fetch() Response whose status is not 2xx counts as an error (httpErrors: false to avoid this).
+ * Returns the original promise: the caller keeps its result and its errors.
  *
  * @template T
  * @param {Promise<T>|(() => Promise<T>)} promise
@@ -138,8 +138,8 @@ function isFailedResponse(value) {
 }
 
 /**
- * Lit les <template data-bip-payload="[…]"> présents dans la page ou ajoutés plus tard
- * (rendu Twig, navigation Turbo Drive, Turbo Stream), affiche leurs toasts puis les supprime.
+ * Reads the <template data-bip-payload="[…]"> elements found in the page or added later
+ * (Twig rendering, Turbo Drive navigation, Turbo Stream), displays their toasts, then removes them.
  */
 export function watchPayloads(root = document) {
     consumePayloads(root);
@@ -170,12 +170,12 @@ function consumePayloads(node) {
             const data = JSON.parse(raw);
             (Array.isArray(data) ? data : [data]).forEach((item) => toast(item));
         } catch (error) {
-            console.error('Bip : payload de toast invalide', error);
+            console.error('Bip: invalid toast payload', error);
         }
     }
 }
 
-/** Réservé aux tests. */
+/** For tests only. */
 export function resetForTests() {
     observer?.disconnect();
     window.removeEventListener('bip:toast', onWindowToast);

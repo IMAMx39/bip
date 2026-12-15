@@ -8,12 +8,12 @@
     <table>
         <thead>
             <tr>
-                {% if with_channel %}<th>Canal</th>{% endif %}
+                {% if with_channel %}<th>Channel</th>{% endif %}
                 <th>Type</th>
-                <th>Titre</th>
+                <th>Title</th>
                 <th>Description</th>
-                <th>Id</th>
-                <th>Durée</th>
+                <th>ID</th>
+                <th>Duration</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -28,11 +28,11 @@
                     <td class="font-normal">{{ toast.id ?? '' }}</td>
                     <td class="font-normal">
                         {%- if toast.duration is defined -%}
-                            {{ toast.duration is null ? 'jusqu\'à fermeture' : toast.duration ~ ' ms' }}
+                            {{ toast.duration is null ? 'until dismissed' : toast.duration ~ ' ms' }}
                         {%- else -%}
-                            <span class="text-muted">par défaut</span>
+                            <span class="text-muted">default</span>
                         {%- endif -%}
-                        {%- if toast.progress is defined %} · {{ toast.progress }} %{% endif -%}
+                        {%- if toast.progress is defined %} · {{ toast.progress }}%{% endif -%}
                     </td>
                     <td class="font-normal">
                         {% for action in toast.actions ?? [] %}
@@ -54,15 +54,15 @@
 
         {% set text %}
             <div class="sf-toolbar-info-piece">
-                <b>Affichés sur la page</b>
+                <b>Displayed on the page</b>
                 <span class="sf-toolbar-status">{{ collector.displayed|length }}</span>
             </div>
             <div class="sf-toolbar-info-piece">
-                <b>En attente (page suivante)</b>
+                <b>Queued (next page)</b>
                 <span class="sf-toolbar-status {{ collector.pending is not empty ? 'sf-toolbar-status-yellow' }}">{{ collector.pending|length }}</span>
             </div>
             <div class="sf-toolbar-info-piece">
-                <b>Envoyés pendant la requête</b>
+                <b>Sent during the request</b>
                 <span class="sf-toolbar-status">{{ collector.sent|length }}</span>
             </div>
         {% endset %}
@@ -87,50 +87,50 @@
     <div class="metrics">
         <div class="metric">
             <span class="value">{{ collector.displayed|length }}</span>
-            <span class="label">Affichés sur la page</span>
+            <span class="label">Displayed on the page</span>
         </div>
         <div class="metric">
             <span class="value">{{ collector.pending|length }}</span>
-            <span class="label">En attente</span>
+            <span class="label">Queued</span>
         </div>
         <div class="metric">
             <span class="value">{{ collector.sent|length }}</span>
-            <span class="label">Envoyés pendant la requête</span>
+            <span class="label">Sent during the request</span>
         </div>
     </div>
 
-    <h3>Affichés sur la page</h3>
-    <p class="text-muted">Lus dans la session par <code>{{ '{{ bip_toaster() }}' }}</code>, y compris ceux ajoutés avant une redirection, et les flashes convertis.</p>
+    <h3>Displayed on the page</h3>
+    <p class="text-muted">Read from the session by <code>{{ '{{ bip_toaster() }}' }}</code>, including those added before a redirect, and converted flashes.</p>
     {% if collector.displayed is empty %}
-        <div class="empty"><p>Aucun toast affiché par <code>bip_toaster()</code> sur cette page.</p></div>
+        <div class="empty"><p>No toast displayed by <code>bip_toaster()</code> on this page.</p></div>
     {% else %}
         {{ _self.toast_table(collector.displayed) }}
     {% endif %}
 
-    <h3>En attente pour la page suivante</h3>
-    <p class="text-muted">Ajoutés à la session mais pas encore affichés (réponse de redirection, page sans <code>{{ '{{ bip_toaster() }}' }}</code>…).</p>
+    <h3>Queued for the next page</h3>
+    <p class="text-muted">Added to the session but not displayed yet (redirect response, page without <code>{{ '{{ bip_toaster() }}' }}</code>…).</p>
     {% if collector.pending is empty %}
-        <div class="empty"><p>Aucun toast en attente.</p></div>
+        <div class="empty"><p>No queued toast.</p></div>
     {% else %}
         {{ _self.toast_table(collector.pending) }}
     {% endif %}
 
-    <h3>Envoyés pendant la requête</h3>
+    <h3>Sent during the request</h3>
     <p class="text-muted">
-        <code>session</code> : <code>toast()</code> / <code>Toaster::add()</code> ·
-        <code>turbo_stream</code> : réponse Turbo Stream ·
-        <code>live_component</code> : <code>LiveToastTrait</code> ·
-        <code>mercure</code> : <code>ToastPublisher::push()</code>
+        <code>session</code>: <code>toast()</code> / <code>Toaster::add()</code> ·
+        <code>turbo_stream</code>: Turbo Stream response ·
+        <code>live_component</code>: <code>LiveToastTrait</code> ·
+        <code>mercure</code>: <code>ToastPublisher::push()</code>
     </p>
     {% if collector.sent is empty %}
-        <div class="empty"><p>Aucun toast envoyé pendant cette requête.</p></div>
+        <div class="empty"><p>No toast sent during this request.</p></div>
     {% else %}
         {{ _self.toast_table(collector.sent, true) }}
     {% endif %}
 
     <h3>Configuration</h3>
     <table>
-        <thead><tr><th>Option</th><th>Valeur</th></tr></thead>
+        <thead><tr><th>Option</th><th>Value</th></tr></thead>
         <tbody>
             {% for name, value in collector.config %}
                 <tr>

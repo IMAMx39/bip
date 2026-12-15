@@ -1,6 +1,6 @@
 {
     "name": "imamx95/bip",
-    "description": "Toasts, alertes et dialogues animés par ressorts pour Symfony UX",
+    "description": "Spring-animated toasts, alerts and dialogs for Symfony UX",
     "type": "symfony-bundle",
     "license": "MIT",
     "keywords": ["symfony-ux", "toast", "notification", "flash", "dialog", "alert", "stimulus", "turbo"],
@@ -37,12 +37,12 @@
         "symfony/yaml": "^7.4 || ^8.0"
     },
     "suggest": {
-        "symfony/security-csrf": "Protéger par un jeton CSRF les actions POST des toasts (bouton Annuler…)",
-        "symfony/translation": "Traduire les libellés de l'interface et les toasts (TranslatableMessage)",
-        "symfony/mercure-bundle": "Afficher des toasts en temps réel depuis un worker Messenger ou une commande (ToastPublisher)",
-        "symfony/messenger": "Afficher automatiquement un toast à la fin d'une tâche Messenger (ToastStamp)",
-        "symfony/ux-live-component": "Afficher un toast depuis une LiveAction (LiveToastTrait)",
-        "symfony/ux-turbo": "Afficher des toasts depuis une réponse Turbo Stream et remplacer data-turbo-confirm"
+        "symfony/security-csrf": "To protect the POST actions of toasts with a CSRF token (Undo button…)",
+        "symfony/translation": "To translate the interface labels and the toasts (TranslatableMessage)",
+        "symfony/mercure-bundle": "To show toasts in real time from a Messenger worker or a command (ToastPublisher)",
+        "symfony/messenger": "To show a toast automatically when a Messenger task is done (ToastStamp)",
+        "symfony/ux-live-component": "To show a toast from a LiveAction (LiveToastTrait)",
+        "symfony/ux-turbo": "To show toasts from a Turbo Stream response and replace data-turbo-confirm"
     },
     "autoload": {
         "psr-4": { "Imamx95\\Bip\\": "src/" }

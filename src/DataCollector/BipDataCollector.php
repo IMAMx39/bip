@@ -10,15 +10,15 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Panneau « Bip » du Profiler : toasts envoyés pendant la requête (et par quel canal),
- * toasts affichés par {{ bip_toaster() }}, toasts restés en file pour la page suivante.
+ * "Bip" panel of the Profiler: toasts sent during the request (and through which channel),
+ * toasts displayed by {{ bip_toaster() }}, toasts still queued for the next page.
  *
  * @internal
  */
 final class BipDataCollector extends AbstractDataCollector
 {
     /**
-     * @param array<string, mixed> $config configuration du bundle
+     * @param array<string, mixed> $config bundle configuration
      */
     public function __construct(
         private readonly Toaster $toaster,
@@ -30,9 +30,9 @@ final class BipDataCollector extends AbstractDataCollector
     {
         $journal = $this->toaster->getJournal();
 
-        // Session encore ouverte : file complète (toasts des requêtes précédentes compris).
-        // Sinon (déjà enregistrée, selon la version de Symfony) : toasts mis en file par cette requête.
-        // Jamais de session démarrée pour le Profiler.
+        // Session still open: full queue (including toasts from previous requests).
+        // Otherwise (already saved, depending on the Symfony version): toasts queued by this request.
+        // The session is never started for the Profiler.
         $pending = $request->hasSession() && $request->getSession()->isStarted() ? $this->toaster->peek() : $journal['queued'];
 
         $this->data = [
@@ -86,8 +86,8 @@ final class BipDataCollector extends AbstractDataCollector
     }
 
     /**
-     * Toasts que l'utilisateur voit à cause de cette requête : affichés sur la page,
-     * en attente pour la page suivante, ou envoyés par un autre canal que la session.
+     * Toasts the user sees because of this request: displayed on the page,
+     * queued for the next page, or sent through a channel other than the session.
      */
     public function getCount(): int
     {

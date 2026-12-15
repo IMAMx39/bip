@@ -8,8 +8,8 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Message du domaine de traduction « bip », avec un texte anglais de repli
- * (langue sans catalogue Bip, ou composant Translation absent).
+ * Message of the "bip" translation domain, with an English fallback
+ * (language without a Bip catalogue, or Translation component not installed).
  *
  * @internal
  */
@@ -29,7 +29,7 @@ final class BipMessage implements TranslatableInterface
     {
         $text = $translator->trans($this->key, $this->parameters, 'bip', $locale);
 
-        // Sans catalogue (ou avec le traducteur de repli), le traducteur renvoie la clé
+        // Without a catalogue (or with the fallback translator), the translator returns the key
         return $text === strtr($this->key, $this->parameters) ? strtr($this->default, $this->parameters) : $text;
     }
 }

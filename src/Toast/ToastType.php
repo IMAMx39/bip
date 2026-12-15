@@ -13,7 +13,7 @@ enum ToastType: string
     case Loading = 'loading';
 
     /**
-     * Convertit un type de flash Symfony classique (success, danger, notice…) en type de toast.
+     * Converts a regular Symfony flash type (success, danger, notice…) to a toast type.
      */
     public static function fromFlashType(string $flashType): self
     {

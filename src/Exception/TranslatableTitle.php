@@ -8,7 +8,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Titre traduit dans un domaine donné, sans dépendre de symfony/translation.
+ * Title translated in a given domain, without depending on symfony/translation.
  *
  * @internal
  */

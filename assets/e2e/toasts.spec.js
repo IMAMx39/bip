@@ -50,6 +50,28 @@ test.describe('toasts', () => {
         await expect(toasts(page)).toHaveCount(1);
     });
 
+    test('un toast transformé a la même taille que le même toast affiché directement', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' }); // tailles finales posées sans animation
+        await open(page, '/fr/');
+
+        // Plusieurs textes : la largeur d'un texte est rarement un nombre entier de pixels
+        const sizes = await page.evaluate((titles) => titles.map((title, i) => {
+            const show = (data) => window.dispatchEvent(new CustomEvent('bip:toast', { detail: { duration: null, ...data } }));
+            const linesHeight = (id) => document.querySelector(`.bip-toast[data-id="${id}"] .bip-toast__body`).offsetHeight;
+            const data = { type: 'success', title, actions: [{ label: 'Ouvrir', url: '/' }] };
+
+            show({ ...data, id: `direct-${i}` });
+            show({ id: `morph-${i}`, type: 'loading', title: '…' });
+            show({ ...data, id: `morph-${i}` });
+
+            return { title, direct: linesHeight(`direct-${i}`), morph: linesHeight(`morph-${i}`) };
+        }), ['PDF prêt', 'Facture validée', 'Commande enregistrée', 'Export prêt à télécharger', 'Stock bas', 'Nouvelle version disponible', 'Import terminé', 'Lignes restaurées']);
+
+        for (const { title, direct, morph } of sizes) {
+            expect(morph, title).toBe(direct);
+        }
+    });
+
     test('une réponse Turbo Stream affiche un toast sans changer de page', async ({ page }) => {
         await open(page, '/fr/');
         await markPage(page);

@@ -47,7 +47,7 @@ final class ExceptionToastSubscriberTest extends TestCase
         self::assertTrue($event->isPropagationStopped());
 
         self::assertSame([['type' => 'warning', 'title' => 'Plus que 2 articles en stock.']], $this->queued($request));
-        self::assertSame([['info', 'Exception métier affichée en toast : {class} "{message}".']], $this->logs);
+        self::assertSame([['info', 'Business exception shown as a toast: {class} "{message}".']], $this->logs);
     }
 
     public function testTurboStreamRequestKeepsThePage(): void

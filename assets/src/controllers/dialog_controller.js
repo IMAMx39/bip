@@ -2,13 +2,13 @@ import { Controller } from '@hotwired/stimulus';
 import { AnimatedDialog } from '../dialog.js';
 
 /**
- * Posé par <twig:Bip:Dialog> sur un <dialog class="bip-dialog">.
+ * Set by <twig:Bip:Dialog> on a <dialog class="bip-dialog">.
  *
- * Ouvrir depuis n'importe où dans la page :
- *     <button type="button" data-bip-open="new-contact">Nouveau contact</button>
+ * Open it from anywhere in the page:
+ *     <button type="button" data-bip-open="new-contact">New contact</button>
  *
- * Ou depuis le dialogue : data-action="imamx95--bip--dialog#open" / "#close".
- * Ouvert d'office si open-value vaut true (ex. formulaire réaffiché avec des erreurs).
+ * Or from the dialog: data-action="imamx95--bip--dialog#open" / "#close".
+ * Open from the start if open-value is true (e.g. form displayed again with errors).
  */
 export default class extends Controller {
     static values = { open: Boolean };

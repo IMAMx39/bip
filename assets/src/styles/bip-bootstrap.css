@@ -1,12 +1,12 @@
 /*
- * Bip — thème Bootstrap 5.3.
- * En plus de bip.css, dans n'importe quel ordre : import '@imamx95/bip/styles/bip-bootstrap.css';
- * (voir « Thèmes Bootstrap et Tailwind » dans le README pour l'entrée d'importmap.php).
+ * Bip: Bootstrap 5.3 theme.
+ * In addition to bip.css, in any order: import '@imamx95/bip/styles/bip-bootstrap.css';
+ * (see "Bootstrap and Tailwind themes" in the README for the importmap.php entry).
  *
- * Les toasts, alertes et dialogues reprennent les variables de Bootstrap : police, arrondis, ombre,
- * couleur primaire et couleurs des alertes. Ils suivent son mode sombre (data-bs-theme="dark").
- * Les variables sont posées sur les éléments de Bip avec une spécificité nulle :
- * .bip-toaster { --bip-radius: 0; } suffit pour en changer une.
+ * Toasts, alerts and dialogs use the Bootstrap variables: font, border radius, shadow,
+ * primary color and alert colors. They follow its dark mode (data-bs-theme="dark").
+ * The variables are set on the Bip elements with zero specificity:
+ * .bip-toaster { --bip-radius: 0; } is enough to change one of them.
  */
 
 :where(.bip-toaster, .bip-dialog, .bip-alert) {

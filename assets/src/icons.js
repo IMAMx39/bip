@@ -9,7 +9,7 @@ const PATHS = {
 };
 
 /**
- * Crée une icône SVG (trait, couleur courante), masquée aux lecteurs d'écran.
+ * Creates an SVG icon (stroke, current color), hidden from screen readers.
  * @param {'success'|'error'|'warning'|'info'|'loading'|'close'} name
  */
 export function icon(name) {
