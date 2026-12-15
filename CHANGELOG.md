@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.3 — 2026-12-15
+
+### Corrections
+
+- **Session démarrée pour les visiteurs anonymes** : `{{ bip_toaster() }}` démarrait la session sur chaque page, même sans toast à afficher. Symfony rendait alors la page privée, donc exclue du cache HTTP partagé. La session n'est plus lue que si le visiteur en a déjà une, ou si elle a été démarrée pendant la requête.
+- **Toast persistant fermé tout seul** : un toast en pause (survol, focus clavier, onglet caché) remplacé par un toast persistant ou de chargement de même `id` se fermait à la reprise. Le toast « hors ligne » était concerné.
+- **Toast fermé sous la souris** : un toast mis à jour pendant son survol relançait sa minuterie. Il attend désormais que la souris sorte, et garde toute sa durée. Un toast qui a le focus clavier reste aussi en pause quand la souris le quitte.
+- **Confirmation perdue** : appuyer sur Échap ou cliquer sur le fond pendant l'animation de fermeture remplaçait la réponse déjà donnée ; `confirm()` renvoyait `false` après un clic sur « Confirmer ». La première réponse compte. `prompt()` et `<twig:Bip:Dialog>` sont corrigés aussi.
+- **Sécurité, URL des actions** : une URL `javascript:` contenant une tabulation, un retour à la ligne ou un caractère de contrôle (`java\nscript:`) passait le filtre des actions de toast. Seules les applications qui construisent l'URL d'une action à partir d'une saisie d'utilisateur étaient exposées.
+
 ## 1.3.2 — 2026-12-14
 
 ### Corrections
