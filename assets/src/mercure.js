@@ -1,8 +1,8 @@
 /**
- * Abonnement aux toasts publiés par ToastPublisher (Mercure), sur le topic privé de l'utilisateur.
+ * Subscription to the toasts published by ToastPublisher (Mercure), on the private topic of the user.
  *
- * La connexion est gardée sur le conteneur des toasts (data-turbo-permanent) : elle survit aux
- * navigations Turbo et n'est rouverte que si le hub ou le topic changent (changement d'utilisateur).
+ * The connection is kept on the toast container (data-turbo-permanent): it survives Turbo
+ * navigations and is only reopened if the hub or the topic changes (another user).
  *
  * @param {HTMLElement & {bipMercure?: {url: string, source: EventSource}}} element
  * @param {{hub: string, topic: string, protocol?: string}|false|null|undefined} config
@@ -29,7 +29,7 @@ export function syncMercure(element, config, show) {
 }
 
 /**
- * Un hub Mercure 1.0 attend match= ; un hub 0.x attend topic=. Mélanger les deux est refusé (400).
+ * A Mercure 1.0 hub expects match=; a 0.x hub expects topic=. Mixing both is refused (400).
  */
 function subscriptionUrl({ hub, topic, protocol }) {
     const url = new URL(hub, window.location.href);

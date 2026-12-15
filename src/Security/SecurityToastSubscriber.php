@@ -25,8 +25,8 @@ use Symfony\Component\Security\Http\Event\SwitchUserEvent;
 use Symfony\Component\Security\Http\SecurityEvents;
 
 /**
- * Toasts de connexion, de déconnexion, de page protégée et de fin de prise de contrôle d'un compte.
- * Le rappel « Vous agissez en tant que… » est rendu par {{ bip_toaster() }} (voir BipRuntime).
+ * Toasts for login, logout, protected pages and the end of a user impersonation.
+ * The "You are acting as…" reminder is rendered by {{ bip_toaster() }} (see BipRuntime).
  *
  * @internal
  */
@@ -34,7 +34,7 @@ final class SecurityToastSubscriber implements EventSubscriberInterface
 {
     private const LOGIN_REQUIRED = '_bip_login_required';
 
-    /** Jeton intermédiaire de scheb/2fa-bundle : la connexion n'est pas terminée */
+    /** Intermediate token of scheb/2fa-bundle: the login is not complete */
     private const TWO_FACTOR_TOKEN = 'Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorTokenInterface';
 
     private readonly AuthenticationTrustResolver $trustResolver;
@@ -55,10 +55,10 @@ final class SecurityToastSubscriber implements EventSubscriberInterface
     {
         return [
             LoginSuccessEvent::class => 'onLoginSuccess',
-            // Après SessionLogoutListener (priorité 0), qui vide la session
+            // After SessionLogoutListener (priority 0), which clears the session
             LogoutEvent::class => ['onLogout', -64],
             SecurityEvents::SWITCH_USER => 'onSwitchUser',
-            // Avant l'ExceptionListener du pare-feu (priorité 1), qui redirige vers la connexion
+            // Before the ExceptionListener of the firewall (priority 1), which redirects to the login page
             KernelEvents::EXCEPTION => ['onKernelException', 2],
             KernelEvents::RESPONSE => 'onKernelResponse',
         ];
@@ -96,7 +96,7 @@ final class SecurityToastSubscriber implements EventSubscriberInterface
     {
         $token = $event->getToken();
 
-        // Retour au compte d'origine : le jeton n'est plus un SwitchUserToken
+        // Back to the original account: the token is no longer a SwitchUserToken
         if ($this->config['switch_user'] && null !== $token && !$token instanceof SwitchUserToken && $this->watchesRequest($event->getRequest())) {
             $this->toaster->add(Toast::info(new BipMessage('bip.security.impersonation_ended', 'You are back on your account.')));
         }
@@ -117,7 +117,7 @@ final class SecurityToastSubscriber implements EventSubscriberInterface
     }
 
     /**
-     * Le toast n'est ajouté que si le pare-feu redirige vers la connexion (pas pour une réponse 401 d'API).
+     * The toast is only added if the firewall redirects to the login page (not for a 401 API response).
      */
     public function onKernelResponse(ResponseEvent $event): void
     {
@@ -133,8 +133,8 @@ final class SecurityToastSubscriber implements EventSubscriberInterface
     }
 
     /**
-     * Même parcours que l'ExceptionListener du pare-feu : il redirige vers la connexion pour une
-     * AuthenticationException, ou un accès refusé à un utilisateur qui n'est pas pleinement connecté.
+     * Same logic as the ExceptionListener of the firewall: it redirects to the login page for an
+     * AuthenticationException, or when access is denied to a user who is not fully authenticated.
      */
     private function requiresLogin(\Throwable $exception): bool
     {

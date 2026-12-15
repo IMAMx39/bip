@@ -40,17 +40,17 @@ export const DEFAULT_OPTIONS = Object.freeze({
     spring: {},
 });
 
-/** Pile repliée : décalage entre deux toasts, réduction par rang, nombre de toasts qui dépassent. */
+/** Collapsed stack: offset between two toasts, shrinking per rank, number of toasts peeking out. */
 const PEEK = 14;
 const SHRINK = 0.05;
 const PEEKING = 3;
-/** Durée max (en images) de la surveillance d'un conteneur sorti de la page : environ 2 s. */
+/** Maximum time (in frames) spent watching a container that left the page: about 2 s. */
 const ROOT_WAIT_FRAMES = 120;
 
 let uid = 0;
 
 /**
- * Pile de toasts animés par ressorts, sans dépendance. Ne connaît ni Stimulus ni Symfony.
+ * Stack of spring-animated toasts, without dependencies. Knows nothing about Stimulus or Symfony.
  */
 export class Toaster {
     /**
@@ -60,20 +60,20 @@ export class Toaster {
     constructor(root, options = {}) {
         this.root = root;
         this.toasts = [];
-        /** @type {ToastData[]} toasts reçus pendant que le conteneur était hors de la page */
+        /** @type {ToastData[]} toasts received while the container was out of the page */
         this.deferred = [];
         this.expanded = false;
-        /** Onglet en arrière-plan : les minuteries attendent le retour de l'utilisateur. */
+        /** Tab in the background: the timers wait for the user to come back. */
         this.pageHidden = document.hidden === true;
         this.configure(options);
 
-        // Un toast arrivé dans un onglet caché (Mercure, fin d'export…) ne doit pas expirer sans être vu
+        // A toast that arrives in a hidden tab (Mercure, end of an export…) must not expire without being seen
         document.addEventListener('visibilitychange', () => {
             this.pageHidden = document.hidden === true;
             this.toasts.forEach((t) => (this.pageHidden ? this.pause(t) : this.resume(t)));
         });
 
-        // Pile repliée : dépliée au survol ou quand le focus clavier y entre
+        // Collapsed stack: unfolds on hover or when the keyboard focus enters it
         root.addEventListener('mouseenter', () => this.expand());
         root.addEventListener('mouseleave', () => this.collapse());
         root.addEventListener('focusin', () => this.expand());
@@ -106,21 +106,21 @@ export class Toaster {
         }
     }
 
-    /** Pile repliée en mode « collapsed » : un seul toast entier, les autres dépassent derrière. */
+    /** Stack folded in "collapsed" mode: only one full toast, the others peek out behind it. */
     get collapsible() {
         return this.options.stack === 'collapsed';
     }
 
     /**
-     * Affiche un toast, ou transforme sur place celui qui a le même id.
+     * Shows a toast, or morphs the one with the same id in place.
      * @param {ToastData} data
-     * @returns {string} l'id du toast
+     * @returns {string} the toast id
      */
     show(data) {
         const normalized = normalize(data);
 
-        // Conteneur hors de la page (Turbo le déplace pendant un rendu) : rien ne peut y être
-        // mesuré, le toast serait créé avec une hauteur nulle. Il attend le retour du conteneur.
+        // Container out of the page (Turbo moves it during a render): nothing can be measured there,
+        // the toast would be created with a height of zero. It waits for the container to come back.
         if (!this.root.isConnected) {
             const index = this.deferred.findIndex((d) => d.id === normalized.id);
             this.deferred.splice(index === -1 ? this.deferred.length : index, index === -1 ? 0 : 1, normalized);
@@ -132,7 +132,7 @@ export class Toaster {
         const existing = this.toasts.find((t) => t.id === normalized.id);
 
         if (existing && isSameToast(existing.data, normalized)) {
-            this.schedule(existing); // déjà affiché tel quel (rappel renvoyé à chaque page…) : on le garde
+            this.schedule(existing); // already displayed as is (reminder sent again on each page…): keep it
         } else if (existing && isProgressUpdate(existing.data, normalized)) {
             this.setProgress(existing.id, normalized.progress);
         } else if (existing) {
@@ -161,8 +161,8 @@ export class Toaster {
     }
 
     /**
-     * Met à jour la barre de progression d'un toast (0 à 100) sans le réafficher.
-     * null retire la barre.
+     * Updates the progress bar of a toast (0 to 100) without showing it again.
+     * null removes the bar.
      *
      * @param {string} id
      * @param {number|null} value
@@ -173,7 +173,7 @@ export class Toaster {
 
         const progress = clampProgress(value);
         if (progress === null || toast.progressBar === null) {
-            // apparition ou disparition de la barre : la hauteur change, on passe par morph
+            // the bar appears or disappears: the height changes, so go through morph
             this.morph(toast, { ...toast.data, progress });
             return;
         }
@@ -182,7 +182,7 @@ export class Toaster {
         paintProgress(toast.progressBar, progress);
     }
 
-    /** Déplie la pile (mode « collapsed ») et met les minuteries en pause. */
+    /** Unfolds the stack ("collapsed" mode) and pauses the timers. */
     expand() {
         if (!this.collapsible || this.expanded) return;
         this.expanded = true;
@@ -191,7 +191,7 @@ export class Toaster {
         this.layout();
     }
 
-    /** Replie la pile et relance les minuteries. */
+    /** Folds the stack and restarts the timers. */
     collapse(force = false) {
         if (!this.expanded || (!force && !this.collapsible)) return;
         this.expanded = false;
@@ -201,7 +201,7 @@ export class Toaster {
         this.layout();
     }
 
-    /** Affiche les toasts mis en attente pendant que le conteneur était hors de la page. */
+    /** Shows the toasts queued while the container was out of the page. */
     flushDeferred() {
         if (!this.root.isConnected || this.deferred.length === 0) return;
         const queue = this.deferred;
@@ -209,9 +209,9 @@ export class Toaster {
         queue.forEach((data) => this.show(data));
     }
 
-    // --- interne ---------------------------------------------------------
+    // --- internal --------------------------------------------------------
 
-    /** Surveille le retour du conteneur dans la page (le contrôleur Stimulus appelle aussi flushDeferred()). */
+    /** Waits for the container to come back into the page (the Stimulus controller also calls flushDeferred()). */
     waitForRoot() {
         if (this.waiting) return;
         this.waiting = true;
@@ -268,7 +268,7 @@ export class Toaster {
     morph(toast, data) {
         const { el } = toast;
 
-        // FLIP : taille finale mesurée sans contrainte, puis animation depuis la taille actuelle
+        // FLIP: final size measured without constraints, then animation from the current size
         el.style.width = '';
         el.style.height = '';
         this.render(toast, data);
@@ -375,8 +375,8 @@ export class Toaster {
             const link = document.createElement('a');
             link.className = `bip-toast__action${primary}`;
             link.href = action.url;
-            // Turbo précharge les liens au survol : une action peut agir dès qu'elle est appelée
-            // (« Quitter » d'un switch_user), elle ne doit l'être qu'au clic.
+            // Turbo prefetches links on hover: an action may take effect as soon as it is requested
+            // ("Exit" of a switch_user), so it must only be requested on click.
             link.dataset.turboPrefetch = 'false';
             link.textContent = action.label;
             link.addEventListener('click', () => this.remove(toast));
@@ -395,7 +395,7 @@ export class Toaster {
     }
 
     /**
-     * Action POST : petit formulaire (Turbo l'intercepte s'il est présent), jeton CSRF dans _token.
+     * POST action: small form (handled by Turbo if it is installed), CSRF token in _token.
      */
     renderPostAction(toast, action, primary) {
         const form = document.createElement('form');
@@ -419,10 +419,10 @@ export class Toaster {
 
         form.addEventListener('submit', (event) => {
             if (button.disabled) {
-                event.preventDefault(); // double clic : un seul envoi
+                event.preventDefault(); // double click: submit only once
                 return;
             }
-            // Après l'envoi : retirer le formulaire pendant l'événement annulerait l'envoi natif
+            // After the submission: removing the form during the event would cancel the native submission
             setTimeout(() => {
                 button.disabled = true;
                 this.remove(toast);
@@ -439,18 +439,18 @@ export class Toaster {
         let offset = 0;
 
         this.toasts.forEach((toast, index) => {
-            // Repliée : les toasts de derrière prennent la hauteur de celui de devant et dépassent de PEEK px
+            // Folded: the toasts behind take the height of the front one and peek out by PEEK px
             const height = folded && index > 0 ? front.natural : toast.natural;
             toast.height.set(height);
             toast.depth.set(folded ? index : 0);
             toast.y.set(folded ? index * PEEK : offset);
             toast.el.style.zIndex = String(count - index);
             toast.el.inert = folded && index >= PEEKING;
-            toast.el.toggleAttribute('data-behind', folded && index > 0); // contenu masqué derrière le premier
+            toast.el.toggleAttribute('data-behind', folded && index > 0); // content hidden behind the first one
             offset += height + this.options.gap;
         });
 
-        // Dépliée : le conteneur couvre toute la pile pour que le survol ne se perde pas entre deux toasts
+        // Unfolded: the container covers the whole stack so that hover is not lost between two toasts
         this.root.style.height = this.expanded && count > 0 ? `${offset - this.options.gap}px` : '';
     }
 
@@ -473,8 +473,8 @@ export class Toaster {
     }
 
     /**
-     * Toast que l'utilisateur regarde, ou ne peut pas voir : survolé, focus clavier, pile dépliée, onglet caché.
-     * Le focus est lu dans la page : morph() remplace les boutons, et leur perte de focus n'est pas toujours signalée.
+     * Toast the user is looking at, or cannot see: hovered, keyboard focus, unfolded stack, hidden tab.
+     * The focus is read from the page: morph() replaces the buttons, and their loss of focus is not always reported.
      */
     isHeld(toast) {
         return toast.hovered || this.expanded || this.pageHidden || toast.el.contains(document.activeElement);
@@ -483,13 +483,13 @@ export class Toaster {
     schedule(toast) {
         clearTimeout(toast.timer);
         toast.timer = null;
-        toast.paused = false; // la pause du contenu précédent ne vaut plus, surtout si le toast devient persistant
+        toast.paused = false; // the pause of the previous content no longer applies, especially if the toast becomes persistent
         const duration = this.duration(toast);
         if (duration === null) return;
 
         toast.remaining = duration;
         if (this.isHeld(toast)) {
-            toast.paused = true; // toute la durée est gardée pour resume()
+            toast.paused = true; // the full duration is kept for resume()
             return;
         }
 
@@ -543,7 +543,7 @@ function paintProgress(track, progress) {
     track.firstElementChild.style.transform = `scaleX(${progress / 100})`;
 }
 
-/** Exactement le même toast : rien à réafficher. */
+/** Exactly the same toast: nothing to show again. */
 function isSameToast(current, next) {
     return current.progress === next.progress
         && current.sound === next.sound
@@ -551,7 +551,7 @@ function isSameToast(current, next) {
         && isProgressUpdate({ ...current, progress: 0 }, { ...next, progress: 0 });
 }
 
-/** Même toast, seule la progression avance : pas besoin de le réafficher. */
+/** Same toast, only the progress moves: no need to show it again. */
 function isProgressUpdate(current, next) {
     return current.progress !== null
         && next.progress !== null
@@ -563,8 +563,8 @@ function isProgressUpdate(current, next) {
 }
 
 /**
- * Le protocole est lu par l'analyseur d'URL du navigateur : il ignore les tabulations, retours à la ligne et
- * caractères de contrôle (« java\nscript: »), qu'une expression régulière sur le texte brut laisserait passer.
+ * The protocol is read by the URL parser of the browser: it ignores the tabs, line breaks and
+ * control characters ("java\nscript:") that a regular expression on the raw text would let through.
  */
 function isSafeUrl(url) {
     try {

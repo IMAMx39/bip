@@ -66,7 +66,7 @@ final class BipBundle extends AbstractBundle
             ->info('Spring that animates the toasts.')
             ->addDefaultsIfNotSet()
             ->children();
-        // Au-delà, l'intégration à pas fixe (1/240 s) n'est plus stable ; sans amortissement, le toast oscillerait sans fin
+        // Beyond these limits, the fixed-step integration (1/240 s) is no longer stable; without damping, the toast would oscillate forever
         $spring->floatNode('stiffness')->min(1)->max(10000)->defaultValue(380)->info('Stiffness: the higher it is, the snappier the movement.');
         $spring->floatNode('damping')->min(1)->max(400)->defaultValue(30)->info('Damping: the lower it is, the more the toast bounces.');
 
@@ -96,7 +96,7 @@ final class BipBundle extends AbstractBundle
         $autoErrors->booleanNode('session_expired')->defaultTrue()->info('401 response: "Your session has expired".');
         $autoErrors->scalarNode('login_route')->defaultNull()->info('Login route: adds a "Log in again" button to the expired session toast.');
         $autoErrors->booleanNode('offline')->defaultTrue()->info('Offline / back online.');
-        // scalarNode et non booleanNode : null est une valeur valide (« automatique »)
+        // scalarNode and not booleanNode: null is a valid value ("automatic")
         $autoErrors->scalarNode('keep_page')
             ->defaultNull()
             ->info('401, 403 and 5xx: keep the page and show the toast instead of the error page rendered by Turbo. null = yes, except for a 5xx in debug mode (Symfony exception page).')
@@ -188,7 +188,7 @@ final class BipBundle extends AbstractBundle
             ->children();
 
         foreach (self::DEFAULT_DURATIONS as $type => $default) {
-            // scalarNode et non integerNode : null est une valeur valide (« jusqu'à fermeture »)
+            // scalarNode and not integerNode: null is a valid value ("until dismissed")
             $durations->scalarNode($type)
                 ->defaultValue($default)
                 ->validate()
@@ -216,7 +216,7 @@ final class BipBundle extends AbstractBundle
             ->tag('kernel.reset', ['method' => 'reset']);
         $services->alias('bip.toaster', Toaster::class)->public();
 
-        // Panneau du Profiler (utilisé seulement si le Profiler est activé)
+        // Profiler panel (only used when the Profiler is enabled)
         if (class_exists(AbstractDataCollector::class)) {
             $services->set(BipDataCollector::class)
                 ->args([
@@ -265,14 +265,14 @@ final class BipBundle extends AbstractBundle
             ->tag('kernel.event_subscriber')
             ->tag('monolog.logger', ['channel' => 'request']);
 
-        // Toujours enregistrée : sans Mercure, elle explique comment l'activer
+        // Always registered: without Mercure, it explains how to enable it
         if (class_exists(Command::class)) {
             $services->set(ToastCommand::class)
                 ->args([service(ToastPublisher::class)->nullOnInvalid()])
                 ->tag('console.command', ['command' => ToastCommand::NAME, 'description' => 'Send a toast to a user through Mercure']);
         }
 
-        // ToastStamp : le middleware est ajouté à chaque bus par MessengerToastPass
+        // ToastStamp: the middleware is added to each bus by MessengerToastPass
         if (interface_exists(MessageBusInterface::class)) {
             $services->set(MessengerToastPass::MIDDLEWARE_ID, ToastMiddleware::class)
                 ->args([
@@ -334,7 +334,7 @@ final class BipBundle extends AbstractBundle
     {
         parent::build($container);
 
-        // Avant MessengerPass (priorité 0), qui construit les bus à partir de leur liste de middlewares
+        // Before MessengerPass (priority 0), which builds the buses from their middleware list
         $container->addCompilerPass(new MessengerToastPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 10);
     }
 
@@ -346,7 +346,7 @@ final class BipBundle extends AbstractBundle
 
         $paths = [__DIR__.'/../assets/src' => '@imamx95/bip'];
 
-        // Symfony 8.2+ : AssetMapper a son propre bundle et sa propre clé de configuration
+        // Symfony 8.2+: AssetMapper has its own bundle and its own configuration key
         if ($builder->hasExtension('asset_mapper')) {
             $builder->prependExtensionConfig('asset_mapper', ['paths' => $paths]);
         } else {
@@ -365,13 +365,13 @@ final class BipBundle extends AbstractBundle
             return false;
         }
 
-        // Même vérification que les paquets officiels Symfony UX (3.8)
+        // Same check as the official Symfony UX packages (3.8)
         $bundlesMetadata = $builder->getParameter('kernel.bundles_metadata');
         if (!\is_array($bundlesMetadata) || !isset($bundlesMetadata['FrameworkBundle'])) {
             return false;
         }
 
-        // Symfony 8.2+ : AssetMapperBundle ; avant : configuration fournie par FrameworkBundle
+        // Symfony 8.2+: AssetMapperBundle; before: configuration provided by FrameworkBundle
         return isset($bundlesMetadata['AssetMapperBundle'])
             || is_file($bundlesMetadata['FrameworkBundle']['path'].'/Resources/config/asset_mapper.php');
     }

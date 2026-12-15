@@ -7,15 +7,15 @@ namespace Imamx95\Bip\Toast;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 /**
- * Bouton affiché dans un toast : un lien (GET) ou un petit formulaire (POST, avec jeton CSRF).
+ * Button displayed in a toast: a link (GET) or a small form (POST, with a CSRF token).
  */
 final readonly class ToastAction
 {
     public const METHODS = ['GET', 'POST'];
 
     /**
-     * @param string|null $csrfTokenId identifiant du jeton CSRF à générer (actions POST), comme pour isCsrfTokenValid()
-     * @param string|null $token       jeton CSRF déjà généré (rempli par le Toaster)
+     * @param string|null $csrfTokenId id of the CSRF token to generate (POST actions), as for isCsrfTokenValid()
+     * @param string|null $token       already generated CSRF token (filled in by the Toaster)
      */
     public function __construct(
         public string|TranslatableInterface $label,

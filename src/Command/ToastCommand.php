@@ -16,9 +16,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Envoie un toast à un utilisateur par Mercure, pour essayer la configuration sans écrire de code :
+ * Sends a toast to a user through Mercure, to try out the configuration without writing code:
  *
- *     bin/console bip:toast imam@exemple.fr "Export prêt" --type=success --action="Télécharger=/exports/42.csv"
+ *     bin/console bip:toast user@example.com "Export ready" --type=success --action="Download=/exports/42.csv"
  *
  * @internal
  */

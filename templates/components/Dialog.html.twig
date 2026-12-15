@@ -1,16 +1,16 @@
 {#
-    <button type="button" data-bip-open="new-contact">Nouveau contact</button>
+    <button type="button" data-bip-open="new-contact">New contact</button>
 
-    <twig:Bip:Dialog id="new-contact" title="Nouveau contact">
+    <twig:Bip:Dialog id="new-contact" title="New contact">
         {{ form(form) }}
         <twig:block name="footer">
-            <button type="button" class="bip-button" data-bip-dismiss>Annuler</button>
-            <button type="submit" form="contact" class="bip-button bip-button--primary">Créer</button>
+            <button type="button" class="bip-button" data-bip-dismiss>Cancel</button>
+            <button type="submit" form="contact" class="bip-button bip-button--primary">Create</button>
         </twig:block>
     </twig:Bip:Dialog>
 
-    Props : id (obligatoire), title, size (md|lg), open (ouvert au chargement), closable.
-    Tout élément portant data-bip-dismiss ferme le dialogue.
+    Props: id (required), title, size (md|lg), open (open on page load), closable.
+    Any element with data-bip-dismiss closes the dialog.
 #}
 {% props id, title = null, size = 'md', open = false, closable = true %}
 <dialog {{ attributes.defaults({

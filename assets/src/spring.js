@@ -1,8 +1,8 @@
 /**
- * Ressort amorti (masse / raideur / amortissement), intégré à pas fixe.
+ * Damped spring (mass / stiffness / damping), integrated with a fixed step.
  *
- * Changer la cible pendant l'animation conserve la vitesse en cours :
- * une animation interrompue garde son élan au lieu de repartir de zéro.
+ * Changing the target during the animation keeps the current velocity:
+ * an interrupted animation keeps its momentum instead of starting again from zero.
  */
 
 export const DEFAULT_SPRING = Object.freeze({ stiffness: 380, damping: 30, mass: 1 });
@@ -57,7 +57,7 @@ export class Spring {
         }
     }
 
-    /** Place la valeur immédiatement, sans animation. */
+    /** Sets the value immediately, without animation. */
     jump(value) {
         this.value = value;
         this.target = value;
@@ -67,8 +67,8 @@ export class Spring {
     }
 
     /**
-     * Avance la simulation de dt secondes. Renvoie true quand le ressort est au repos.
-     * Exposé pour les tests.
+     * Advances the simulation by dt seconds. Returns true when the spring is at rest.
+     * Exposed for tests.
      */
     step(dt) {
         const { stiffness, damping, mass } = this.config;

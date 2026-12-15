@@ -30,7 +30,7 @@ final class BipRuntime implements RuntimeExtensionInterface
     public const TRANSLATION_DOMAIN = 'bip';
 
     /**
-     * Libellés de l'interface : nom => [clé de traduction, texte par défaut sans traduction].
+     * Interface labels: name => [translation key, default text without translation].
      */
     public const LABELS = [
         'close' => ['bip.close', 'Close'],
@@ -68,10 +68,10 @@ final class BipRuntime implements RuntimeExtensionInterface
     }
 
     /**
-     * À placer une fois dans base.html.twig, juste avant </body>.
+     * To place once in base.html.twig, right before </body>.
      *
-     * @param bool|null $sound   son des toasts sur cette page (null = configuration bip.feedback.sound)
-     * @param bool|null $vibrate vibration sur cette page (null = configuration bip.feedback.vibrate)
+     * @param bool|null $sound   sound of the toasts on this page (null = bip.feedback.sound configuration)
+     * @param bool|null $vibrate vibration on this page (null = bip.feedback.vibrate configuration)
      */
     public function renderToaster(?string $position = null, ?bool $sound = null, ?bool $vibrate = null): string
     {
@@ -107,7 +107,7 @@ final class BipRuntime implements RuntimeExtensionInterface
     }
 
     /**
-     * Libellé traduit de l'interface (bouton Fermer, Annuler…), dans la langue de la requête.
+     * Translated interface label (Close button, Cancel…), in the language of the request.
      */
     public function label(string $name): string
     {
@@ -122,18 +122,18 @@ final class BipRuntime implements RuntimeExtensionInterface
 
         $label = $this->translator->trans($key, [], self::TRANSLATION_DOMAIN);
 
-        // Langue sans catalogue Bip et sans langue de repli : le traducteur renvoie la clé
+        // Language without a Bip catalogue and without a fallback language: the translator returns the key
         return $label === $key ? $default : $label;
     }
 
     /**
-     * Abonnement de l'utilisateur connecté à son topic Mercure privé (cookie d'autorisation compris).
+     * Subscription of the logged-in user to their private Mercure topic (including the authorization cookie).
      *
      * @return array{hub: string, topic: string, protocol: string}|false
      */
     private function mercureSubscription(): array|false
     {
-        // Avant de lire l'utilisateur : cela suffit à rendre la page privée (plus de cache HTTP partagé)
+        // Before reading the user: that alone makes the page private (no more shared HTTP cache)
         if (null === $this->publisher) {
             return false;
         }
@@ -149,9 +149,9 @@ final class BipRuntime implements RuntimeExtensionInterface
             try {
                 $this->mercureAuthorization->setCookie($request, [$topic], [], [], $this->publisher->getHubName());
             } catch (MercureException $e) {
-                // Hub sur un autre domaine (page sur localhost, hub sur 127.0.0.1), ou cookie « __Secure- » avec un hub
-                // en HTTP : sans cookie, le hub refuserait l'abonnement.
-                // La page reste affichée, sans les toasts temps réel.
+                // Hub on another domain (page on localhost, hub on 127.0.0.1), or "__Secure-" cookie with a hub
+                // over HTTP: without the cookie, the hub would refuse the subscription.
+                // The page is still displayed, without real-time toasts.
                 $this->logger?->warning('Bip: real-time toasts are disabled on this page, the Mercure authorization cookie could not be created: {error}', [
                     'error' => $e->getMessage(),
                     'exception' => $e,
@@ -165,15 +165,15 @@ final class BipRuntime implements RuntimeExtensionInterface
     }
 
     /**
-     * Rappel affiché à chaque page tant qu'un compte est pris en main (switch_user), avec un bouton Quitter.
-     * Même id à chaque page : avec Turbo, le toast déjà affiché est conservé tel quel.
+     * Reminder shown on every page while a user is being impersonated (switch_user), with an Exit button.
+     * Same id on every page: with Turbo, the toast already displayed is kept as is.
      *
      * @return list<array<string, mixed>>
      */
     private function impersonationReminder(): array
     {
         $security = $this->options['security'] ?? null;
-        // Avant de lire l'utilisateur : cela suffit à rendre la page privée (plus de cache HTTP partagé)
+        // Before reading the user: that alone makes the page private (no more shared HTTP cache)
         if (null === $security || !$security['enabled'] || !$security['switch_user']) {
             return [];
         }
@@ -245,9 +245,9 @@ final class BipRuntime implements RuntimeExtensionInterface
             'sessionExpired' => $config['session_expired'],
             'loginUrl' => $loginUrl,
             'offline' => $config['offline'],
-            // Garder la page plutôt que laisser Turbo afficher la page d'erreur (le toast serait perdu)
+            // Keep the page rather than letting Turbo show the error page (the toast would be lost)
             'keepPage' => $config['keep_page'] ?? true,
-            // Mode debug, réglage automatique : une 5xx affiche quand même la page d'exception de Symfony
+            // Debug mode, automatic setting: a 5xx still shows the Symfony exception page
             'exceptionPage' => null === ($config['keep_page'] ?? null) && ($this->options['debug'] ?? false),
         ];
     }

@@ -3,17 +3,17 @@ import { confirm } from '../dialog.js';
 import { label } from '../labels.js';
 
 /**
- * Demande une confirmation avant de suivre un lien, cliquer un bouton ou envoyer un formulaire.
+ * Asks for a confirmation before following a link, clicking a button or submitting a form.
  *
  *     <form method="post" action="…"
  *           data-controller="imamx95--bip--confirm"
- *           data-imamx95--bip--confirm-title-value="Supprimer le client ?"
- *           data-imamx95--bip--confirm-message-value="Cette action est irréversible."
+ *           data-imamx95--bip--confirm-title-value="Delete this customer?"
+ *           data-imamx95--bip--confirm-message-value="This cannot be undone."
  *           data-imamx95--bip--confirm-danger-value="true">
  */
 export default class extends Controller {
     static values = {
-        // Vides par défaut : les libellés traduits de {{ bip_toaster() }} s'appliquent
+        // Empty by default: the translated labels of {{ bip_toaster() }} apply
         title: String,
         message: String,
         confirmLabel: String,
@@ -34,7 +34,7 @@ export default class extends Controller {
 
     async intercept(event) {
         if (this.confirmed) {
-            this.confirmed = false; // laisse passer cette fois-ci
+            this.confirmed = false; // let it through this time
             return;
         }
 

@@ -2,14 +2,14 @@ import { Spring } from './spring.js';
 import { label } from './labels.js';
 
 /**
- * Anime un <dialog class="bip-dialog"> natif :
+ * Animates a native <dialog class="bip-dialog">:
  *   <dialog class="bip-dialog">
  *     <div class="bip-dialog__scrim" data-bip-dismiss></div>
  *     <div class="bip-dialog__panel">…</div>
  *   </dialog>
  *
- * Ouverture par ressort depuis l'élément déclencheur, Échap et clic sur le fond pour fermer,
- * focus piégé par le navigateur (showModal).
+ * Opens with a spring from the trigger element, closes with Escape or a click on the backdrop,
+ * focus trapped by the browser (showModal).
  */
 export class AnimatedDialog {
     /**
@@ -31,7 +31,7 @@ export class AnimatedDialog {
         this.progress = new Spring(0, (value) => this.paint(value), spring);
 
         this.onCancel = (event) => {
-            event.preventDefault(); // Échap : on anime la fermeture au lieu de couper net
+            event.preventDefault(); // Escape: animate the closing instead of cutting it short
             this.close();
         };
         this.onClick = (event) => {
@@ -48,7 +48,7 @@ export class AnimatedDialog {
         return this.dialog.open && this.progress.target === 1;
     }
 
-    /** @param {Element|null} [trigger] élément d'où part l'animation */
+    /** @param {Element|null} [trigger] element the animation starts from */
     open(trigger = null) {
         this.returnValue = null;
         this.closing = false;
@@ -64,8 +64,8 @@ export class AnimatedDialog {
     }
 
     /**
-     * Pendant l'animation de fermeture, les appels suivants sont ignorés : la première réponse compte
-     * (Échap juste après « Confirmer » ne doit pas annuler).
+     * During the closing animation, further calls are ignored: the first answer counts
+     * (Escape right after "Confirm" must not cancel).
      *
      * @param {string|null} [returnValue]
      */
@@ -113,7 +113,7 @@ function originOf(trigger) {
 let titleId = 0;
 
 /**
- * Coquille commune de confirm() et prompt() : <dialog>, fond, panneau, titre et message.
+ * Shell shared by confirm() and prompt(): <dialog>, backdrop, panel, title and message.
  */
 function createShell(title, message) {
     const dialog = document.createElement('dialog');
@@ -158,7 +158,7 @@ function button(text, className, dismiss = null) {
 }
 
 /**
- * Remplace window.confirm() par un dialogue animé. Résout true si l'utilisateur confirme.
+ * Replaces window.confirm() with an animated dialog. Resolves to true if the user confirms.
  *
  * @param {{
  *   title: string,
@@ -209,13 +209,13 @@ export function confirm(options) {
 let fieldId = 0;
 
 /**
- * Remplace window.prompt() par un dialogue animé avec un champ de saisie.
- * Résout la valeur saisie, ou null si l'utilisateur annule.
+ * Replaces window.prompt() with an animated dialog that has an input field.
+ * Resolves to the entered value, or null if the user cancels.
  *
- *     const motif = await prompt({ title: 'Motif du refus', required: true, multiline: true });
- *     if (motif === null) return;
+ *     const reason = await prompt({ title: 'Reason for refusal', required: true, multiline: true });
+ *     if (reason === null) return;
  *
- * validate(valeur) renvoie un message d'erreur, ou rien si la valeur convient.
+ * validate(value) returns an error message, or nothing if the value is fine.
  *
  * @param {{
  *   title: string,
@@ -256,7 +256,7 @@ export function prompt(options) {
 
     const form = document.createElement('form');
     form.className = 'bip-dialog__form';
-    form.noValidate = true; // messages d'erreur affichés dans le dialogue, pas en bulle
+    form.noValidate = true; // error messages are displayed in the dialog, not in a browser bubble
 
     const field = document.createElement('div');
     field.className = 'bip-field';
@@ -340,7 +340,7 @@ export function prompt(options) {
             if (!error.hidden) showError(null);
         });
 
-        // Entrée dans un champ multiligne : retour à la ligne ; Ctrl/Cmd + Entrée valide
+        // Enter in a multiline field: new line; Ctrl/Cmd + Enter submits
         if (multiline) {
             input.addEventListener('keydown', (event) => {
                 if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {

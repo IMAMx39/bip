@@ -16,14 +16,14 @@ use Symfony\Component\Messenger\Stamp\ReceivedStamp;
 use Symfony\Component\Messenger\Stamp\SentStamp;
 
 /**
- * Pousse les toasts d'un ToastStamp. Ajouté à tous les bus par le bundle.
+ * Pushes the toasts of a ToastStamp. Added to every bus by the bundle.
  *
- * - Succès : quand un handler a traité le message (worker, transport sync://, ou sans transport).
- *   Un message seulement envoyé vers un transport n'est pas encore traité : rien n'est poussé.
- * - Échec dans un worker : à l'abandon définitif seulement (WorkerMessageFailedEvent sans nouvelle tentative).
- * - Échec sans worker : au niveau du dispatch(), une seule fois.
+ * - Success: when a handler has processed the message (worker, sync:// transport, or no transport).
+ *   A message that was only sent to a transport is not processed yet: nothing is pushed.
+ * - Failure in a worker: only when it gives up for good (WorkerMessageFailedEvent without retry).
+ * - Failure without a worker: at the dispatch() level, only once.
  *
- * Une erreur de Mercure ne fait jamais échouer le message : le handler serait relancé.
+ * A Mercure error never makes the message fail: the handler would run again.
  *
  * @internal
  */
@@ -46,14 +46,14 @@ final class ToastMiddleware implements MiddlewareInterface
             throw new \LogicException('ToastStamp requires Mercure: enable bip.mercure. Try running "composer require symfony/mercure-bundle".');
         }
 
-        // Reçu d'un transport (worker ou sync://) : c'est ici que le handler s'exécute
+        // Received from a transport (worker or sync://): this is where the handler runs
         $received = null !== $envelope->last(ReceivedStamp::class);
 
         try {
             $result = $stack->next()->handle($envelope, $stack);
         } catch (\Throwable $e) {
-            // Reçu d'un transport : le worker décide des nouvelles tentatives (onWorkerMessageFailed),
-            // et un échec avec sync:// remonte jusqu'au dispatch() d'origine, qui le signale.
+            // Received from a transport: the worker decides about retries (onWorkerMessageFailed),
+            // and a sync:// failure bubbles up to the original dispatch(), which reports it.
             if (!$received) {
                 $this->push($stamp, $stamp->getFailure());
             }
@@ -62,7 +62,7 @@ final class ToastMiddleware implements MiddlewareInterface
         }
 
         $handled = [] !== $result->all(HandledStamp::class);
-        // Envoyé à un transport sans être reçu ici : pas encore traité (asynchrone), ou déjà signalé (sync://)
+        // Sent to a transport without being received here: not processed yet (async), or already reported (sync://)
         $sentAway = !$received && [] !== $result->all(SentStamp::class);
 
         if ($handled && !$sentAway) {

@@ -8,7 +8,7 @@ use PHPUnit\Framework\Assert;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Assertions PHPUnit sur les toasts affichés par la dernière réponse d'un test fonctionnel.
+ * PHPUnit assertions on the toasts displayed by the last response of a functional test.
  *
  *     final class InvoiceControllerTest extends WebTestCase
  *     {
@@ -17,24 +17,24 @@ use Symfony\Component\HttpFoundation\Response;
  *         public function testValidate(): void
  *         {
  *             $client = static::createClient();
- *             $client->request('POST', '/factures/118/valider');
+ *             $client->request('POST', '/invoices/118/validate');
  *             $client->followRedirect();
  *
- *             self::assertToastDisplayed('success', 'Facture validée');
+ *             self::assertToastDisplayed('success', 'Invoice validated');
  *         }
  *     }
  *
- * Les toasts sont lus dans la page rendue ({{ bip_toaster() }}) et dans les réponses Turbo Stream.
- * Ils sont affichés au rendu : après une redirection, l'assertion porte donc sur la page suivante.
+ * Toasts are read from the rendered page ({{ bip_toaster() }}) and from Turbo Stream responses.
+ * They are displayed at render time: after a redirect, the assertion is therefore about the next page.
  *
  * @phpstan-require-extends \Symfony\Bundle\FrameworkBundle\Test\WebTestCase
  */
 trait BipAssertionsTrait
 {
     /**
-     * @param string|null $type        success, error, warning, info, loading ; null = tous les types
-     * @param string|null $title       titre exact ; null = n'importe lequel
-     * @param string|null $description description exacte ; null = n'importe laquelle
+     * @param string|null $type        success, error, warning, info, loading; null = any type
+     * @param string|null $title       exact title; null = any title
+     * @param string|null $description exact description; null = any description
      */
     public static function assertToastDisplayed(?string $type = null, ?string $title = null, ?string $description = null, string $message = ''): void
     {
@@ -49,7 +49,7 @@ trait BipAssertionsTrait
     }
 
     /**
-     * @param string|null $type null = tous les types
+     * @param string|null $type null = any type
      */
     public static function assertNoToast(?string $type = null, string $message = ''): void
     {
@@ -63,7 +63,7 @@ trait BipAssertionsTrait
     }
 
     /**
-     * @param string|null $type null = tous les types
+     * @param string|null $type null = any type
      */
     public static function assertToastCount(int $expected, ?string $type = null, string $message = ''): void
     {
@@ -77,9 +77,9 @@ trait BipAssertionsTrait
     }
 
     /**
-     * Toasts affichés par la réponse donnée, ou par la dernière réponse du client de test.
+     * Toasts displayed by the given response, or by the last response of the test client.
      *
-     * @return list<array<string, mixed>> données des toasts : type, title, description, id, actions…
+     * @return list<array<string, mixed>> toast data: type, title, description, id, actions…
      */
     public static function getDisplayedToasts(Response|string|null $response = null): array
     {

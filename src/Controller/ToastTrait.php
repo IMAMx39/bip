@@ -10,14 +10,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Service\Attribute\Required;
 
 /**
- * À utiliser dans un contrôleur autowiré :
+ * To use in an autowired controller:
  *
  *     use ToastTrait;
- *     $this->toast(Toast::success('Commande enregistrée'));
+ *     $this->toast(Toast::success('Order saved'));
  *
- * Sans rechargement (Turbo Stream) :
+ * Without reloading the page (Turbo Stream):
  *
- *     return $this->toastStream(Toast::success('Ajouté au panier'));
+ *     return $this->toastStream(Toast::success('Added to cart'));
  */
 trait ToastTrait
 {
@@ -35,7 +35,7 @@ trait ToastTrait
     }
 
     /**
-     * Réponse Turbo Stream qui affiche les toasts sans recharger la page (messages traduits).
+     * Turbo Stream response that shows the toasts without reloading the page (translated messages).
      */
     protected function toastStream(Toast ...$toasts): Response
     {

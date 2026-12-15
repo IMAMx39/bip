@@ -7,15 +7,15 @@ namespace Imamx95\Bip\Security;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
- * Nom affiché d'un utilisateur dans les toasts (« Bienvenue, Imam »).
+ * Name of a user as displayed in toasts ("Welcome, Alice").
  *
  * @internal
  */
 final class UserName
 {
     /**
-     * @param string|null $property propriété ou méthode de l'utilisateur (firstName lit getFirstName(), firstName() ou $firstName) ;
-     *                              null, ou valeur vide : getUserIdentifier()
+     * @param string|null $property property or method of the user (firstName reads getFirstName(), firstName() or $firstName);
+     *                              null, or an empty value: getUserIdentifier()
      */
     public static function of(UserInterface $user, ?string $property): string
     {

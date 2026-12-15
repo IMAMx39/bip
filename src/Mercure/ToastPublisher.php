@@ -12,13 +12,13 @@ use Symfony\Component\Mercure\Update;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
- * Affiche un toast en temps réel chez un utilisateur, sans requête de sa part :
- * depuis un worker Messenger, une commande, un listener…
+ * Shows a toast to a user in real time, without any request from them:
+ * from a Messenger worker, a command, a listener…
  *
- *     $publisher->push($user, Toast::success('Export prêt')->id('export-42')->action('Télécharger', $url));
+ *     $publisher->push($user, Toast::success('Export ready')->id('export-42')->action('Download', $url));
  *
- * Le toast passe par Mercure, sur un topic privé propre à l'utilisateur ; {{ bip_toaster() }}
- * s'y abonne automatiquement quand l'utilisateur est connecté.
+ * The toast goes through Mercure, on a private topic that belongs to the user; {{ bip_toaster() }}
+ * subscribes to it automatically when the user is logged in.
  */
 final class ToastPublisher
 {
@@ -36,9 +36,9 @@ final class ToastPublisher
     }
 
     /**
-     * @param string|UserInterface $user   utilisateur, ou son identifiant (getUserIdentifier())
+     * @param string|UserInterface $user   user, or their identifier (getUserIdentifier())
      * @param Toast|list<Toast>    $toasts
-     * @param string|null          $locale langue de traduction des messages (pas de requête dans un worker)
+     * @param string|null          $locale language used to translate the messages (there is no request in a worker)
      */
     public function push(string|UserInterface $user, Toast|array $toasts, ?string $locale = null): void
     {
@@ -69,7 +69,7 @@ final class ToastPublisher
     }
 
     /**
-     * Topic privé de l'utilisateur.
+     * Private topic of the user.
      */
     public function topicFor(string|UserInterface $user): string
     {
@@ -92,8 +92,8 @@ final class ToastPublisher
     }
 
     /**
-     * Version du protocole Mercure du hub : « 1.0 » (abonnement par match=) ou « 0.x » (topic=).
-     * symfony/mercure ne la connaît que depuis sa prise en charge du protocole 1.0 : avant, c'est 0.x.
+     * Mercure protocol version of the hub: "1.0" (subscription with match=) or "0.x" (topic=).
+     * symfony/mercure only exposes it since it supports protocol 1.0: before that, it is 0.x.
      */
     public function getProtocolVersion(): string
     {
