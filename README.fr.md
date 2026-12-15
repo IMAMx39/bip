@@ -35,7 +35,7 @@ Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes
 - **Thème clair / sombre**, thèmes Bootstrap 5.3 et Tailwind CSS 4, `prefers-reduced-motion` respecté,
   aucune dépendance JS hors Stimulus.
 
-> **Statut : 1.3, stable.** L'API publique suit le [versionnage sémantique](https://semver.org/lang/fr/) ;
+> **Statut : 1.4, stable.** L'API publique suit le [versionnage sémantique](https://semver.org/lang/fr/) ;
 > les changements sont listés dans le [CHANGELOG](CHANGELOG.md) (en anglais).
 
 ## Essayer : Bip Lab

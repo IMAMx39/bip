@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 — 2026-12-15
 
 ### Added
 
@@ -11,6 +11,10 @@
 
 - **Developer messages are now in English**: exceptions, logs, browser console messages, help of the `bip:toast` command, configuration reference (`config:dump-reference bip`), `BipAssertionsTrait` failure messages and the Profiler panel. The public API does not change, and neither do the translated labels shown to your users. If your application or your tests check the exact text of one of these messages, update the expected text.
 - The comments of the source code and this changelog are also in English.
+
+### Fixed
+
+- **Truncated toast after morphing**: when a toast morphed into another one (loading → success), its text often wrapped onto a second line and its button was cut off at the bottom. The measured width was rounded, sometimes to a fraction of a pixel less than the text needed.
 
 ## 1.3.4 — 2026-12-15
 
