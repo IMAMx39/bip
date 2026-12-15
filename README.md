@@ -15,7 +15,10 @@
 [![PHP](https://img.shields.io/packagist/dependency-v/imamx95/bip/php.svg)](https://packagist.org/packages/imamx95/bip)
 [![License](https://img.shields.io/packagist/l/imamx95/bip.svg)](LICENSE)
 
-![Bip toasts in the light theme](docs/images/toasts.png)
+<picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/toasts.png">
+    <img src="docs/images/demo.gif" alt="A loading toast morphs into a success, several toasts stack up, then a dialog asks to confirm a deletion" width="800">
+</picture>
 
 Your existing `addFlash()` calls become toasts, **without touching your controllers**.
 On top of that, Bip adds a PHP, Twig and JavaScript API for notifications, alerts and confirmations.
@@ -33,7 +36,7 @@ On top of that, Bip adds a PHP, Twig and JavaScript API for notifications, alert
   no JS dependency besides Stimulus.
 
 > **Status: 1.3, stable.** The public API follows [semantic versioning](https://semver.org/);
-> changes are listed in the [CHANGELOG](CHANGELOG.md) (in French).
+> changes are listed in the [CHANGELOG](CHANGELOG.md).
 
 ## Try it: Bip Lab
 
@@ -80,7 +83,7 @@ and Docker; the [lab's README](https://github.com/IMAMx39/bip-lab#readme) has th
 - [Configuration](#configuration)
 - [Customizing the look](#customizing-the-look)
 - [How it works](#how-it-works)
-- [Development](#development)
+- [Contributing](#contributing)
 
 ## Requirements
 
@@ -99,7 +102,7 @@ composer require imamx95/bip
 ```
 
 > Coming from 0.1? Four behaviors change in 1.0: see
-> [Upgrading from 0.1](CHANGELOG.md#mettre-à-jour-depuis-01) in the CHANGELOG.
+> [Upgrading from 0.1](CHANGELOG.md#upgrading-from-01) in the CHANGELOG.
 
 With **Symfony Flex**, the bundle and its Stimulus controllers are enabled automatically.
 Without Flex, add them by hand:
@@ -1438,30 +1441,10 @@ otherwise Bip follows the system.
   for Mercure…), right before Turbo displays it.
 - Toasts sent from JavaScript before the controller connects are queued, then displayed.
 
-## Development
+## Contributing
 
-```bash
-composer install
-vendor/bin/phpunit
-vendor/bin/phpstan analyse
-vendor/bin/php-cs-fixer fix      # code style (Symfony conventions); CI runs "check --diff"
-
-cd assets && npm install && npm test
-```
-
-End-to-end tests in a real browser: a small Symfony application (`tests/E2E`), with AssetMapper,
-Turbo and the bundle's Stimulus controllers, served by `php -S` and driven by Playwright.
-
-```bash
-cd assets
-npx playwright install chromium   # the first time
-npm run test:e2e
-```
-
-JavaScript core demo, without Symfony: run `php -S localhost:8000` at the repository root,
-then open `http://localhost:8000/demo/`.
-
-Contributions are welcome: open an issue to discuss a change before a large pull request.
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to set up the
+project, run the tests and name your branch. To report a security problem, see [SECURITY.md](SECURITY.md).
 
 ## License
 
