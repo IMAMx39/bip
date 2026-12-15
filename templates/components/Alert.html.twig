@@ -1,10 +1,10 @@
 {#
-    <twig:Bip:Alert type="warning" title="Client au-dessus de son encours">
-        Encours autorisé 15 000 € · actuel 17 420 €.
+    <twig:Bip:Alert type="warning" title="Customer over their credit limit">
+        Credit limit $15,000 · current $17,420.
     </twig:Bip:Alert>
 
-    Props : type (success|error|warning|info), title, dismissible, compact.
-    Tout autre attribut (class, id, data-*) est transmis à l'élément racine.
+    Props: type (success|error|warning|info), title, dismissible, compact.
+    Any other attribute (class, id, data-*) is passed to the root element.
 #}
 {% props type = 'info', title = null, dismissible = false, compact = false %}
 {% set type = type in ['success', 'error', 'warning', 'info'] ? type : 'info' %}

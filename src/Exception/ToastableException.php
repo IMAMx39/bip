@@ -7,17 +7,17 @@ namespace Imamx95\Bip\Exception;
 use Imamx95\Bip\Toast\Toast;
 
 /**
- * Exception métier qui s'affiche en toast au lieu de la page d'erreur.
+ * Business exception shown as a toast instead of the error page.
  *
- *     final class StockInsuffisant extends \DomainException implements ToastableException
+ *     final class OutOfStock extends \DomainException implements ToastableException
  *     {
  *         public function toToast(): Toast
  *         {
- *             return Toast::warning('Stock insuffisant')->description($this->getMessage());
+ *             return Toast::warning('Out of stock')->description($this->getMessage());
  *         }
  *     }
  *
- * Pour garder le domaine indépendant de Bip, listez plutôt l'exception dans bip.exceptions.
+ * To keep the domain independent from Bip, list the exception in bip.exceptions instead.
  */
 interface ToastableException extends \Throwable
 {

@@ -7,15 +7,15 @@ namespace Imamx95\Bip\Toast;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 /**
- * Bouton affiché dans un toast : un lien (GET) ou un petit formulaire (POST, avec jeton CSRF).
+ * Button displayed in a toast: a link (GET) or a small form (POST, with a CSRF token).
  */
 final readonly class ToastAction
 {
     public const METHODS = ['GET', 'POST'];
 
     /**
-     * @param string|null $csrfTokenId identifiant du jeton CSRF à générer (actions POST), comme pour isCsrfTokenValid()
-     * @param string|null $token       jeton CSRF déjà généré (rempli par le Toaster)
+     * @param string|null $csrfTokenId id of the CSRF token to generate (POST actions), as for isCsrfTokenValid()
+     * @param string|null $token       already generated CSRF token (filled in by the Toaster)
      */
     public function __construct(
         public string|TranslatableInterface $label,
@@ -25,10 +25,10 @@ final readonly class ToastAction
         public ?string $token = null,
     ) {
         if (!\in_array($method, self::METHODS, true)) {
-            throw new \InvalidArgumentException(\sprintf('Méthode "%s" non prise en charge pour une action de toast. Valeurs possibles : %s.', $method, implode(', ', self::METHODS)));
+            throw new \InvalidArgumentException(\sprintf('Method "%s" is not supported for a toast action. Possible values: %s.', $method, implode(', ', self::METHODS)));
         }
         if ('GET' === $method && null !== $csrfTokenId) {
-            throw new \InvalidArgumentException('Un jeton CSRF n\'a de sens que pour une action POST.');
+            throw new \InvalidArgumentException('A CSRF token only makes sense for a POST action.');
         }
     }
 
@@ -50,7 +50,7 @@ final readonly class ToastAction
     public function toArray(\Closure $translate): array
     {
         if ($this->needsToken()) {
-            throw new \LogicException(\sprintf('L\'action "%s" demande un jeton CSRF : ajoutez le toast avec le Toaster ($this->toast(), $this->toastStream(), Toaster::streamResponse()) plutôt qu\'avec ToastStream.', $this->url));
+            throw new \LogicException(\sprintf('The action "%s" needs a CSRF token: add the toast with the Toaster ($this->toast(), $this->toastStream(), Toaster::streamResponse()) rather than with ToastStream.', $this->url));
         }
 
         $data = ['label' => $translate($this->label), 'url' => $this->url];

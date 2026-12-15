@@ -9,21 +9,21 @@ use Symfony\Component\Messenger\Stamp\StampInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
- * Toast affiché automatiquement chez un utilisateur quand le message a été traité,
- * ou quand son traitement a définitivement échoué (plus de nouvelle tentative).
+ * Toast shown automatically to a user when the message has been processed,
+ * or when its processing has failed for good (no more retries).
  *
  *     $stamp = new ToastStamp($user,
- *         success: Toast::success('Export prêt')->action('Télécharger', $url),
- *         failure: Toast::error('L\'export a échoué'),
+ *         success: Toast::success('Export ready')->action('Download', $url),
+ *         failure: Toast::error('The export failed'),
  *     );
  *
- *     $this->toast(Toast::loading('Export en cours…')->id($stamp->getId()));
+ *     $this->toast(Toast::loading('Exporting…')->id($stamp->getId()));
  *     $bus->dispatch(new ExportClients($id), [$stamp]);
  *
- * Le toast de chargement se transforme alors en succès ou en erreur, sans code dans le handler.
- * Demande bip.mercure : le toast arrive par Mercure, depuis le worker.
+ * The loading toast then morphs into a success or an error, without any code in the handler.
+ * Requires bip.mercure: the toast arrives through Mercure, from the worker.
  *
- * Le stamp voyage avec le message : il ne garde que l'identifiant de l'utilisateur.
+ * The stamp travels with the message: it only keeps the user identifier.
  */
 final class ToastStamp implements StampInterface
 {
@@ -33,11 +33,11 @@ final class ToastStamp implements StampInterface
     private readonly ?Toast $failure;
 
     /**
-     * @param string|UserInterface $user    utilisateur, ou son identifiant (getUserIdentifier())
-     * @param Toast|null           $success toast affiché quand le message a été traité
-     * @param Toast|null           $failure toast affiché quand le traitement a définitivement échoué
-     * @param string|null          $id      id commun aux toasts qui n'en ont pas ; généré si null
-     * @param string|null          $locale  langue des messages traduisibles (pas de requête dans un worker)
+     * @param string|UserInterface $user    user, or their identifier (getUserIdentifier())
+     * @param Toast|null           $success toast shown when the message has been processed
+     * @param Toast|null           $failure toast shown when the processing has failed for good
+     * @param string|null          $id      id shared by the toasts that have none; generated if null
+     * @param string|null          $locale  language of the translatable messages (there is no request in a worker)
      */
     public function __construct(
         string|UserInterface $user,
@@ -48,14 +48,14 @@ final class ToastStamp implements StampInterface
     ) {
         $this->user = $user instanceof UserInterface ? $user->getUserIdentifier() : $user;
         if ('' === $this->user) {
-            throw new \InvalidArgumentException('Identifiant d\'utilisateur vide.');
+            throw new \InvalidArgumentException('The user identifier cannot be empty.');
         }
         if (null === $success && null === $failure) {
-            throw new \InvalidArgumentException('Un ToastStamp a besoin d\'un toast de succès, d\'échec, ou des deux.');
+            throw new \InvalidArgumentException('A ToastStamp needs a success toast, a failure toast, or both.');
         }
 
         $this->id = $id ?? 'bip-messenger-'.bin2hex(random_bytes(8));
-        // Même id pour le succès et l'échec : un toast de chargement de même id se transforme en l'un ou l'autre
+        // Same id for success and failure: a loading toast with this id morphs into one or the other
         $this->success = null === $success?->getId() ? $success?->id($this->id) : $success;
         $this->failure = null === $failure?->getId() ? $failure?->id($this->id) : $failure;
     }
@@ -66,7 +66,7 @@ final class ToastStamp implements StampInterface
     }
 
     /**
-     * Id des toasts : à donner au toast de chargement affiché au moment du dispatch.
+     * Id of the toasts: give it to the loading toast shown when dispatching the message.
      */
     public function getId(): string
     {

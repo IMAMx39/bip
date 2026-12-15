@@ -1,20 +1,20 @@
 import { label } from './labels.js';
 
 /**
- * Toasts d'erreur automatiques pour Turbo et la connexion réseau.
+ * Automatic error toasts for Turbo and the network connection.
  *
- * - Réponse 5xx à un formulaire ou une frame Turbo : « Une erreur est survenue. »
- * - 401 : « Votre session a expiré », avec un bouton « Se reconnecter » si loginUrl est fourni.
- * - 403 : « Vous n'avez pas l'autorisation. »
- * - Requête Turbo impossible (réseau) : « Connexion au serveur impossible. »
- * - Passage hors ligne puis retour en ligne : toast persistant, transformé à la reconnexion.
+ * - 5xx response to a Turbo form or frame: "Something went wrong."
+ * - 401: "Your session has expired", with a "Log in again" button if loginUrl is provided.
+ * - 403: "You are not allowed to do this."
+ * - Failed Turbo request (network): "Unable to reach the server."
+ * - Going offline, then back online: persistent toast, which morphs when the connection is back.
  *
- * Les navigations de page (Turbo Drive) et les préchargements de liens sont ignorés pour les
- * erreurs HTTP : la page d'erreur s'affiche déjà, ou rien n'a été demandé par l'utilisateur.
+ * Page navigations (Turbo Drive) and link prefetching are ignored for HTTP errors:
+ * the error page is already displayed, or the user did not ask for anything.
  *
- * Pour un formulaire ou une frame, Turbo remplacerait la page par la page d'erreur renvoyée par
- * le serveur, et le toast avec elle. Avec keepPage, Bip annule ce rendu : l'utilisateur garde
- * sa page et ses saisies. exceptionPage laisse passer la page d'exception d'une 5xx (mode debug).
+ * For a form or a frame, Turbo would replace the page with the error page returned by the
+ * server, and the toast with it. With keepPage, Bip cancels this rendering: the user keeps
+ * their page and their input. exceptionPage lets the exception page of a 5xx through (debug mode).
  *
  * @typedef {{
  *   serverError?: boolean,
@@ -38,7 +38,7 @@ let installed = false;
 
 /**
  * @param {AutoErrorsOptions|false|null|undefined} config
- * @param {(data: object) => unknown} toast fonction d'affichage
+ * @param {(data: object) => unknown} toast display function
  */
 export function installAutoErrors(config, toast) {
     options = config ? { ...config } : null;
@@ -52,7 +52,7 @@ export function installAutoErrors(config, toast) {
     installed = true;
 }
 
-/** Réservé aux tests. */
+/** For tests only. */
 export function uninstallAutoErrors() {
     document.removeEventListener('turbo:before-fetch-response', onFetchResponse);
     document.removeEventListener('turbo:fetch-request-error', onFetchError);
@@ -91,14 +91,14 @@ function onFetchResponse(event) {
     }
 }
 
-/** Empêche Turbo de remplacer la page par la page d'erreur : le toast reste visible. */
+/** Prevents Turbo from replacing the page with the error page: the toast stays visible. */
 function keepPage(event) {
     if (options?.keepPage) event.preventDefault();
 }
 
 function onFetchError(event) {
     if (!options?.network) return;
-    if (event.target instanceof HTMLAnchorElement) return; // préchargement au survol d'un lien
+    if (event.target instanceof HTMLAnchorElement) return; // link prefetched on hover
 
     show?.({ type: 'error', id: 'bip-network-error', title: label('networkError') });
 }

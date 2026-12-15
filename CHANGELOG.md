@@ -1,134 +1,145 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Documentation site in English and French**, with a link in the header to switch between the two.
+- `CONTRIBUTING.md`, `SECURITY.md`, and issue and pull request templates.
+
+### Changed
+
+- **Developer messages are now in English**: exceptions, logs, browser console messages, help of the `bip:toast` command, configuration reference (`config:dump-reference bip`), `BipAssertionsTrait` failure messages and the Profiler panel. The public API does not change, and neither do the translated labels shown to your users. If your application or your tests check the exact text of one of these messages, update the expected text.
+- The comments of the source code and this changelog are also in English.
+
 ## 1.3.4 — 2026-12-15
 
-### Corrections
+### Fixed
 
-- **Cache HTTP avec SecurityBundle** : la correction de la 1.3.3 ne suffisait pas quand SecurityBundle est installé. `{{ bip_toaster() }}` lisait l'utilisateur connecté sur chaque page, ce qui la rendait privée pour les visiteurs anonymes. L'utilisateur n'est plus lu que si une fonctionnalité en a besoin : `bip.mercure`, ou le rappel `switch_user` de `bip.security`. Avec l'une des deux, la page reste privée, car son contenu dépend de l'utilisateur ; `security: { switch_user: false }` garde les autres toasts de sécurité sans cet effet.
+- **HTTP cache with SecurityBundle**: the 1.3.3 fix was not enough when SecurityBundle is installed. `{{ bip_toaster() }}` read the logged-in user on every page, which made it private for anonymous visitors. The user is now only read when a feature needs it: `bip.mercure`, or the `switch_user` reminder of `bip.security`. With either of them, the page stays private, because its content depends on the user; `security: { switch_user: false }` keeps the other security toasts without this effect.
 
 ## 1.3.3 — 2026-12-15
 
-### Corrections
+### Fixed
 
-- **Session démarrée pour les visiteurs anonymes** : `{{ bip_toaster() }}` démarrait la session sur chaque page, même sans toast à afficher. Symfony rendait alors la page privée, donc exclue du cache HTTP partagé. La session n'est plus lue que si le visiteur en a déjà une, ou si elle a été démarrée pendant la requête.
-- **Toast persistant fermé tout seul** : un toast en pause (survol, focus clavier, onglet caché) remplacé par un toast persistant ou de chargement de même `id` se fermait à la reprise. Le toast « hors ligne » était concerné.
-- **Toast fermé sous la souris** : un toast mis à jour pendant son survol relançait sa minuterie. Il attend désormais que la souris sorte, et garde toute sa durée. Un toast qui a le focus clavier reste aussi en pause quand la souris le quitte.
-- **Confirmation perdue** : appuyer sur Échap ou cliquer sur le fond pendant l'animation de fermeture remplaçait la réponse déjà donnée ; `confirm()` renvoyait `false` après un clic sur « Confirmer ». La première réponse compte. `prompt()` et `<twig:Bip:Dialog>` sont corrigés aussi.
-- **Sécurité, URL des actions** : une URL `javascript:` contenant une tabulation, un retour à la ligne ou un caractère de contrôle (`java\nscript:`) passait le filtre des actions de toast. Seules les applications qui construisent l'URL d'une action à partir d'une saisie d'utilisateur étaient exposées.
+- **Session started for anonymous visitors**: `{{ bip_toaster() }}` started the session on every page, even without any toast to display. Symfony then made the page private, and so excluded from the shared HTTP cache. The session is now only read if the visitor already has one, or if it was started during the request.
+- **Persistent toast closing by itself**: a paused toast (hover, keyboard focus, hidden tab) replaced by a persistent or loading toast with the same `id` closed when the timers resumed. The "offline" toast was affected.
+- **Toast closing under the mouse**: a toast updated while hovered restarted its timer. It now waits for the mouse to leave, and keeps its full duration. A toast that has the keyboard focus also stays paused when the mouse leaves it.
+- **Lost confirmation**: pressing Escape or clicking the backdrop during the closing animation replaced the answer already given; `confirm()` returned `false` after a click on "Confirm". The first answer counts. `prompt()` and `<twig:Bip:Dialog>` are fixed too.
+- **Security, action URLs**: a `javascript:` URL containing a tab, a line break or a control character (`java\nscript:`) passed the filter of toast actions. Only applications that build the URL of an action from user input were exposed.
 
 ## 1.3.2 — 2026-12-14
 
-### Corrections
+### Fixed
 
-- **Cookie d'autorisation Mercure impossible à créer** : quand symfony/mercure ne pouvait pas créer le cookie (hub sur un autre domaine, comme une page sur `localhost` et un hub sur `127.0.0.1`, ou cookie `__Secure-` avec un hub en HTTP), `{{ bip_toaster() }}` lançait une exception et toute la page tombait en erreur pour un utilisateur connecté. Bip journalise désormais un avertissement et affiche la page sans les toasts temps réel.
+- **Mercure authorization cookie that cannot be created**: when symfony/mercure could not create the cookie (hub on another domain, such as a page on `localhost` and a hub on `127.0.0.1`, or a `__Secure-` cookie with a hub over HTTP), `{{ bip_toaster() }}` threw an exception and the whole page failed for a logged-in user. Bip now logs a warning and displays the page without real-time toasts.
 
 ## 1.3.1 — 2026-12-14
 
-### Corrections
+### Fixed
 
-- **Temps réel avec un hub Mercure 1.x** : aucun toast `ToastPublisher` ou `ToastStamp` n'arrivait. Le navigateur s'abonnait avec `topic=`, que le protocole Mercure 1.0 refuse (400) ; il utilise désormais `match=` quand le hub parle le protocole 1.0 (`protocol_version` de symfony/mercure-bundle 0.7+), et garde `topic=` pour un hub 0.x. `ToastPublisher::getProtocolVersion()` renvoie `1.0` ou `0.x`.
+- **Real time with a Mercure 1.x hub**: no `ToastPublisher` or `ToastStamp` toast arrived. The browser subscribed with `topic=`, which the Mercure 1.0 protocol refuses (400); it now uses `match=` when the hub speaks protocol 1.0 (`protocol_version` of symfony/mercure-bundle 0.7+), and keeps `topic=` for a 0.x hub. `ToastPublisher::getProtocolVersion()` returns `1.0` or `0.x`.
 
 ## 1.3.0 — 2026-12-14
 
-### Ajouts
+### Added
 
-- **`bip.spring`** : raideur (`stiffness`) et amortissement (`damping`) du ressort qui anime les toasts, réglables dans la configuration au lieu du seul JavaScript (`new Toaster(element, { spring })`).
+- **`bip.spring`**: stiffness (`stiffness`) and damping (`damping`) of the spring that animates the toasts, which can be set in the configuration instead of only in JavaScript (`new Toaster(element, { spring })`).
 
 ## 1.2.0 — 2026-12-14
 
-### Ajouts
+### Added
 
-- **`ToastStamp`** (Messenger) : joint à un message, il affiche un toast de succès quand le message a été traité, ou d'échec quand son traitement a définitivement échoué, par Mercure. Le middleware est ajouté à tous les bus sans configuration ; un toast de chargement de même id (`$stamp->getId()`) se transforme en succès ou en erreur.
-- **Exceptions métier en toasts** : une exception listée dans `bip.exceptions` (`App\Domain\StockInsuffisant: warning`) ou qui implémente `ToastableException` s'affiche en toast au lieu de la page d'erreur. Un formulaire Turbo reçoit un Turbo Stream (422) et garde sa page ; les autres requêtes HTML reviennent sur la page précédente (303). Les exceptions enveloppées (`getPrevious()`, bus Messenger synchrone) sont trouvées, et l'exception est journalisée en `info` et non en erreur.
-- **Commande `bip:toast`** : `bin/console bip:toast <utilisateur> "Titre" --type=success` envoie un toast par Mercure, pour essayer la configuration sans écrire de code (options `--description`, `--id`, `--duration`, `--persistent`, `--progress`, `--action`, `--locale`).
-- **Thèmes Bootstrap et Tailwind** : `bip-bootstrap.css` (Bootstrap 5.3) et `bip-tailwind.css` (Tailwind CSS 4) relient les variables de Bip à celles du framework : police, arrondis, ombre, couleurs et mode sombre (`data-bs-theme`, classe `dark`).
+- **`ToastStamp`** (Messenger): attached to a message, it shows a success toast when the message has been processed, or a failure toast when its processing has failed for good, through Mercure. The middleware is added to every bus without configuration; a loading toast with the same id (`$stamp->getId()`) morphs into a success or an error.
+- **Business exceptions as toasts**: an exception listed in `bip.exceptions` (`App\Domain\OutOfStock: warning`) or implementing `ToastableException` is shown as a toast instead of the error page. A Turbo form receives a Turbo Stream (422) and keeps its page; other HTML requests go back to the previous page (303). Wrapped exceptions (`getPrevious()`, synchronous Messenger bus) are found, and the exception is logged as `info` and not as an error.
+- **`bip:toast` command**: `bin/console bip:toast <user> "Title" --type=success` sends a toast through Mercure, to try out the configuration without writing code (options `--description`, `--id`, `--duration`, `--persistent`, `--progress`, `--action`, `--locale`).
+- **Bootstrap and Tailwind themes**: `bip-bootstrap.css` (Bootstrap 5.3) and `bip-tailwind.css` (Tailwind CSS 4) connect the Bip variables to those of the framework: font, border radius, shadow, colors and dark mode (`data-bs-theme`, `dark` class).
 - `Toast::getId()`.
 
 ## 1.1.0 — 2026-12-14
 
-### Corrections
+### Fixed
 
-- Erreurs automatiques : le toast d'une réponse 401, 403 ou 5xx à un formulaire ou une frame Turbo n'apparaissait pas quand la réponse était du HTML (le cas normal avec Symfony). Turbo 8 remplaçait la page par la page d'erreur, et le toast avec elle. Bip garde désormais la page (et les saisies) et affiche le toast ; en mode debug, une 5xx affiche toujours la page d'exception. Nouvelle option `auto_errors.keep_page` (`null` par défaut, `true`, `false` pour l'ancien comportement).
+- Automatic errors: the toast of a 401, 403 or 5xx response to a Turbo form or frame did not appear when the response was HTML (the normal case with Symfony). Turbo 8 replaced the page with the error page, and the toast with it. Bip now keeps the page (and the user's input) and shows the toast; in debug mode, a 5xx still shows the exception page. New option `auto_errors.keep_page` (`null` by default, `true`, `false` for the previous behavior).
 
-### Ajouts
+### Added
 
-- **`data-bip-confirm`** : confirmation déclarative sur un formulaire, un bouton d'envoi, un lien ou tout élément cliquable, avec ou sans Turbo (`data-bip-confirm-message`, `-label`, `-cancel-label`, `-danger`). Plus besoin de `{{ stimulus_controller('imamx95/bip/confirm', …) }}`, qui reste disponible. Les éléments ajoutés après le chargement (Turbo Stream, Live Component) sont pris en charge.
-- **Tests de bout en bout** (Playwright) : une petite application Symfony avec Turbo, dans Chromium, vérifie les toasts après redirection, les navigations Turbo, les Turbo Streams, les confirmations et les corrections de la 1.0.1.
-- **Pause quand l'onglet est caché** : les toasts ne se ferment plus tant que l'onglet est en arrière-plan. Un toast reçu pendant ce temps (Mercure, Turbo Stream) garde toute sa durée pour le retour de l'utilisateur.
+- **`data-bip-confirm`**: declarative confirmation on a form, a submit button, a link or any clickable element, with or without Turbo (`data-bip-confirm-message`, `-label`, `-cancel-label`, `-danger`). `{{ stimulus_controller('imamx95/bip/confirm', …) }}` is no longer needed, but remains available. Elements added after the page has loaded (Turbo Stream, Live Component) are supported.
+- **End-to-end tests** (Playwright): a small Symfony application with Turbo, in Chromium, checks the toasts after a redirect, Turbo navigations, Turbo Streams, confirmations and the fixes of 1.0.1.
+- **Pause when the tab is hidden**: toasts no longer close while the tab is in the background. A toast received during that time (Mercure, Turbo Stream) keeps its full duration for when the user comes back.
 
 ## 1.0.1 — 2026-12-11
 
-### Corrections
+### Fixed
 
-- Les liens d'action des toasts ne sont plus préchargés par Turbo au survol (`data-turbo-prefetch="false"`). Survoler le bouton « Quitter » du rappel `switch_user` suffisait à quitter le compte pris en main.
-- Navigation Turbo : le premier toast de la nouvelle page a les libellés de cette page (après un changement de langue, il gardait ceux de la page précédente). Les options sont maintenant appliquées dès `turbo:before-render`.
-- Navigation Turbo : un toast reçu pendant le rendu (flash de connexion, de déconnexion…) pouvait s'afficher tronqué. Turbo sort un instant le conteneur permanent de la page, et le toast y était mesuré à une hauteur nulle. Il attend désormais que le conteneur soit revenu.
+- The action links of toasts are no longer prefetched by Turbo on hover (`data-turbo-prefetch="false"`). Hovering the "Exit" button of the `switch_user` reminder was enough to leave the impersonated account.
+- Turbo navigation: the first toast of the new page has the labels of that page (after a language change, it kept those of the previous page). The options are now applied as early as `turbo:before-render`.
+- Turbo navigation: a toast received during the render (login or logout flash…) could be displayed truncated. Turbo briefly takes the permanent container out of the page, and the toast was measured there with a height of zero. It now waits for the container to come back.
 
 ## 1.0.0 — 2026-12-11
 
-Première version stable : l'API publique (PHP, Twig, JavaScript, configuration) suit désormais le versionnage sémantique.
-Les classes et méthodes marquées `@internal` n'en font pas partie.
+First stable version: the public API (PHP, Twig, JavaScript, configuration) now follows semantic versioning.
+Classes and methods marked `@internal` are not part of it.
 
-### Ajouts
+### Added
 
-**Traduction**
+**Translation**
 
-- Libellés de l'interface traduits (anglais, français, allemand, espagnol, italien, néerlandais, portugais ; domaine `bip`), selon la langue de la requête. Fonction Twig `bip_label()`.
-- `Toast` accepte un `TranslatableMessage` pour le titre, la description et le libellé des actions, traduit au moment de l'ajout.
-- Option `flash_translation_domain` pour traduire les `addFlash()` convertis en toasts.
-- `ToastTrait::toastStream()`, `Toaster::streamResponse()` et `Toaster::stream()` : réponses Turbo Stream avec messages traduits.
-- JavaScript : `setLabels()`, `label()`, `DEFAULT_LABELS`.
+- Translated interface labels (English, French, German, Spanish, Italian, Dutch, Portuguese; `bip` domain), in the language of the request. `bip_label()` Twig function.
+- `Toast` accepts a `TranslatableMessage` for the title, the description and the label of the actions, translated when the toast is added.
+- `flash_translation_domain` option to translate the `addFlash()` messages converted to toasts.
+- `ToastTrait::toastStream()`, `Toaster::streamResponse()` and `Toaster::stream()`: Turbo Stream responses with translated messages.
+- JavaScript: `setLabels()`, `label()`, `DEFAULT_LABELS`.
 
 **Toasts**
 
-- **Actions POST** : `->action('Annuler', $url, method: 'POST', csrfTokenId: 'restore42')` affiche un bouton qui envoie un formulaire POST avec jeton CSRF (champ `_token`), intercepté par Turbo s'il est présent. Le jeton est généré par le `Toaster` (`symfony/security-csrf`). Côté JS : `actions: [{ label, url, method: 'POST', token }]`.
-- **Barre de progression** : `Toast::progress()` et option JS `progress` (0 à 100) ; `toast.progress(id, valeur)` fait avancer la barre sans réafficher le toast. Le même toast renvoyé avec une autre progression (Mercure, Turbo Stream) ne fait qu'avancer la barre.
-- **`toast.promise()`** en JavaScript : toast de chargement transformé en succès ou en erreur selon la promesse ; une `Response` non 2xx compte comme une erreur.
-- **Pile repliée** : option `stack: collapsed` ; la pile se déplie au survol ou au focus clavier et met les minuteries en pause.
-- **Son et vibration** (`bip.feedback`, désactivés par défaut) : un signal par type, sons générés par le navigateur ou fichiers fournis, réglables par page (`bip_toaster(sound: …, vibrate: …)`) et par toast (`->sound()`, `->vibrate()`, `->silent()`, options JS `sound` / `vibrate`). `toast.mute()` pour que l'utilisateur coupe tout.
+- **POST actions**: `->action('Undo', $url, method: 'POST', csrfTokenId: 'restore42')` shows a button that submits a POST form with a CSRF token (`_token` field), intercepted by Turbo if it is present. The token is generated by the `Toaster` (`symfony/security-csrf`). In JavaScript: `actions: [{ label, url, method: 'POST', token }]`.
+- **Progress bar**: `Toast::progress()` and the `progress` JavaScript option (0 to 100); `toast.progress(id, value)` moves the bar forward without showing the toast again. The same toast sent again with another progress value (Mercure, Turbo Stream) only moves the bar.
+- **`toast.promise()`** in JavaScript: a loading toast that morphs into a success or an error depending on the promise; a `Response` that is not 2xx counts as an error.
+- **Collapsed stack**: `stack: collapsed` option; the stack unfolds on hover or keyboard focus and pauses the timers.
+- **Sound and vibration** (`bip.feedback`, disabled by default): one signal per type, with sounds generated by the browser or your own files, adjustable per page (`bip_toaster(sound: …, vibrate: …)`) and per toast (`->sound()`, `->vibrate()`, `->silent()`, JavaScript options `sound` / `vibrate`). `toast.mute()` lets the user turn everything off.
 
-**Dialogues**
+**Dialogs**
 
-- **`prompt()`** : dialogue de saisie qui remplace `window.prompt()` (champ obligatoire, type, multiligne, validation).
+- **`prompt()`**: input dialog that replaces `window.prompt()` (required field, type, multiline, validation).
 
-**Intégrations**
+**Integrations**
 
-- **Temps réel (Mercure)** : `ToastPublisher::push($user, $toast, locale: 'fr')` affiche un toast chez un utilisateur depuis un worker Messenger ou une commande. `{{ bip_toaster() }}` abonne l'utilisateur connecté à son topic privé et prépare le cookie d'autorisation. Configuration `bip.mercure` (désactivée par défaut).
-- **Live Components** : `LiveToastTrait` pour afficher un toast depuis une `#[LiveAction]`.
-- **Erreurs automatiques** : toasts pour les réponses 5xx, 401 (session expirée, bouton de reconnexion), 403, les erreurs réseau des formulaires et frames Turbo, et le passage hors ligne. Configuration `bip.auto_errors` (activée par défaut).
-- **Connexion et sécurité** (`bip.security`, désactivé par défaut) : toasts de connexion (« Bienvenue, … »), de déconnexion, de page protégée, et rappel « Vous agissez en tant que … » avec un bouton Quitter à chaque page pendant un `switch_user`. Pare-feux sans session ignorés, reconnexion « se souvenir de moi » et double authentification (scheb/2fa) prises en compte.
+- **Real time (Mercure)**: `ToastPublisher::push($user, $toast, locale: 'fr')` shows a toast to a user from a Messenger worker or a command. `{{ bip_toaster() }}` subscribes the logged-in user to their private topic and prepares the authorization cookie. `bip.mercure` configuration (disabled by default).
+- **Live Components**: `LiveToastTrait` to show a toast from a `#[LiveAction]`.
+- **Automatic errors**: toasts for 5xx, 401 (expired session, button to log in again) and 403 responses, network errors of Turbo forms and frames, and going offline. `bip.auto_errors` configuration (enabled by default).
+- **Login and security** (`bip.security`, disabled by default): toasts for login ("Welcome, …"), logout and protected pages, and a "You are acting as …" reminder with an Exit button on every page during a `switch_user`. Stateless firewalls are ignored; "remember me" logins and two-factor authentication (scheb/2fa) are taken into account.
 
-**Outils**
+**Tools**
 
-- **Helpers de test** : `BipAssertionsTrait` pour `WebTestCase` (`assertToastDisplayed()`, `assertNoToast()`, `assertToastCount()`, `getDisplayedToasts()`), sur les pages rendues comme sur les réponses Turbo Stream.
-- **Panneau Profiler** : toasts affichés sur la page, en attente pour la page suivante, et envoyés pendant la requête avec leur canal (session, Turbo Stream, Live Component, Mercure) ; compteur dans la barre de débogage.
+- **Test helpers**: `BipAssertionsTrait` for `WebTestCase` (`assertToastDisplayed()`, `assertNoToast()`, `assertToastCount()`, `getDisplayedToasts()`), on rendered pages as well as on Turbo Stream responses.
+- **Profiler panel**: toasts displayed on the page, queued for the next page, and sent during the request with their channel (session, Turbo Stream, Live Component, Mercure); counter in the debug toolbar.
 
-### Corrections
+### Fixed
 
-- Navigation Turbo : les options de `{{ bip_toaster() }}` rendues pour la nouvelle page sont appliquées (le conteneur `data-turbo-permanent` gardait celles de la première page). Les libellés suivent un changement de langue, et l'abonnement Mercure suit l'utilisateur après une connexion, une déconnexion ou un `switch_user`.
+- Turbo navigation: the options of `{{ bip_toaster() }}` rendered for the new page are applied (the `data-turbo-permanent` container kept those of the first page). Labels follow a language change, and the Mercure subscription follows the user after a login, a logout or a `switch_user`.
 
-### Mettre à jour depuis 0.1
+### Upgrading from 0.1
 
-- Sans le composant Translation (ou pour une langue sans traduction fournie), les libellés par défaut sont en **anglais** (`Close`, `Cancel`, `Confirm`…) au lieu du français. Installez `symfony/translation` pour les avoir en français.
-- Les toasts d'erreur automatiques sont **activés par défaut** : `auto_errors: false` pour revenir au comportement de la 0.1.
-- `Toast::getTitle()` renvoie `string|TranslatableInterface` ; nouvelle méthode `Toast::getDescription()`.
-- Un toast renvoyé à l'identique (même id, même contenu) n'est plus réaffiché : seule sa minuterie repart.
+- Without the Translation component (or for a language without a provided translation), the default labels are in **English** (`Close`, `Cancel`, `Confirm`…) instead of French. Install `symfony/translation` to have them in French.
+- Automatic error toasts are **enabled by default**: set `auto_errors: false` to go back to the 0.1 behavior.
+- `Toast::getTitle()` returns `string|TranslatableInterface`; new `Toast::getDescription()` method.
+- An identical toast sent again (same id, same content) is no longer shown again: only its timer restarts.
 
 ## 0.1.1 — 2026-12-10
 
-- Compatibilité Symfony UX 3.x (`symfony/stimulus-bundle` et `symfony/ux-twig-component`) : l'installation échouait sur un projet Symfony 8.2 neuf.
-- Symfony 8.2 : le CSS et les contrôleurs Stimulus sont de nouveau déclarés auprès d'AssetMapper, devenu un bundle à part (`AssetMapperBundle`, clé `asset_mapper:`).
+- Symfony UX 3.x compatibility (`symfony/stimulus-bundle` and `symfony/ux-twig-component`): the installation failed on a new Symfony 8.2 project.
+- Symfony 8.2: the CSS and the Stimulus controllers are registered with AssetMapper again, now that it is a separate bundle (`AssetMapperBundle`, `asset_mapper:` key).
 
 ## 0.1.0 — 2026-12-10
 
-Première version publique. Compatible Symfony 7.4 LTS et 8.x, PHP 8.2 ou plus.
+First public version. Compatible with Symfony 7.4 LTS and 8.x, PHP 8.2 or later.
 
-
-- Toasts : types success, error, warning, info, loading ; animation par ressorts ; transformation sur place par id ; actions (liens ou callbacks) ; pause au survol et au focus ; limite de toasts visibles ; 6 positions.
-- Conversion automatique des `addFlash()` classiques (désactivable).
-- API PHP : `Toast`, `Toaster`, `ToastTrait`, `ToastStream` (Turbo Stream).
-- Fonctions Twig `bip_toaster()` et `bip_toast_stream()`.
-- Composants Twig `<twig:Bip:Alert>` et `<twig:Bip:Dialog>`.
-- Contrôleurs Stimulus : toaster, dialog, confirm, alert ; remplacement de `data-turbo-confirm`.
-- API JS : `toast()`, `confirm()`, `Toaster`, `AnimatedDialog`, `Spring`.
-- Thème clair / sombre via variables CSS ; `prefers-reduced-motion` respecté.
+- Toasts: success, error, warning, info and loading types; spring animation; in-place morphing by id; actions (links or callbacks); pause on hover and focus; limit on visible toasts; 6 positions.
+- Automatic conversion of regular `addFlash()` messages (can be disabled).
+- PHP API: `Toast`, `Toaster`, `ToastTrait`, `ToastStream` (Turbo Stream).
+- Twig functions `bip_toaster()` and `bip_toast_stream()`.
+- Twig components `<twig:Bip:Alert>` and `<twig:Bip:Dialog>`.
+- Stimulus controllers: toaster, dialog, confirm, alert; replacement for `data-turbo-confirm`.
+- JavaScript API: `toast()`, `confirm()`, `Toaster`, `AnimatedDialog`, `Spring`.
+- Light / dark theme through CSS variables; `prefers-reduced-motion` respected.

@@ -8,11 +8,11 @@ use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
- * Ajoute le middleware des ToastStamp à chaque bus Messenger, juste avant l'envoi et le traitement
- * du message. Passe avant MessengerPass, qui construit les bus à partir du paramètre <bus>.middleware.
+ * Adds the ToastStamp middleware to each Messenger bus, right before the message is sent and handled.
+ * Runs before MessengerPass, which builds the buses from the <bus>.middleware parameter.
  *
- * Fonctionne avec toutes les versions de Symfony supportées (le tag messenger.middleware
- * n'existe qu'à partir de Symfony 8.2).
+ * Works with every supported Symfony version (the messenger.middleware tag
+ * only exists since Symfony 8.2).
  *
  * @internal
  */
@@ -20,7 +20,7 @@ final class MessengerToastPass implements CompilerPassInterface
 {
     public const MIDDLEWARE_ID = 'bip.messenger.toast_middleware';
 
-    /** Middlewares du framework devant lesquels se placer, dans l'ordre de préférence. */
+    /** Framework middlewares to be placed in front of, in order of preference. */
     private const BEFORE = ['send_message', 'messenger.middleware.send_message', 'handle_message', 'messenger.middleware.handle_message'];
 
     public function process(ContainerBuilder $container): void
@@ -39,7 +39,7 @@ final class MessengerToastPass implements CompilerPassInterface
             $middleware = $container->getParameter($parameter);
             $ids = array_column($middleware, 'id');
             if (\in_array(self::MIDDLEWARE_ID, $ids, true)) {
-                continue; // déjà placé à la main dans la configuration du bus
+                continue; // already added by hand in the bus configuration
             }
 
             $position = \count($middleware);

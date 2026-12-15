@@ -1,8 +1,8 @@
 /**
- * Libellés de l'interface (boutons Fermer, Annuler…).
+ * Interface labels (Close button, Cancel…).
  *
- * Avec Symfony, {{ bip_toaster() }} les fournit déjà traduits dans la langue de la page.
- * Sans Symfony : setLabels({ close: 'Fermer', cancel: 'Annuler', … }).
+ * With Symfony, {{ bip_toaster() }} provides them already translated in the language of the page.
+ * Without Symfony: setLabels({ close: 'Schließen', cancel: 'Abbrechen', … }).
  *
  * @typedef {{
  *   close: string,
@@ -57,7 +57,7 @@ export function label(name) {
     return current[name] ?? DEFAULT_LABELS[name];
 }
 
-/** Réservé aux tests. */
+/** For tests only. */
 export function resetLabels() {
     Object.assign(current, DEFAULT_LABELS);
 }

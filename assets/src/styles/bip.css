@@ -1,7 +1,7 @@
 /*
- * Bip — toasts, alertes et dialogues.
- * Personnalisation : surchargez les variables --bip-* sur :root ou sur un parent.
- * Thème sombre : automatique (prefers-color-scheme) ou forcé avec data-theme="dark" sur <html>.
+ * Bip: toasts, alerts and dialogs.
+ * Customization: override the --bip-* variables on :root or on a parent element.
+ * Dark theme: automatic (prefers-color-scheme), or forced with data-theme="dark" on <html>.
  */
 
 :root {
@@ -114,7 +114,7 @@
 .bip-toaster[data-position$='center'] .bip-toast { left: 0; right: 0; margin-inline: auto; width: fit-content; }
 
 .bip-toaster--expanded { pointer-events: auto; }
-/* Pile repliée : les toasts de derrière rétrécissent vers le bord qui dépasse */
+/* Collapsed stack: the toasts behind shrink towards the edge that peeks out */
 .bip-toaster--collapsible[data-position^='bottom'] .bip-toast { transform-origin: top center; }
 .bip-toaster--collapsible[data-position^='top'] .bip-toast { transform-origin: bottom center; }
 .bip-toaster--collapsible .bip-toast,
@@ -199,7 +199,7 @@
     outline-offset: 2px;
 }
 
-/* ---------- Dialogues ---------- */
+/* ---------- Dialogs ---------- */
 
 dialog.bip-dialog {
     padding: 0;
@@ -279,7 +279,7 @@ textarea.bip-field__input { resize: vertical; }
 .bip-button--danger { background: var(--bip-danger); border-color: var(--bip-danger); color: #ffffff; }
 .bip-button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-/* ---------- Alertes ---------- */
+/* ---------- Alerts ---------- */
 
 .bip-alert {
     --bip-alert-color: var(--bip-info);

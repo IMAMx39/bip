@@ -8,14 +8,14 @@ use Imamx95\Bip\Toast\Toast;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Affiche des toasts depuis une réponse Turbo Stream, sans rechargement de page.
+ * Shows toasts from a Turbo Stream response, without reloading the page.
  *
- *     return ToastStream::response(Toast::success('Enregistré'));
+ *     return ToastStream::response(Toast::success('Saved'));
  *
- * Ou, dans un template *.stream.html.twig existant : {{ bip_toast_stream(toast) }}
+ * Or, in an existing *.stream.html.twig template: {{ bip_toast_stream(toast) }}
  *
- * Les méthodes statiques ne traduisent pas les messages traduisibles (seuls leurs paramètres
- * sont remplacés) : pour cela, utilisez $this->toastStream() (ToastTrait) ou Toaster::streamResponse().
+ * The static methods do not translate translatable messages (only their parameters
+ * are replaced): for that, use $this->toastStream() (ToastTrait) or Toaster::streamResponse().
  */
 final class ToastStream
 {
@@ -33,7 +33,7 @@ final class ToastStream
     }
 
     /**
-     * @param array<array<string, mixed>> $payloads toasts déjà normalisés (Toast::toArray())
+     * @param array<array<string, mixed>> $payloads already normalized toasts (Toast::toArray())
      */
     public static function renderPayloads(array $payloads): string
     {

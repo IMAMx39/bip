@@ -8,7 +8,7 @@ use PHPUnit\Framework\Assert;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Assertions PHPUnit sur les toasts affichés par la dernière réponse d'un test fonctionnel.
+ * PHPUnit assertions on the toasts displayed by the last response of a functional test.
  *
  *     final class InvoiceControllerTest extends WebTestCase
  *     {
@@ -17,24 +17,24 @@ use Symfony\Component\HttpFoundation\Response;
  *         public function testValidate(): void
  *         {
  *             $client = static::createClient();
- *             $client->request('POST', '/factures/118/valider');
+ *             $client->request('POST', '/invoices/118/validate');
  *             $client->followRedirect();
  *
- *             self::assertToastDisplayed('success', 'Facture validée');
+ *             self::assertToastDisplayed('success', 'Invoice validated');
  *         }
  *     }
  *
- * Les toasts sont lus dans la page rendue ({{ bip_toaster() }}) et dans les réponses Turbo Stream.
- * Ils sont affichés au rendu : après une redirection, l'assertion porte donc sur la page suivante.
+ * Toasts are read from the rendered page ({{ bip_toaster() }}) and from Turbo Stream responses.
+ * They are displayed at render time: after a redirect, the assertion is therefore about the next page.
  *
  * @phpstan-require-extends \Symfony\Bundle\FrameworkBundle\Test\WebTestCase
  */
 trait BipAssertionsTrait
 {
     /**
-     * @param string|null $type        success, error, warning, info, loading ; null = tous les types
-     * @param string|null $title       titre exact ; null = n'importe lequel
-     * @param string|null $description description exacte ; null = n'importe laquelle
+     * @param string|null $type        success, error, warning, info, loading; null = any type
+     * @param string|null $title       exact title; null = any title
+     * @param string|null $description exact description; null = any description
      */
     public static function assertToastDisplayed(?string $type = null, ?string $title = null, ?string $description = null, string $message = ''): void
     {
@@ -43,15 +43,13 @@ trait BipAssertionsTrait
 
         Assert::assertNotEmpty($matching, self::bipFailure(
             $message,
-            '' === self::describeToast($type, $title, $description)
-                ? 'Aucun toast n\'a été affiché.'
-                : \sprintf('Aucun toast %s n\'a été affiché.', self::describeToast($type, $title, $description)),
+            \sprintf('No %s was displayed.', self::describeToast($type, $title, $description)),
             $toasts,
         ));
     }
 
     /**
-     * @param string|null $type null = tous les types
+     * @param string|null $type null = any type
      */
     public static function assertNoToast(?string $type = null, string $message = ''): void
     {
@@ -59,13 +57,13 @@ trait BipAssertionsTrait
 
         Assert::assertEmpty(self::filterToasts($toasts, $type), self::bipFailure(
             $message,
-            null === $type ? 'Aucun toast n\'était attendu.' : \sprintf('Aucun toast "%s" n\'était attendu.', $type),
+            null === $type ? 'No toast was expected.' : \sprintf('No "%s" toast was expected.', $type),
             $toasts,
         ));
     }
 
     /**
-     * @param string|null $type null = tous les types
+     * @param string|null $type null = any type
      */
     public static function assertToastCount(int $expected, ?string $type = null, string $message = ''): void
     {
@@ -73,15 +71,15 @@ trait BipAssertionsTrait
 
         Assert::assertCount($expected, self::filterToasts($toasts, $type), self::bipFailure(
             $message,
-            \sprintf('%d toast(s)%s attendu(s).', $expected, null === $type ? '' : \sprintf(' "%s"', $type)),
+            \sprintf('%d%s toast(s) expected.', $expected, null === $type ? '' : \sprintf(' "%s"', $type)),
             $toasts,
         ));
     }
 
     /**
-     * Toasts affichés par la réponse donnée, ou par la dernière réponse du client de test.
+     * Toasts displayed by the given response, or by the last response of the test client.
      *
-     * @return list<array<string, mixed>> données des toasts : type, title, description, id, actions…
+     * @return list<array<string, mixed>> toast data: type, title, description, id, actions…
      */
     public static function getDisplayedToasts(Response|string|null $response = null): array
     {
@@ -114,12 +112,12 @@ trait BipAssertionsTrait
     {
         $client = static::getClient();
         if (null === $client) {
-            throw new \LogicException('Aucun client de test : appelez static::createClient() et faites une requête avant d\'utiliser les assertions de Bip.');
+            throw new \LogicException('No test client: call static::createClient() and make a request before using the Bip assertions.');
         }
 
         $response = $client->getResponse();
         if (!$response instanceof Response) {
-            throw new \LogicException('Le client de test n\'a pas encore de réponse : faites une requête avant d\'utiliser les assertions de Bip.');
+            throw new \LogicException('The test client has no response yet: make a request before using the Bip assertions.');
         }
 
         return $response;
@@ -139,18 +137,15 @@ trait BipAssertionsTrait
 
     private static function describeToast(?string $type, ?string $title, ?string $description): string
     {
-        $parts = [];
-        if (null !== $type) {
-            $parts[] = \sprintf('"%s"', $type);
-        }
+        $parts = [null === $type ? 'toast' : \sprintf('"%s" toast', $type)];
         if (null !== $title) {
-            $parts[] = \sprintf('intitulé "%s"', $title);
+            $parts[] = \sprintf('titled "%s"', $title);
         }
         if (null !== $description) {
-            $parts[] = \sprintf('avec la description "%s"', $description);
+            $parts[] = \sprintf('with description "%s"', $description);
         }
 
-        return [] === $parts ? '' : implode(' ', $parts);
+        return implode(' ', $parts);
     }
 
     /**
@@ -159,8 +154,8 @@ trait BipAssertionsTrait
     private static function bipFailure(string $message, string $reason, array $toasts): string
     {
         $shown = [] === $toasts
-            ? 'Aucun toast affiché.'
-            : "Toasts affichés :\n".implode("\n", array_map(
+            ? 'No toast displayed.'
+            : "Displayed toasts:\n".implode("\n", array_map(
                 static fn (array $t): string => \sprintf(
                     '  - [%s] "%s"%s',
                     \is_string($t['type'] ?? null) ? $t['type'] : '?',

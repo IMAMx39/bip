@@ -2,22 +2,22 @@ import { confirm } from './dialog.js';
 import { label } from './labels.js';
 
 /**
- * Confirmation déclarative, sans contrôleur Stimulus ni Turbo :
+ * Declarative confirmation, without any Stimulus controller or Turbo:
  *
  *     <form method="post" action="…"
- *           data-bip-confirm="Supprimer le client ?"
- *           data-bip-confirm-message="Ses devis et contacts seront supprimés."
- *           data-bip-confirm-label="Supprimer"
+ *           data-bip-confirm="Delete this customer?"
+ *           data-bip-confirm-message="Their quotes and contacts will be deleted."
+ *           data-bip-confirm-label="Delete"
  *           data-bip-confirm-danger>
  *
- * Fonctionne sur un formulaire, un bouton d'envoi, un lien ou n'importe quel élément cliquable.
- * Les écouteurs sont posés une seule fois sur window, en capture : ils passent avant Turbo
- * et couvrent aussi le HTML ajouté plus tard (Turbo Stream, Live Component, JavaScript).
+ * Works on a form, a submit button, a link or any clickable element.
+ * The listeners are set only once on window, in the capture phase: they run before Turbo
+ * and also cover HTML added later (Turbo Stream, Live Component, JavaScript).
  */
 
 let installed = false;
 
-/** Vrai pendant qu'on rejoue un clic ou un envoi confirmé : il doit passer sans redemander. */
+/** True while a confirmed click or submission is being replayed: it must go through without asking again. */
 let replaying = false;
 
 export function installConfirmAttributes() {
@@ -27,7 +27,7 @@ export function installConfirmAttributes() {
     installed = true;
 }
 
-/** Réservé aux tests. */
+/** For tests only. */
 export function uninstallConfirmAttributes() {
     window.removeEventListener('click', onClick, true);
     window.removeEventListener('submit', onSubmit, true);
@@ -39,7 +39,7 @@ function onClick(event) {
     if (replaying || event.defaultPrevented || !(event.target instanceof Element)) return;
 
     const element = event.target.closest('[data-bip-confirm]');
-    // Formulaires et boutons d'envoi : traités à l'envoi, pour couvrir aussi Entrée et requestSubmit()
+    // Forms and submit buttons: handled on submit, to also cover Enter and requestSubmit()
     if (!element || element instanceof HTMLFormElement || isSubmitButton(element)) return;
 
     stop(event);
@@ -74,13 +74,13 @@ function ask(source, trigger) {
         message: data.bipConfirmMessage ?? '',
         confirmLabel: data.bipConfirmLabel || label('confirm'),
         cancelLabel: data.bipConfirmCancelLabel || label('cancel'),
-        // Présence de l'attribut, comme data-turbo-confirm-danger ; "false" le désactive (pratique en Twig)
+        // Presence of the attribute, like data-turbo-confirm-danger; "false" disables it (handy in Twig)
         danger: data.bipConfirmDanger !== undefined && data.bipConfirmDanger !== 'false',
         trigger,
     });
 }
 
-/** Le clic de click() et l'envoi de requestSubmit() sont synchrones : le drapeau suffit. */
+/** The click of click() and the submission of requestSubmit() are synchronous: the flag is enough. */
 function replay(action) {
     replaying = true;
     try {

@@ -67,7 +67,7 @@ final class ToastActionTest extends TestCase
     public function testStaticStreamRefusesAnActionThatNeedsAToken(): void
     {
         $this->expectException(\LogicException::class);
-        $this->expectExceptionMessageMatches('/jeton CSRF/');
+        $this->expectExceptionMessageMatches('/CSRF token/');
         ToastStream::render(Toast::success('Client supprimé')->action('Annuler', '/r', 'POST', 'restore-42'));
     }
 

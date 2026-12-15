@@ -1,16 +1,16 @@
 /*
- * Bip — thème Tailwind CSS 4.
- * En plus de bip.css, dans n'importe quel ordre : import '@imamx95/bip/styles/bip-tailwind.css';
- * (voir « Thèmes Bootstrap et Tailwind » dans le README pour l'entrée d'importmap.php).
+ * Bip: Tailwind CSS 4 theme.
+ * In addition to bip.css, in any order: import '@imamx95/bip/styles/bip-tailwind.css';
+ * (see "Bootstrap and Tailwind themes" in the README for the importmap.php entry).
  *
- * Les toasts, alertes et dialogues reprennent les variables du thème Tailwind (--font-sans, --radius-xl,
- * --shadow-lg, --color-*) : un @theme qui les modifie modifie aussi Bip. Une valeur de repli s'applique
- * quand Tailwind n'a pas généré la variable (il ne génère que celles qu'il voit utilisées).
+ * Toasts, alerts and dialogs use the variables of the Tailwind theme (--font-sans, --radius-xl,
+ * --shadow-lg, --color-*): a @theme that changes them also changes Bip. A fallback value applies
+ * when Tailwind did not generate the variable (it only generates those it sees in use).
  *
- * Mode sombre : celui de Tailwind par défaut (prefers-color-scheme), forcé par la classe dark
- * ou data-theme="dark" sur <html>, annulé par la classe light ou data-theme="light".
- * Les variables sont posées sur les éléments de Bip avec une spécificité nulle :
- * .bip-toaster { --bip-radius: 0; } suffit pour en changer une.
+ * Dark mode: the Tailwind default (prefers-color-scheme), forced by the dark class
+ * or data-theme="dark" on <html>, cancelled by the light class or data-theme="light".
+ * The variables are set on the Bip elements with zero specificity:
+ * .bip-toaster { --bip-radius: 0; } is enough to change one of them.
  */
 
 :where(.bip-toaster, .bip-dialog, .bip-alert) {

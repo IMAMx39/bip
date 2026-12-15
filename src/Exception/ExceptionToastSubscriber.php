@@ -18,13 +18,13 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Affiche en toast les exceptions métier (ToastableException ou bip.exceptions) au lieu de la page d'erreur :
+ * Shows business exceptions (ToastableException or bip.exceptions) as a toast instead of the error page:
  *
- * - formulaire Turbo (la requête accepte Turbo Stream) : réponse Turbo Stream en 422, la page reste en place ;
- * - sinon : toast en session et redirection 303 vers la page précédente (en-tête Referer du même site).
+ * - Turbo form (the request accepts Turbo Streams): Turbo Stream response with a 422 status, the page stays in place;
+ * - otherwise: toast in the session and 303 redirect to the previous page (same-site Referer header).
  *
- * Les requêtes JSON et Live Components, les sous-requêtes, et les requêtes sans page précédente
- * gardent le comportement habituel de Symfony.
+ * JSON and Live Components requests, sub-requests, and requests without a previous page
+ * keep the usual Symfony behavior.
  *
  * @internal
  */
@@ -34,11 +34,11 @@ final class ExceptionToastSubscriber implements EventSubscriberInterface
 
     private const LIVE_COMPONENT_MIME_TYPE = 'application/vnd.live-component+html';
 
-    /** Profondeur maximale de la chaîne getPrevious() parcourue */
+    /** Maximum depth of the getPrevious() chain */
     private const MAX_DEPTH = 16;
 
     /**
-     * @param array<string, array{type: string, title: string|null, translation_domain: string|null}> $exceptions classe => toast, dans l'ordre de la configuration
+     * @param array<string, array{type: string, title: string|null, translation_domain: string|null}> $exceptions class => toast, in configuration order
      */
     public function __construct(
         private readonly Toaster $toaster,
@@ -51,8 +51,8 @@ final class ExceptionToastSubscriber implements EventSubscriberInterface
     public static function getSubscribedEvents(): array
     {
         return [
-            // Avant ErrorListener::logKernelException (priorité 0) : une exception attendue n'est pas
-            // journalisée en erreur. setResponse() arrête la propagation de l'événement.
+            // Before ErrorListener::logKernelException (priority 0): an expected exception is not
+            // logged as an error. setResponse() stops the propagation of the event.
             KernelEvents::EXCEPTION => ['onKernelException', 16],
         ];
     }
@@ -93,7 +93,7 @@ final class ExceptionToastSubscriber implements EventSubscriberInterface
             $response = new RedirectResponse($back, Response::HTTP_SEE_OTHER);
         }
 
-        $this->logger?->info('Exception métier affichée en toast : {class} "{message}".', [
+        $this->logger?->info('Business exception shown as a toast: {class} "{message}".', [
             'class' => get_debug_type($exception),
             'message' => $exception->getMessage(),
             'exception' => $exception,
@@ -104,8 +104,8 @@ final class ExceptionToastSubscriber implements EventSubscriberInterface
     }
 
     /**
-     * Première exception de la chaîne (elle-même puis getPrevious()) qui doit devenir un toast :
-     * une exception enveloppée, par exemple par le HandlerFailedException d'un bus Messenger synchrone, est trouvée.
+     * First exception of the chain (itself, then getPrevious()) that must become a toast:
+     * a wrapped exception is found, for example inside the HandlerFailedException of a synchronous Messenger bus.
      *
      * @return array{\Throwable, Toast}|null
      */
@@ -148,7 +148,7 @@ final class ExceptionToastSubscriber implements EventSubscriberInterface
     }
 
     /**
-     * Page précédente, si elle est sur le même site et n'est pas la page qui vient d'échouer.
+     * Previous page, if it is on the same site and is not the page that just failed.
      */
     private function backUrl(Request $request): ?string
     {
@@ -162,7 +162,7 @@ final class ExceptionToastSubscriber implements EventSubscriberInterface
             return null;
         }
 
-        // Une page (GET) qui échoue à chaque affichage redirigerait vers elle-même sans fin
+        // A page (GET) that fails every time it is displayed would redirect to itself forever
         if ($request->isMethodSafe() && $referer === $origin.$request->getRequestUri()) {
             return null;
         }

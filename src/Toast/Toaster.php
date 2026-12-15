@@ -15,11 +15,11 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Point d'entrée côté serveur : met les toasts en file dans la session (comme des flashes)
- * jusqu'au prochain rendu de {{ bip_toaster() }}.
+ * Server-side entry point: queues the toasts in the session (like flashes)
+ * until the next time {{ bip_toaster() }} is rendered.
  *
- * Les messages traduisibles sont traduits dès l'ajout, dans la langue de la requête en cours,
- * et les jetons CSRF des actions POST sont générés à ce moment-là.
+ * Translatable messages are translated as soon as they are added, in the language of the current request,
+ * and the CSRF tokens of POST actions are generated at that time.
  */
 final class Toaster implements ResetInterface
 {
@@ -31,13 +31,13 @@ final class Toaster implements ResetInterface
     /** @var list<array<string, mixed>> */
     private array $displayed = [];
 
-    /** @var list<array<string, mixed>> toasts mis en file pendant la requête et pas encore lus */
+    /** @var list<array<string, mixed>> toasts queued during the request and not read yet */
     private array $queued = [];
 
     /**
-     * @param bool        $convertFlashes         convertir aussi les flashes classiques (addFlash) en toasts
-     * @param string|null $flashTranslationDomain domaine utilisé pour traduire les flashes classiques ; null = pas de traduction
-     * @param bool        $collect                garder la trace des toasts de la requête pour le Profiler
+     * @param bool        $convertFlashes         also convert regular flashes (addFlash) to toasts
+     * @param string|null $flashTranslationDomain domain used to translate regular flashes; null = no translation
+     * @param bool        $collect                keep track of the toasts of the request for the Profiler
      */
     public function __construct(
         private readonly RequestStack $requestStack,
@@ -85,7 +85,7 @@ final class Toaster implements ResetInterface
     }
 
     /**
-     * Données d'un toast prêtes pour le navigateur : messages traduits, jetons CSRF générés.
+     * Toast data ready for the browser: translated messages, generated CSRF tokens.
      *
      * @return array<string, mixed>
      */
@@ -95,7 +95,7 @@ final class Toaster implements ResetInterface
     }
 
     /**
-     * Fragment Turbo Stream qui affiche les toasts, messages traduits.
+     * Turbo Stream fragment that shows the toasts, with translated messages.
      */
     public function stream(Toast ...$toasts): string
     {
@@ -108,7 +108,7 @@ final class Toaster implements ResetInterface
     }
 
     /**
-     * Réponse Turbo Stream qui affiche les toasts, messages traduits.
+     * Turbo Stream response that shows the toasts, with translated messages.
      */
     public function streamResponse(Toast ...$toasts): Response
     {
@@ -116,14 +116,14 @@ final class Toaster implements ResetInterface
     }
 
     /**
-     * Vide la file et renvoie les toasts à afficher, dans l'ordre d'ajout.
+     * Empties the queue and returns the toasts to display, in the order they were added.
      *
      * @return list<Toast>
      */
     public function consume(): array
     {
-        // Nouveau visiteur : rien en attente. Lire les flashes démarrerait la session, et Symfony rendrait
-        // la page privée (plus de cache HTTP partagé).
+        // New visitor: nothing is queued. Reading the flashes would start the session, and Symfony would make
+        // the page private (no more shared HTTP cache).
         $request = $this->requestStack->getCurrentRequest();
         if (null === $request || !$request->hasSession() || (!$request->hasPreviousSession() && !$request->getSession()->isStarted())) {
             return [];
@@ -162,11 +162,11 @@ final class Toaster implements ResetInterface
     }
 
     /**
-     * Garde la trace d'un toast envoyé, pour le Profiler.
+     * Keeps track of a sent toast, for the Profiler.
      *
      * @internal
      *
-     * @param array<string, mixed> $data    toast normalisé
+     * @param array<string, mixed> $data    normalized toast
      * @param string               $channel session, turbo_stream, live_component, mercure…
      */
     public function record(array $data, string $channel): void
@@ -177,9 +177,9 @@ final class Toaster implements ResetInterface
     }
 
     /**
-     * Toasts envoyés pendant la requête, et toasts affichés par {{ bip_toaster() }}.
+     * Toasts sent during the request, and toasts displayed by {{ bip_toaster() }}.
      *
-     * @internal utilisé par le Profiler
+     * @internal used by the Profiler
      *
      * @return array{sent: list<array{channel: string, toast: array<string, mixed>}>, displayed: list<array<string, mixed>>, queued: list<array<string, mixed>>}
      */
@@ -189,9 +189,9 @@ final class Toaster implements ResetInterface
     }
 
     /**
-     * Toasts en file dans la session, sans les retirer. La session doit déjà être démarrée.
+     * Toasts queued in the session, without removing them. The session must already be started.
      *
-     * @internal utilisé par le Profiler
+     * @internal used by the Profiler
      *
      * @return list<array<string, mixed>>
      */
@@ -221,7 +221,7 @@ final class Toaster implements ResetInterface
             return $toast;
         }
 
-        $manager = $this->csrfTokenManager ?? throw new \LogicException('Une action de toast demande un jeton CSRF, mais la protection CSRF n\'est pas disponible. Installez symfony/security-csrf et activez framework.csrf_protection.');
+        $manager = $this->csrfTokenManager ?? throw new \LogicException('A toast action needs a CSRF token, but CSRF protection is not available. Install symfony/security-csrf and enable framework.csrf_protection.');
 
         return $toast->withCsrfTokens(static fn (string $id): string => $manager->getToken($id)->getValue());
     }

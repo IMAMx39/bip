@@ -9,21 +9,21 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Contracts\Translation\TranslatorTrait;
 
 /**
- * Toast immuable : chaque méthode "with" renvoie une nouvelle instance.
+ * Immutable toast: each method returns a new instance.
  *
- *     Toast::success('Facture validée')
- *         ->description('Envoyée à compta@client.fr')
- *         ->action('Ouvrir', '/factures/118')
+ *     Toast::success('Invoice validated')
+ *         ->description('Sent to billing@example.com')
+ *         ->action('Open', '/invoices/118')
  *         ->id('invoice-118');
  *
- * Le titre et la description acceptent un message traduisible :
+ * The title and the description accept a translatable message:
  *
  *     Toast::success(new TranslatableMessage('invoice.validated', ['%number%' => 'FA-118']))
  *
- * Action POST protégée par CSRF (bouton « Annuler » après une suppression) :
+ * POST action protected by a CSRF token ("Undo" button after a deletion):
  *
- *     Toast::success('Client supprimé')
- *         ->action('Annuler', '/clients/42/restaurer', method: 'POST', csrfTokenId: 'restore-42')
+ *     Toast::success('Customer deleted')
+ *         ->action('Undo', '/customers/42/restore', method: 'POST', csrfTokenId: 'restore-42')
  */
 final class Toast
 {
@@ -45,7 +45,7 @@ final class Toast
         private readonly string|TranslatableInterface $title,
     ) {
         if (\is_string($title) && '' === trim($title)) {
-            throw new \InvalidArgumentException('Le titre d\'un toast ne peut pas être vide.');
+            throw new \InvalidArgumentException('A toast title cannot be empty.');
         }
     }
 
@@ -88,7 +88,7 @@ final class Toast
     }
 
     /**
-     * Un toast affiché avec un id déjà visible se transforme sur place au lieu d'en créer un nouveau.
+     * A toast shown with the id of a visible one morphs in place instead of creating a new one.
      */
     public function id(?string $id): self
     {
@@ -99,13 +99,13 @@ final class Toast
     }
 
     /**
-     * Durée d'affichage en millisecondes. null = reste affiché jusqu'à fermeture.
-     * Sans appel, la durée configurée pour le type s'applique.
+     * Display time in milliseconds. null = stays visible until dismissed.
+     * If not called, the duration configured for the type applies.
      */
     public function duration(?int $milliseconds): self
     {
         if (null !== $milliseconds && $milliseconds <= 0) {
-            throw new \InvalidArgumentException('La durée doit être positive ou null.');
+            throw new \InvalidArgumentException('The duration must be positive or null.');
         }
 
         $clone = clone $this;
@@ -121,16 +121,16 @@ final class Toast
     }
 
     /**
-     * Barre de progression, de 0 à 100. null = pas de barre.
+     * Progress bar, from 0 to 100. null = no bar.
      *
-     * Renvoyer le même toast (même id) avec une autre valeur fait seulement avancer la barre :
+     * Sending the same toast again (same id) with another value only moves the bar:
      *
-     *     $publisher->push($user, Toast::loading('Import des articles…')->id('import-7')->progress(40));
+     *     $publisher->push($user, Toast::loading('Importing products…')->id('import-7')->progress(40));
      */
     public function progress(int|float|null $percent): self
     {
         if (null !== $percent && ($percent < 0 || $percent > 100 || is_nan((float) $percent))) {
-            throw new \InvalidArgumentException(\sprintf('La progression doit être comprise entre 0 et 100, %s donné.', $percent));
+            throw new \InvalidArgumentException(\sprintf('The progress must be between 0 and 100, %s given.', $percent));
         }
 
         $clone = clone $this;
@@ -140,7 +140,7 @@ final class Toast
     }
 
     /**
-     * Son de ce toast : true = toujours, false = jamais, null = selon la configuration (bip.feedback).
+     * Sound of this toast: true = always, false = never, null = depends on the configuration (bip.feedback).
      */
     public function sound(?bool $sound = true): self
     {
@@ -151,7 +151,7 @@ final class Toast
     }
 
     /**
-     * Vibration de ce toast : true = toujours, false = jamais, null = selon la configuration (bip.feedback).
+     * Vibration of this toast: true = always, false = never, null = depends on the configuration (bip.feedback).
      */
     public function vibrate(?bool $vibrate = true): self
     {
@@ -162,7 +162,7 @@ final class Toast
     }
 
     /**
-     * Ni son ni vibration, quelle que soit la configuration.
+     * No sound and no vibration, whatever the configuration.
      */
     public function silent(): self
     {
@@ -170,11 +170,11 @@ final class Toast
     }
 
     /**
-     * Ajoute un bouton. Le premier est mis en avant.
+     * Adds a button. The first one is highlighted.
      *
-     * - GET (par défaut) : un lien.
-     * - POST : un petit formulaire envoyé au clic (intercepté par Turbo s'il est présent).
-     *   Avec $csrfTokenId, un jeton CSRF est ajouté dans le champ _token : vérifiez-le avec
+     * - GET (default): a link.
+     * - POST: a small form submitted on click (handled by Turbo if it is installed).
+     *   With $csrfTokenId, a CSRF token is added in the _token field: check it with
      *   $this->isCsrfTokenValid($csrfTokenId, $request->getPayload()->getString('_token')).
      */
     public function action(string|TranslatableInterface $label, string $url, string $method = 'GET', ?string $csrfTokenId = null): self
@@ -219,11 +219,11 @@ final class Toast
     }
 
     /**
-     * Génère les jetons CSRF des actions POST qui en demandent un.
+     * Generates the CSRF tokens of the POST actions that need one.
      *
-     * @internal utilisé par le Toaster
+     * @internal used by the Toaster
      *
-     * @param \Closure(string): string $generate reçoit l'identifiant du jeton, renvoie sa valeur
+     * @param \Closure(string): string $generate receives the token id, returns its value
      */
     public function withCsrfTokens(\Closure $generate): self
     {
@@ -237,8 +237,8 @@ final class Toast
     }
 
     /**
-     * Données envoyées au navigateur. Les messages traduisibles sont traduits avec $translator ;
-     * sans traducteur, seuls leurs paramètres sont remplacés.
+     * Data sent to the browser. Translatable messages are translated with $translator;
+     * without a translator, only their parameters are replaced.
      *
      * @return array{type: string, title: string, description?: string, id?: string, duration?: int|null, progress?: int|float, sound?: bool, vibrate?: bool, actions?: list<array{label: string, url: string, method?: 'POST', token?: string}>}
      */
@@ -328,7 +328,7 @@ final class Toast
     }
 
     /**
-     * Sans composant Translation : remplace seulement les paramètres (comportement du TranslatorTrait).
+     * Without the Translation component: only replaces the parameters (same behavior as TranslatorTrait).
      */
     private static function fallbackTranslator(): TranslatorInterface
     {

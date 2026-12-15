@@ -2,7 +2,7 @@ import { Controller } from '@hotwired/stimulus';
 import { Spring } from '../spring.js';
 
 /**
- * Posé par <twig:Bip:Alert dismissible> : masque l'alerte en la repliant par ressort.
+ * Set by <twig:Bip:Alert dismissible>: hides the alert by folding it with a spring.
  */
 export default class extends Controller {
     dismiss() {
