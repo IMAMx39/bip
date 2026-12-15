@@ -221,7 +221,7 @@ final class Toaster implements ResetInterface
             return $toast;
         }
 
-        $manager = $this->csrfTokenManager ?? throw new \LogicException('Une action de toast demande un jeton CSRF, mais la protection CSRF n\'est pas disponible. Installez symfony/security-csrf et activez framework.csrf_protection.');
+        $manager = $this->csrfTokenManager ?? throw new \LogicException('A toast action needs a CSRF token, but CSRF protection is not available. Install symfony/security-csrf and enable framework.csrf_protection.');
 
         return $toast->withCsrfTokens(static fn (string $id): string => $manager->getToken($id)->getValue());
     }

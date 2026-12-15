@@ -170,7 +170,7 @@ function consumePayloads(node) {
             const data = JSON.parse(raw);
             (Array.isArray(data) ? data : [data]).forEach((item) => toast(item));
         } catch (error) {
-            console.error('Bip : payload de toast invalide', error);
+            console.error('Bip: invalid toast payload', error);
         }
     }
 }

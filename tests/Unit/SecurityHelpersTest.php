@@ -66,7 +66,7 @@ final class SecurityHelpersTest extends TestCase
     public function testUnknownUserNamePropertyIsExplicit(): void
     {
         $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage('bip.security.user_name : "firstName" n\'existe pas');
+        $this->expectExceptionMessage('bip.security.user_name: "firstName" does not exist');
         UserName::of(new InMemoryUser('imam', null), 'firstName');
     }
 

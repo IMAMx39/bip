@@ -45,7 +45,7 @@ final class Toast
         private readonly string|TranslatableInterface $title,
     ) {
         if (\is_string($title) && '' === trim($title)) {
-            throw new \InvalidArgumentException('Le titre d\'un toast ne peut pas être vide.');
+            throw new \InvalidArgumentException('A toast title cannot be empty.');
         }
     }
 
@@ -105,7 +105,7 @@ final class Toast
     public function duration(?int $milliseconds): self
     {
         if (null !== $milliseconds && $milliseconds <= 0) {
-            throw new \InvalidArgumentException('La durée doit être positive ou null.');
+            throw new \InvalidArgumentException('The duration must be positive or null.');
         }
 
         $clone = clone $this;
@@ -130,7 +130,7 @@ final class Toast
     public function progress(int|float|null $percent): self
     {
         if (null !== $percent && ($percent < 0 || $percent > 100 || is_nan((float) $percent))) {
-            throw new \InvalidArgumentException(\sprintf('La progression doit être comprise entre 0 et 100, %s donné.', $percent));
+            throw new \InvalidArgumentException(\sprintf('The progress must be between 0 and 100, %s given.', $percent));
         }
 
         $clone = clone $this;

@@ -25,7 +25,7 @@ export class AnimatedDialog {
         this.closing = false;
 
         if (!this.panel) {
-            throw new Error('Bip : un .bip-dialog doit contenir un .bip-dialog__panel.');
+            throw new Error('Bip: a .bip-dialog must contain a .bip-dialog__panel.');
         }
 
         this.progress = new Spring(0, (value) => this.paint(value), spring);

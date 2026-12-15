@@ -45,7 +45,7 @@ trait ToastTrait
     private function requireBipToaster(): Toaster
     {
         if (null === $this->bipToaster) {
-            throw new \LogicException(\sprintf('Le Toaster n\'a pas été injecté dans "%s". Le contrôleur est-il autowiré ?', static::class));
+            throw new \LogicException(\sprintf('The Toaster was not injected into "%s". Is the controller autowired?', static::class));
         }
 
         return $this->bipToaster;

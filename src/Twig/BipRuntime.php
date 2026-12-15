@@ -77,7 +77,7 @@ final class BipRuntime implements RuntimeExtensionInterface
     {
         $position ??= $this->options['position'];
         if (!\in_array($position, self::POSITIONS, true)) {
-            throw new \InvalidArgumentException(\sprintf('Position "%s" inconnue. Valeurs possibles : %s.', $position, implode(', ', self::POSITIONS)));
+            throw new \InvalidArgumentException(\sprintf('Unknown position "%s". Possible values: %s.', $position, implode(', ', self::POSITIONS)));
         }
 
         return $this->twig->render('@Bip/toaster.html.twig', [
@@ -112,7 +112,7 @@ final class BipRuntime implements RuntimeExtensionInterface
     public function label(string $name): string
     {
         if (!isset(self::LABELS[$name])) {
-            throw new \InvalidArgumentException(\sprintf('Libellé "%s" inconnu. Valeurs possibles : %s.', $name, implode(', ', array_keys(self::LABELS))));
+            throw new \InvalidArgumentException(\sprintf('Unknown label "%s". Possible values: %s.', $name, implode(', ', array_keys(self::LABELS))));
         }
 
         [$key, $default] = self::LABELS[$name];
@@ -152,7 +152,7 @@ final class BipRuntime implements RuntimeExtensionInterface
                 // Hub sur un autre domaine (page sur localhost, hub sur 127.0.0.1), ou cookie « __Secure- » avec un hub
                 // en HTTP : sans cookie, le hub refuserait l'abonnement.
                 // La page reste affichée, sans les toasts temps réel.
-                $this->logger?->warning('Bip : toasts temps réel désactivés sur cette page, le cookie d\'autorisation Mercure n\'a pas pu être créé : {error}', [
+                $this->logger?->warning('Bip: real-time toasts are disabled on this page, the Mercure authorization cookie could not be created: {error}', [
                     'error' => $e->getMessage(),
                     'exception' => $e,
                 ]);
@@ -233,7 +233,7 @@ final class BipRuntime implements RuntimeExtensionInterface
         $loginUrl = null;
         if (null !== $config['login_route']) {
             if (null === $this->urlGenerator) {
-                throw new \LogicException('bip.auto_errors.login_route demande le composant Routing.');
+                throw new \LogicException('bip.auto_errors.login_route requires the Routing component.');
             }
             $loginUrl = $this->urlGenerator->generate($config['login_route']);
         }

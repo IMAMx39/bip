@@ -93,7 +93,7 @@ final class ExceptionToastSubscriber implements EventSubscriberInterface
             $response = new RedirectResponse($back, Response::HTTP_SEE_OTHER);
         }
 
-        $this->logger?->info('Exception métier affichée en toast : {class} "{message}".', [
+        $this->logger?->info('Business exception shown as a toast: {class} "{message}".', [
             'class' => get_debug_type($exception),
             'message' => $exception->getMessage(),
             'exception' => $exception,

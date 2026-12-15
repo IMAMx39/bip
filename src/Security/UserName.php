@@ -32,7 +32,7 @@ final class UserName
                 return self::stringOr($user->{$property}, $user);
             }
 
-            throw new \LogicException(\sprintf('bip.security.user_name : "%s" n\'existe pas dans %s (ni méthode get%s(), ni propriété publique).', $property, $user::class, ucfirst($property)));
+            throw new \LogicException(\sprintf('bip.security.user_name: "%s" does not exist in %s (no get%s() method and no public property).', $property, $user::class, ucfirst($property)));
         }
 
         return $user->getUserIdentifier();

@@ -22,7 +22,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  *
  * @internal
  */
-#[AsCommand(name: self::NAME, description: 'Envoie un toast à un utilisateur par Mercure')]
+#[AsCommand(name: self::NAME, description: 'Send a toast to a user through Mercure')]
 final class ToastCommand extends Command
 {
     public const NAME = 'bip:toast';
@@ -36,25 +36,25 @@ final class ToastCommand extends Command
     protected function configure(): void
     {
         $this
-            ->addArgument('user', InputArgument::REQUIRED, 'Identifiant de l\'utilisateur (getUserIdentifier())')
-            ->addArgument('title', InputArgument::REQUIRED, 'Titre du toast')
-            ->addOption('type', 't', InputOption::VALUE_REQUIRED, 'success, error, warning, info ou loading', 'info')
-            ->addOption('description', 'd', InputOption::VALUE_REQUIRED, 'Description, sous le titre')
-            ->addOption('id', null, InputOption::VALUE_REQUIRED, 'Identifiant : un toast déjà affiché avec cet id est remplacé')
-            ->addOption('duration', null, InputOption::VALUE_REQUIRED, 'Durée d\'affichage en millisecondes (sinon celle du type)')
-            ->addOption('persistent', null, InputOption::VALUE_NONE, 'Rester affiché jusqu\'à fermeture')
-            ->addOption('progress', null, InputOption::VALUE_REQUIRED, 'Barre de progression, de 0 à 100')
-            ->addOption('action', 'a', InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Bouton, sous la forme "Libellé=/url" (répétable)')
-            ->addOption('locale', 'l', InputOption::VALUE_REQUIRED, 'Langue de traduction des libellés')
+            ->addArgument('user', InputArgument::REQUIRED, 'User identifier (getUserIdentifier())')
+            ->addArgument('title', InputArgument::REQUIRED, 'Toast title')
+            ->addOption('type', 't', InputOption::VALUE_REQUIRED, 'success, error, warning, info or loading', 'info')
+            ->addOption('description', 'd', InputOption::VALUE_REQUIRED, 'Description, below the title')
+            ->addOption('id', null, InputOption::VALUE_REQUIRED, 'Identifier: a visible toast with the same id is replaced')
+            ->addOption('duration', null, InputOption::VALUE_REQUIRED, 'Display time in milliseconds (defaults to the one of the type)')
+            ->addOption('persistent', null, InputOption::VALUE_NONE, 'Stay visible until dismissed')
+            ->addOption('progress', null, InputOption::VALUE_REQUIRED, 'Progress bar, from 0 to 100')
+            ->addOption('action', 'a', InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Button, written as "Label=/url" (can be repeated)')
+            ->addOption('locale', 'l', InputOption::VALUE_REQUIRED, 'Language used to translate the labels')
             ->setHelp(<<<'HELP'
-                Envoie un toast à l'utilisateur donné, sur son topic Mercure privé. Il s'affiche s'il a une page
-                ouverte avec <info>{{ bip_toaster() }}</info> et qu'il est connecté.
+                Sends a toast to the given user, on their private Mercure topic. It shows up if they are logged in
+                and have a page open with <info>{{ bip_toaster() }}</info>.
 
-                  <info>%command.full_name% imam@exemple.fr "Export prêt" --type=success</info>
-                  <info>%command.full_name% imam@exemple.fr "Import des articles…" --type=loading --id=import --progress=40</info>
-                  <info>%command.full_name% imam@exemple.fr "Facture validée" -d "Envoyée au client" -a "Ouvrir=/factures/118"</info>
+                  <info>%command.full_name% user@example.com "Export ready" --type=success</info>
+                  <info>%command.full_name% user@example.com "Importing products…" --type=loading --id=import --progress=40</info>
+                  <info>%command.full_name% user@example.com "Invoice validated" -d "Sent to the customer" -a "Open=/invoices/118"</info>
 
-                Demande bip.mercure (symfony/mercure-bundle).
+                Requires bip.mercure (symfony/mercure-bundle).
                 HELP);
     }
 
@@ -63,7 +63,7 @@ final class ToastCommand extends Command
         $io = new SymfonyStyle($input, $output);
 
         if (null === $this->publisher) {
-            $io->error('bip:toast demande Mercure : installez symfony/mercure-bundle et activez bip.mercure (bip: { mercure: true }).');
+            $io->error('bip:toast requires Mercure: install symfony/mercure-bundle and enable bip.mercure (bip: { mercure: true }).');
 
             return Command::FAILURE;
         }
@@ -79,12 +79,12 @@ final class ToastCommand extends Command
 
             return Command::INVALID;
         } catch (\Throwable $e) {
-            $io->error(\sprintf('Envoi impossible au hub Mercure%s : %s', null !== $this->publisher->getHubName() ? \sprintf(' "%s"', $this->publisher->getHubName()) : '', $e->getMessage()));
+            $io->error(\sprintf('Unable to send the toast to the Mercure hub%s: %s', null !== $this->publisher->getHubName() ? \sprintf(' "%s"', $this->publisher->getHubName()) : '', $e->getMessage()));
 
             return Command::FAILURE;
         }
 
-        $io->success(\sprintf('Toast envoyé à %s (topic %s).', $user, $topic));
+        $io->success(\sprintf('Toast sent to %s (topic %s).', $user, $topic));
 
         return Command::SUCCESS;
     }
@@ -92,7 +92,7 @@ final class ToastCommand extends Command
     private function createToast(InputInterface $input): Toast
     {
         $typeName = (string) self::stringOption($input, 'type');
-        $type = ToastType::tryFrom($typeName) ?? throw new \InvalidArgumentException(\sprintf('Type "%s" inconnu : success, error, warning, info ou loading.', $typeName));
+        $type = ToastType::tryFrom($typeName) ?? throw new \InvalidArgumentException(\sprintf('Unknown type "%s": use success, error, warning, info or loading.', $typeName));
 
         $toast = Toast::create($type, (string) $input->getArgument('title'))
             ->description(self::stringOption($input, 'description'))
@@ -102,14 +102,14 @@ final class ToastCommand extends Command
             $toast = $toast->persistent();
         } elseif (null !== $duration = self::stringOption($input, 'duration')) {
             if (!ctype_digit($duration)) {
-                throw new \InvalidArgumentException(\sprintf('La durée doit être un nombre de millisecondes, "%s" donné.', $duration));
+                throw new \InvalidArgumentException(\sprintf('The duration must be a number of milliseconds, "%s" given.', $duration));
             }
             $toast = $toast->duration((int) $duration);
         }
 
         if (null !== $progress = self::stringOption($input, 'progress')) {
             if (!is_numeric($progress)) {
-                throw new \InvalidArgumentException(\sprintf('La progression doit être un nombre de 0 à 100, "%s" donné.', $progress));
+                throw new \InvalidArgumentException(\sprintf('The progress must be a number from 0 to 100, "%s" given.', $progress));
             }
             $toast = $toast->progress((float) $progress);
         }
@@ -119,7 +119,7 @@ final class ToastCommand extends Command
         foreach ($actions as $action) {
             $parts = explode('=', $action, 2);
             if (2 !== \count($parts) || '' === trim($parts[0]) || '' === trim($parts[1])) {
-                throw new \InvalidArgumentException(\sprintf('Action "%s" invalide : utilisez "Libellé=/url".', $action));
+                throw new \InvalidArgumentException(\sprintf('Invalid action "%s": use "Label=/url".', $action));
             }
             $toast = $toast->action(trim($parts[0]), trim($parts[1]));
         }

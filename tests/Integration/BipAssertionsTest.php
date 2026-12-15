@@ -57,7 +57,7 @@ final class BipAssertionsTest extends WebTestCase
             self::assertToastDisplayed('success', 'Facture refusée');
             self::fail('L\'assertion aurait dû échouer.');
         } catch (AssertionFailedError $e) {
-            self::assertStringContainsString('Aucun toast "success" intitulé "Facture refusée" n\'a été affiché.', $e->getMessage());
+            self::assertStringContainsString('No "success" toast titled "Facture refusée" was displayed.', $e->getMessage());
             self::assertStringContainsString('[success] "Facture validée" (Envoyée à compta@client.fr)', $e->getMessage());
             self::assertStringContainsString('[warning] "Stock bas"', $e->getMessage());
         }

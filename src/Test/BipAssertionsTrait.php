@@ -43,9 +43,7 @@ trait BipAssertionsTrait
 
         Assert::assertNotEmpty($matching, self::bipFailure(
             $message,
-            '' === self::describeToast($type, $title, $description)
-                ? 'Aucun toast n\'a été affiché.'
-                : \sprintf('Aucun toast %s n\'a été affiché.', self::describeToast($type, $title, $description)),
+            \sprintf('No %s was displayed.', self::describeToast($type, $title, $description)),
             $toasts,
         ));
     }
@@ -59,7 +57,7 @@ trait BipAssertionsTrait
 
         Assert::assertEmpty(self::filterToasts($toasts, $type), self::bipFailure(
             $message,
-            null === $type ? 'Aucun toast n\'était attendu.' : \sprintf('Aucun toast "%s" n\'était attendu.', $type),
+            null === $type ? 'No toast was expected.' : \sprintf('No "%s" toast was expected.', $type),
             $toasts,
         ));
     }
@@ -73,7 +71,7 @@ trait BipAssertionsTrait
 
         Assert::assertCount($expected, self::filterToasts($toasts, $type), self::bipFailure(
             $message,
-            \sprintf('%d toast(s)%s attendu(s).', $expected, null === $type ? '' : \sprintf(' "%s"', $type)),
+            \sprintf('%d%s toast(s) expected.', $expected, null === $type ? '' : \sprintf(' "%s"', $type)),
             $toasts,
         ));
     }
@@ -114,12 +112,12 @@ trait BipAssertionsTrait
     {
         $client = static::getClient();
         if (null === $client) {
-            throw new \LogicException('Aucun client de test : appelez static::createClient() et faites une requête avant d\'utiliser les assertions de Bip.');
+            throw new \LogicException('No test client: call static::createClient() and make a request before using the Bip assertions.');
         }
 
         $response = $client->getResponse();
         if (!$response instanceof Response) {
-            throw new \LogicException('Le client de test n\'a pas encore de réponse : faites une requête avant d\'utiliser les assertions de Bip.');
+            throw new \LogicException('The test client has no response yet: make a request before using the Bip assertions.');
         }
 
         return $response;
@@ -139,18 +137,15 @@ trait BipAssertionsTrait
 
     private static function describeToast(?string $type, ?string $title, ?string $description): string
     {
-        $parts = [];
-        if (null !== $type) {
-            $parts[] = \sprintf('"%s"', $type);
-        }
+        $parts = [null === $type ? 'toast' : \sprintf('"%s" toast', $type)];
         if (null !== $title) {
-            $parts[] = \sprintf('intitulé "%s"', $title);
+            $parts[] = \sprintf('titled "%s"', $title);
         }
         if (null !== $description) {
-            $parts[] = \sprintf('avec la description "%s"', $description);
+            $parts[] = \sprintf('with description "%s"', $description);
         }
 
-        return [] === $parts ? '' : implode(' ', $parts);
+        return implode(' ', $parts);
     }
 
     /**
@@ -159,8 +154,8 @@ trait BipAssertionsTrait
     private static function bipFailure(string $message, string $reason, array $toasts): string
     {
         $shown = [] === $toasts
-            ? 'Aucun toast affiché.'
-            : "Toasts affichés :\n".implode("\n", array_map(
+            ? 'No toast displayed.'
+            : "Displayed toasts:\n".implode("\n", array_map(
                 static fn (array $t): string => \sprintf(
                     '  - [%s] "%s"%s',
                     \is_string($t['type'] ?? null) ? $t['type'] : '?',

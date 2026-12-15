@@ -48,10 +48,10 @@ final class ToastStamp implements StampInterface
     ) {
         $this->user = $user instanceof UserInterface ? $user->getUserIdentifier() : $user;
         if ('' === $this->user) {
-            throw new \InvalidArgumentException('Identifiant d\'utilisateur vide.');
+            throw new \InvalidArgumentException('The user identifier cannot be empty.');
         }
         if (null === $success && null === $failure) {
-            throw new \InvalidArgumentException('Un ToastStamp a besoin d\'un toast de succès, d\'échec, ou des deux.');
+            throw new \InvalidArgumentException('A ToastStamp needs a success toast, a failure toast, or both.');
         }
 
         $this->id = $id ?? 'bip-messenger-'.bin2hex(random_bytes(8));

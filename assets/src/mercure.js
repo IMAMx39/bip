@@ -22,7 +22,7 @@ export function syncMercure(element, config, show) {
             const data = JSON.parse(event.data);
             (Array.isArray(data) ? data : [data]).forEach((item) => show(item));
         } catch (error) {
-            console.error('Bip : toast Mercure invalide', error);
+            console.error('Bip: invalid Mercure toast', error);
         }
     });
     element.bipMercure = { url, source };

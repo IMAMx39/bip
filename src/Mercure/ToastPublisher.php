@@ -31,7 +31,7 @@ final class ToastPublisher
         private readonly ?string $hub = null,
     ) {
         if (!str_contains($topic, self::USER_PLACEHOLDER)) {
-            throw new \InvalidArgumentException(\sprintf('Le topic Mercure de Bip doit contenir %s, "%s" donné.', self::USER_PLACEHOLDER, $topic));
+            throw new \InvalidArgumentException(\sprintf('The Mercure topic of Bip must contain %s, "%s" given.', self::USER_PLACEHOLDER, $topic));
         }
     }
 
@@ -46,7 +46,7 @@ final class ToastPublisher
         foreach (\is_array($toasts) ? $toasts : [$toasts] as $toast) {
             foreach ($toast->getActions() as $action) {
                 if ($action->needsToken()) {
-                    throw new \LogicException(\sprintf('L\'action "%s" demande un jeton CSRF, impossible à générer hors d\'une requête : utilisez une action GET, ou un jeton CSRF déjà généré.', $action->url));
+                    throw new \LogicException(\sprintf('The action "%s" needs a CSRF token, which cannot be generated outside a request: use a GET action, or an already generated CSRF token.', $action->url));
                 }
             }
             $payloads[] = $this->toaster->normalize($toast, $locale);
@@ -75,7 +75,7 @@ final class ToastPublisher
     {
         $identifier = $user instanceof UserInterface ? $user->getUserIdentifier() : $user;
         if ('' === $identifier) {
-            throw new \InvalidArgumentException('Identifiant d\'utilisateur vide.');
+            throw new \InvalidArgumentException('The user identifier cannot be empty.');
         }
 
         return str_replace(self::USER_PLACEHOLDER, rawurlencode($identifier), $this->topic);

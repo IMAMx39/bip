@@ -44,7 +44,7 @@ trait LiveToastTrait
     protected function toast(Toast $toast): void
     {
         if (null === $this->bipLiveResponder || null === $this->bipLiveToaster) {
-            throw new \LogicException(\sprintf('LiveToastTrait n\'a pas été initialisé dans "%s". Le composant est-il autowiré ?', static::class));
+            throw new \LogicException(\sprintf('LiveToastTrait was not initialized in "%s". Is the component autowired?', static::class));
         }
 
         $data = $this->bipLiveToaster->normalize($toast);

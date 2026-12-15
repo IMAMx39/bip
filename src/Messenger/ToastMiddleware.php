@@ -43,7 +43,7 @@ final class ToastMiddleware implements MiddlewareInterface
         }
 
         if (null === $this->publisher) {
-            throw new \LogicException('ToastStamp demande Mercure : activez bip.mercure (composer require symfony/mercure-bundle).');
+            throw new \LogicException('ToastStamp requires Mercure: enable bip.mercure. Try running "composer require symfony/mercure-bundle".');
         }
 
         // Reçu d'un transport (worker ou sync://) : c'est ici que le handler s'exécute
@@ -89,7 +89,7 @@ final class ToastMiddleware implements MiddlewareInterface
         try {
             $this->publisher->push($stamp->getUser(), $toast, $stamp->getLocale());
         } catch (\Throwable $e) {
-            $this->logger?->warning('Bip : le toast du message n\'a pas pu être envoyé par Mercure : {error}', [
+            $this->logger?->warning('Bip: the toast of the message could not be sent through Mercure: {error}', [
                 'error' => $e->getMessage(),
                 'exception' => $e,
             ]);

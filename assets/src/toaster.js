@@ -516,7 +516,7 @@ export class Toaster {
 /** @param {ToastData} data */
 export function normalize(data) {
     if (!data || typeof data.title !== 'string' || data.title.trim() === '') {
-        throw new TypeError('Bip : un toast a besoin d\'un titre (title).');
+        throw new TypeError('Bip: a toast needs a title.');
     }
 
     return {
