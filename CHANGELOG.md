@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.4 — 2026-12-15
+
+### Corrections
+
+- **Cache HTTP avec SecurityBundle** : la correction de la 1.3.3 ne suffisait pas quand SecurityBundle est installé. `{{ bip_toaster() }}` lisait l'utilisateur connecté sur chaque page, ce qui la rendait privée pour les visiteurs anonymes. L'utilisateur n'est plus lu que si une fonctionnalité en a besoin : `bip.mercure`, ou le rappel `switch_user` de `bip.security`. Avec l'une des deux, la page reste privée, car son contenu dépend de l'utilisateur ; `security: { switch_user: false }` garde les autres toasts de sécurité sans cet effet.
+
 ## 1.3.3 — 2026-12-15
 
 ### Corrections

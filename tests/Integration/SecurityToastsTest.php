@@ -6,8 +6,11 @@ namespace Imamx95\Bip\Tests\Integration;
 
 use Imamx95\Bip\Test\BipAssertionsTrait;
 use Imamx95\Bip\Tests\Integration\Fixtures\TestKernel;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpKernel\Event\ResponseEvent;
+use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 
@@ -53,6 +56,54 @@ final class SecurityToastsTest extends WebTestCase
         self::$bip = ['security' => true];
         self::$framework = [];
         parent::tearDown();
+    }
+
+    /**
+     * Lire l'utilisateur connecté suffit à rendre la page privée, même avec un pare-feu lazy et sans session démarrée.
+     *
+     * @param array<string, mixed> $bip
+     */
+    #[DataProvider('cacheability')]
+    public function testPublicPageOfAnAnonymousVisitor(array $bip, bool $public): void
+    {
+        self::$bip = $bip;
+        $client = static::createClient();
+        $this->makeResponsesPublic($client);
+        $client->request('GET', '/page');
+
+        self::assertStringContainsString('id="bip-toaster"', (string) $client->getResponse()->getContent());
+        self::assertSame($public, $client->getResponse()->headers->hasCacheControlDirective('public'));
+        self::assertSame(!$public, $client->getResponse()->headers->hasCacheControlDirective('private'));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, bool}>
+     */
+    public static function cacheability(): iterable
+    {
+        yield 'configuration par défaut' => [[], true];
+        yield 'toasts de sécurité sans rappel switch_user' => [['security' => ['switch_user' => false]], true];
+        // Le contenu dépend de l'utilisateur : la page ne doit pas être partagée
+        yield 'rappel switch_user' => [['security' => true], false];
+    }
+
+    public function testPageOfALoggedInUserStaysPrivate(): void
+    {
+        self::$bip = [];
+        $client = $this->logIn();
+        $this->makeResponsesPublic($client);
+        $client->request('GET', '/page');
+
+        self::assertTrue($client->getResponse()->headers->hasCacheControlDirective('private'));
+    }
+
+    private function makeResponsesPublic(KernelBrowser $client): void
+    {
+        $client->disableReboot();
+        $client->getContainer()->get('event_dispatcher')->addListener(
+            KernelEvents::RESPONSE,
+            static fn (ResponseEvent $event) => $event->getResponse()->setPublic()->setSharedMaxAge(600),
+        );
     }
 
     public function testProtectedPageAsksToLogIn(): void
