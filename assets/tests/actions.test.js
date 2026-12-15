@@ -58,6 +58,29 @@ describe('actions de toast', () => {
         expect(root.querySelector('a')).toBeNull();
     });
 
+    // Le navigateur retire tabulations, retours à la ligne et caractères de contrôle avant de lire le protocole
+    it.each([
+        ['retour à la ligne', 'java\nscript:alert(1)'],
+        ['tabulation', 'java\tscript:alert(1)'],
+        ['caractère de contrôle', '\x01javascript:alert(1)'],
+        ['majuscules', ' JavaScript:alert(1)'],
+        ['data:', 'data:text/html,<script>alert(1)</script>'],
+    ])('refuse une URL dangereuse déguisée (%s)', (_, url) => {
+        const { root, toaster } = setup();
+        toaster.show({ title: 'X', actions: [{ label: 'GET', url }, { label: 'POST', url, method: 'POST' }] });
+        expect(root.querySelector('a')).toBeNull();
+        expect(root.querySelector('form')).toBeNull();
+    });
+
+    it.each(['/factures/1', '?page=2', 'https://exemple.fr/a', 'mailto:a@exemple.fr', 'blob:https://exemple.fr/1234', 'monapp://commande/1'])(
+        'accepte l\'URL %s',
+        (url) => {
+            const { root, toaster } = setup();
+            toaster.show({ title: 'X', actions: [{ label: 'Ouvrir', url }] });
+            expect(root.querySelector('a.bip-toast__action').getAttribute('href')).toBe(url);
+        },
+    );
+
     it('après l\'envoi, ferme le toast et bloque un second envoi', async () => {
         const { root, toaster } = setup();
         toaster.show({ title: 'Client supprimé', actions: [{ label: 'Annuler', url: '/r', method: 'POST', token: 't' }] });

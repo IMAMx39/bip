@@ -43,6 +43,46 @@ describe('AnimatedDialog', () => {
     });
 });
 
+describe('pendant l\'animation de fermeture', () => {
+    const escape = (el) => el.dispatchEvent(new Event('cancel', { cancelable: true }));
+
+    it('confirmer puis appuyer sur Échap garde la confirmation', async () => {
+        globalThis.reducedMotion = false;
+        const result = confirm({ title: 'Valider ?' });
+        const dialog = document.querySelector('dialog.bip-dialog');
+        dialog.querySelector('[data-bip-dismiss="confirm"]').click();
+        expect(dialog.open).toBe(true); // animation en cours
+        escape(dialog);
+        await expect(result).resolves.toBe(true);
+    });
+
+    it('annuler puis cliquer sur Confirmer garde l\'annulation', async () => {
+        globalThis.reducedMotion = false;
+        const result = confirm({ title: 'Supprimer ?' });
+        const dialog = document.querySelector('dialog.bip-dialog');
+        escape(dialog);
+        dialog.querySelector('[data-bip-dismiss="confirm"]').click();
+        await expect(result).resolves.toBe(false);
+    });
+
+    it('un dialogue rouvert peut se refermer', async () => {
+        globalThis.reducedMotion = false;
+        const el = dialogMarkup();
+        const dialog = new AnimatedDialog(el);
+        dialog.open();
+        dialog.close('premier');
+        dialog.open();
+        expect(dialog.isOpen).toBe(true);
+
+        const closed = new Promise((resolve) => {
+            el.addEventListener('bip:dialog:close', (e) => resolve(e.detail.returnValue), { once: true });
+        });
+        dialog.close('second');
+        await expect(closed).resolves.toBe('second');
+        expect(el.open).toBe(false);
+    });
+});
+
 describe('confirm()', () => {
     it('résout true quand on confirme, et retire le dialogue', async () => {
         const result = confirm({ title: 'Valider la facture ?', confirmLabel: 'Valider' });

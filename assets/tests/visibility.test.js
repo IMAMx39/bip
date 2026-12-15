@@ -80,6 +80,17 @@ describe('onglet caché', () => {
         expect(visible(root)).toHaveLength(0);
     });
 
+    it('un toast devenu persistant dans l\'onglet caché ne se ferme pas au retour', () => {
+        const { root, toaster } = setup();
+        toaster.show({ id: 'bip-offline', type: 'success', title: 'De nouveau en ligne', duration: 1000 });
+        setHidden(true);
+        toaster.show({ id: 'bip-offline', type: 'warning', title: 'Hors ligne', duration: null });
+
+        setHidden(false);
+        vi.advanceTimersByTime(60_000);
+        expect(visible(root)).toHaveLength(1);
+    });
+
     it('les toasts persistants et de chargement ne sont pas touchés', () => {
         const { root, toaster } = setup();
         toaster.show({ type: 'loading', title: 'En cours' });

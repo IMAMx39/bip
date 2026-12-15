@@ -87,6 +87,55 @@ describe('Toaster', () => {
         expect(visible(root)).toHaveLength(0);
     });
 
+    it('un toast survolé qui devient persistant ne se ferme pas quand la souris sort', () => {
+        vi.useFakeTimers();
+        const { root, toaster } = setup();
+        toaster.show({ id: 'export', type: 'success', title: 'Export prêt', duration: 1000 });
+        const [el] = visible(root);
+
+        el.dispatchEvent(new Event('mouseenter'));
+        toaster.show({ id: 'export', type: 'loading', title: 'Nouvel export…' });
+        el.dispatchEvent(new Event('mouseleave'));
+        vi.advanceTimersByTime(60_000);
+        expect(visible(root)).toHaveLength(1);
+    });
+
+    it('un toast transformé sous la souris garde toute sa durée pour la sortie', () => {
+        vi.useFakeTimers();
+        const { root, toaster } = setup();
+        toaster.show({ id: 'export', type: 'loading', title: 'Export…' });
+        const [el] = visible(root);
+
+        el.dispatchEvent(new Event('mouseenter'));
+        toaster.show({ id: 'export', type: 'success', title: 'Export prêt', duration: 2000 });
+        vi.advanceTimersByTime(60_000);
+        expect(visible(root)).toHaveLength(1);
+
+        el.dispatchEvent(new Event('mouseleave'));
+        vi.advanceTimersByTime(1900);
+        expect(visible(root)).toHaveLength(1);
+        vi.advanceTimersByTime(200);
+        expect(visible(root)).toHaveLength(0);
+    });
+
+    it('un toast qui a le focus clavier reste en pause quand la souris sort', () => {
+        vi.useFakeTimers();
+        const { root, toaster } = setup();
+        toaster.show({ type: 'success', title: 'OK', duration: 1000 });
+        const [el] = visible(root);
+        const close = el.querySelector('.bip-toast__close');
+
+        close.focus();
+        el.dispatchEvent(new Event('mouseenter'));
+        el.dispatchEvent(new Event('mouseleave'));
+        vi.advanceTimersByTime(60_000);
+        expect(visible(root)).toHaveLength(1);
+
+        close.blur();
+        vi.advanceTimersByTime(1100);
+        expect(visible(root)).toHaveLength(0);
+    });
+
     it('rend les actions : lien pour une url, bouton pour un callback', () => {
         const { root, toaster } = setup();
         const onClick = vi.fn();

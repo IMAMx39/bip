@@ -62,6 +62,34 @@ final class ToasterTest extends TestCase
         self::assertSame(['Affiché par le thème'], $this->session->getFlashBag()->peek('success'));
     }
 
+    /**
+     * Démarrer la session rendrait privée, donc exclue du cache HTTP partagé, chaque page vue par un visiteur anonyme.
+     */
+    public function testConsumeDoesNotStartASessionForANewVisitor(): void
+    {
+        self::assertSame([], (new Toaster($this->requestStack))->consume());
+        self::assertFalse($this->session->isStarted());
+    }
+
+    public function testToastsOfThePreviousRequestAreConsumed(): void
+    {
+        $storage = new MockArraySessionStorage();
+        $storage->setSessionData(['_symfony_flashes' => [
+            Toaster::FLASH_KEY => [['type' => 'success', 'title' => 'Commande enregistrée']],
+            'notice' => ['Pour info'],
+        ]]);
+        $session = new Session($storage);
+        $request = new Request(cookies: [$session->getName() => 'abc']);
+        $request->setSession($session);
+        $requestStack = new RequestStack();
+        $requestStack->push($request);
+        self::assertFalse($session->isStarted());
+
+        $toasts = (new Toaster($requestStack))->consume();
+
+        self::assertSame(['Commande enregistrée', 'Pour info'], array_map(static fn (Toast $t) => $t->getTitle(), $toasts));
+    }
+
     public function testNoRequestMeansNothingToConsume(): void
     {
         $toaster = new Toaster(new RequestStack());

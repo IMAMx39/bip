@@ -74,6 +74,14 @@ final class BipBundleTest extends TestCase
         self::assertStringNotContainsString('data-bip-payload', $this->render($container, '{{ bip_toaster() }}'));
     }
 
+    public function testToasterDoesNotStartASessionForANewVisitor(): void
+    {
+        $container = $this->boot();
+
+        self::assertStringContainsString('id="bip-toaster"', $this->render($container, '{{ bip_toaster() }}'));
+        self::assertFalse($container->get('request_stack')->getCurrentRequest()->getSession()->isStarted());
+    }
+
     public function testConfigurationIsApplied(): void
     {
         $container = $this->boot([

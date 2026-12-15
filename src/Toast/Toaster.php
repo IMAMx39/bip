@@ -122,6 +122,13 @@ final class Toaster implements ResetInterface
      */
     public function consume(): array
     {
+        // Nouveau visiteur : rien en attente. Lire les flashes démarrerait la session, et Symfony rendrait
+        // la page privée (plus de cache HTTP partagé).
+        $request = $this->requestStack->getCurrentRequest();
+        if (null === $request || !$request->hasSession() || (!$request->hasPreviousSession() && !$request->getSession()->isStarted())) {
+            return [];
+        }
+
         $bag = $this->flashBag();
         if (null === $bag) {
             return [];

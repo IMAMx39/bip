@@ -22,6 +22,7 @@ export class AnimatedDialog {
         this.scrim = dialog.querySelector('.bip-dialog__scrim');
         this.origin = { x: 0, y: 0 };
         this.returnValue = null;
+        this.closing = false;
 
         if (!this.panel) {
             throw new Error('Bip : un .bip-dialog doit contenir un .bip-dialog__panel.');
@@ -50,6 +51,7 @@ export class AnimatedDialog {
     /** @param {Element|null} [trigger] élément d'où part l'animation */
     open(trigger = null) {
         this.returnValue = null;
+        this.closing = false;
         this.origin = originOf(trigger);
         this.progress.onRest = null;
 
@@ -61,13 +63,20 @@ export class AnimatedDialog {
         this.progress.set(1);
     }
 
-    /** @param {string|null} [returnValue] */
+    /**
+     * Pendant l'animation de fermeture, les appels suivants sont ignorés : la première réponse compte
+     * (Échap juste après « Confirmer » ne doit pas annuler).
+     *
+     * @param {string|null} [returnValue]
+     */
     close(returnValue = null) {
-        if (!this.dialog.open) return;
+        if (!this.dialog.open || this.closing) return;
+        this.closing = true;
         this.returnValue = returnValue;
 
         this.progress.onRest = (value) => {
             if (value !== 0) return;
+            this.closing = false;
             this.dialog.close(returnValue ?? '');
             this.dialog.dispatchEvent(new CustomEvent('bip:dialog:close', { bubbles: true, detail: { returnValue } }));
         };

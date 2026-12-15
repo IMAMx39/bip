@@ -229,7 +229,7 @@ export class Toaster {
 
     create(data) {
         const el = document.createElement('div');
-        const toast = { id: data.id, el, data, timer: null, remaining: 0, startedAt: 0, leaving: false, progressBar: null };
+        const toast = { id: data.id, el, data, timer: null, remaining: 0, startedAt: 0, paused: false, hovered: false, leaving: false, progressBar: null };
         const spring = this.options.spring;
 
         this.render(toast, data);
@@ -242,8 +242,14 @@ export class Toaster {
         toast.width = new Spring(el.offsetWidth, (v) => { el.style.width = `${v}px`; }, spring);
         toast.height = new Spring(el.offsetHeight, (v) => { el.style.height = `${v}px`; }, spring);
 
-        el.addEventListener('mouseenter', () => this.pause(toast));
-        el.addEventListener('mouseleave', () => this.resume(toast));
+        el.addEventListener('mouseenter', () => {
+            toast.hovered = true;
+            this.pause(toast);
+        });
+        el.addEventListener('mouseleave', () => {
+            toast.hovered = false;
+            this.resume(toast);
+        });
         el.addEventListener('focusin', () => this.pause(toast));
         el.addEventListener('focusout', () => this.resume(toast));
 
@@ -466,19 +472,29 @@ export class Toaster {
         return duration === undefined ? this.options.durations[type] ?? null : duration;
     }
 
+    /**
+     * Toast que l'utilisateur regarde, ou ne peut pas voir : survolé, focus clavier, pile dépliée, onglet caché.
+     * Le focus est lu dans la page : morph() remplace les boutons, et leur perte de focus n'est pas toujours signalée.
+     */
+    isHeld(toast) {
+        return toast.hovered || this.expanded || this.pageHidden || toast.el.contains(document.activeElement);
+    }
+
     schedule(toast) {
         clearTimeout(toast.timer);
         toast.timer = null;
+        toast.paused = false; // la pause du contenu précédent ne vaut plus, surtout si le toast devient persistant
         const duration = this.duration(toast);
         if (duration === null) return;
 
         toast.remaining = duration;
+        if (this.isHeld(toast)) {
+            toast.paused = true; // toute la durée est gardée pour resume()
+            return;
+        }
+
         toast.startedAt = Date.now();
         toast.timer = setTimeout(() => this.remove(toast), duration);
-
-        if (this.expanded || this.pageHidden) {
-            this.pause(toast); // pile dépliée sous la souris, ou onglet caché : on attend
-        }
     }
 
     pause(toast) {
@@ -490,7 +506,7 @@ export class Toaster {
     }
 
     resume(toast) {
-        if (!toast.paused || toast.leaving || this.expanded || this.pageHidden) return;
+        if (!toast.paused || toast.leaving || this.isHeld(toast)) return;
         toast.paused = false;
         toast.startedAt = Date.now();
         toast.timer = setTimeout(() => this.remove(toast), Math.max(1000, toast.remaining));
@@ -546,6 +562,14 @@ function isProgressUpdate(current, next) {
         && JSON.stringify(current.actions) === JSON.stringify(next.actions);
 }
 
+/**
+ * Le protocole est lu par l'analyseur d'URL du navigateur : il ignore les tabulations, retours à la ligne et
+ * caractères de contrôle (« java\nscript: »), qu'une expression régulière sur le texte brut laisserait passer.
+ */
 function isSafeUrl(url) {
-    return !/^\s*(javascript|data|vbscript):/i.test(String(url));
+    try {
+        return !['javascript:', 'data:', 'vbscript:'].includes(new URL(String(url), document.baseURI).protocol);
+    } catch {
+        return false;
+    }
 }
