@@ -133,8 +133,13 @@ final class BipRuntime implements RuntimeExtensionInterface
      */
     private function mercureSubscription(): array|false
     {
+        // Avant de lire l'utilisateur : cela suffit à rendre la page privée (plus de cache HTTP partagé)
+        if (null === $this->publisher) {
+            return false;
+        }
+
         $user = $this->tokenStorage?->getToken()?->getUser();
-        if (null === $this->publisher || !$user instanceof UserInterface) {
+        if (!$user instanceof UserInterface) {
             return false;
         }
 
@@ -168,8 +173,13 @@ final class BipRuntime implements RuntimeExtensionInterface
     private function impersonationReminder(): array
     {
         $security = $this->options['security'] ?? null;
+        // Avant de lire l'utilisateur : cela suffit à rendre la page privée (plus de cache HTTP partagé)
+        if (null === $security || !$security['enabled'] || !$security['switch_user']) {
+            return [];
+        }
+
         $token = $this->tokenStorage?->getToken();
-        if (null === $security || !$security['enabled'] || !$security['switch_user'] || !$token instanceof SwitchUserToken) {
+        if (!$token instanceof SwitchUserToken) {
             return [];
         }
         if ([] !== $security['firewalls'] && !\in_array($token->getFirewallName(), $security['firewalls'], true)) {
