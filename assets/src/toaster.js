@@ -273,7 +273,8 @@ export class Toaster {
         el.style.height = '';
         this.render(toast, data);
         el.classList.add('bip-toast--swapping');
-        const width = el.offsetWidth;
+        // offsetWidth is rounded: without this pixel, a real width of 270.1px becomes 270 and the text wraps
+        const width = el.offsetWidth + 1;
         const height = el.offsetHeight;
         el.style.width = `${toast.width.value}px`;
         el.style.height = `${toast.height.value}px`;
