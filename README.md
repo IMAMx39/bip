@@ -45,8 +45,8 @@ toasts, Turbo Streams, dialogs, confirmations, automatic errors, business except
 Live Components, login, settings and tests. Each page shows the code being run on the left and,
 on the right, the button to try it.
 
-**Online demo: [bip-lab.up.railway.app](https://bip-lab.up.railway.app/)**. Log in as `alice@bip.lab` with the password `demo`
-to receive real-time toasts. The free hosting sleeps when nobody uses it: the first visit can take a few seconds.
+**Online demo: [bip-lab.imamdev.fr](https://bip-lab.imamdev.fr/)**. Log in as `alice@bip.lab` with the password `demo`
+to receive real-time toasts.
 
 To run it on your machine:
 

@@ -1,7 +1,7 @@
 blank_issues_enabled: true
 contact_links:
     - name: Try Bip online (Bip Lab)
-      url: https://bip-lab.up.railway.app/
+      url: https://bip-lab.imamdev.fr/
       about: See every feature in action, with the code that runs it.
     - name: Documentation
       url: https://github.com/IMAMx39/bip#readme
