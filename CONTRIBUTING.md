@@ -49,7 +49,6 @@ then open `http://localhost:8000/demo/`.
 | `templates/` | Twig components and the Profiler panel |
 | `translations/` | interface labels, one file per language |
 | `tests/`, `assets/tests/`, `assets/e2e/` | PHP, JavaScript and end-to-end tests |
-| `site/` | the [presentation site](https://bip-lab.imamdev.fr/), in English and French |
 
 ## Branches
 

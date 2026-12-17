@@ -3,7 +3,6 @@
 /SECURITY.md export-ignore
 /demo export-ignore
 /docs export-ignore
-/site export-ignore
 /tests export-ignore
 /assets/tests export-ignore
 /assets/vitest.config.js export-ignore
