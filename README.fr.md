@@ -9,19 +9,66 @@
 
 [English](README.md) · **Français**
 
-**Toasts, alertes et dialogues animés par ressorts pour Symfony UX.**
+**La couche de notifications des applications Symfony UX (Turbo, Live Components, Mercure).**
+
+Vos `addFlash()` existants deviennent des toasts, **sans toucher aux contrôleurs**.
 
 [![Version](https://img.shields.io/packagist/v/imamx95/bip.svg)](https://packagist.org/packages/imamx95/bip)
+[![Téléchargements](https://img.shields.io/packagist/dt/imamx95/bip.svg)](https://packagist.org/packages/imamx95/bip/stats)
 [![PHP](https://img.shields.io/packagist/dependency-v/imamx95/bip/php.svg)](https://packagist.org/packages/imamx95/bip)
 [![Licence](https://img.shields.io/packagist/l/imamx95/bip.svg)](LICENSE)
+[![CI](https://github.com/IMAMx39/bip/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/IMAMx39/bip/actions/workflows/ci.yml)
 
+**[Démo en ligne : bip-lab.imamdev.fr](https://bip-lab.imamdev.fr/)** · [Documentation](#sommaire) · [Changelog](CHANGELOG.md)
+
+<!-- TODO : remplacer par un GIF centré sur Hotwire : toast Turbo Stream, toast de LiveAction, toast de progression Mercure. -->
 <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/toasts.png">
     <img src="docs/images/demo.gif" alt="Un toast de chargement se transforme en succès, plusieurs toasts s'empilent, puis un dialogue demande de confirmer une suppression" width="800">
 </picture>
 
-Vos `addFlash()` existants deviennent des toasts, **sans toucher aux contrôleurs**.
-Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes et les confirmations.
+## Installer en deux étapes
+
+**1.** Installez le bundle (Symfony Flex l'active et enregistre ses contrôleurs Stimulus) :
+
+```bash
+composer require imamx95/bip
+```
+
+**2.** Placez le conteneur une seule fois dans `templates/base.html.twig`, juste avant `</body>` :
+
+```twig
+{{ bip_toaster() }}
+```
+
+Vos flashes sont désormais des toasts. Il faut PHP 8.2+, Symfony 7.4 LTS ou 8.x et AssetMapper ;
+voir les [Prérequis](#prérequis) et l'[installation sans Flex](#installation).
+
+## Pourquoi Bip ?
+
+Bip est conçu pour les applications Symfony qui utilisent Hotwire : les toasts suivent vos requêtes Turbo,
+vos Live Components et vos tâches de fond, avec des API PHP, Twig et JavaScript qui partagent le même modèle.
+Si vous avez besoin de Laravel ou d'un large choix de bibliothèques de notifications, PHPFlasher convient mieux.
+
+| | Bip | PHPFlasher |
+|---|---|---|
+| Toasts depuis une réponse Turbo Stream (`ToastStream`, `$this->toastStream()`) | Oui | Non documenté |
+| Toasts depuis une action de Live Component (`LiveToastTrait`) | Oui | Non documenté |
+| Toasts poussés depuis un worker Messenger ou une commande (`ToastPublisher` Mercure, `ToastStamp`) | Oui | Non documenté |
+| Toast mis à jour sur place (même `id`, `toast.promise()`, barre de progression) | Oui | Non documenté |
+| Toasts d'erreur automatiques sur les requêtes Turbo (5xx, 401, 403, hors ligne) | Oui | Non documenté |
+| Exceptions métier affichées en toast, sans `try`/`catch` (`ToastableException`) | Oui | Non documenté |
+| Dialogues sur `<dialog>` natif, `data-bip-confirm` déclaratif (remplace aussi `data-turbo-confirm`) | Oui | Non documenté |
+| Assertions de test (`assertToastDisplayed()`) et panneau du Web Profiler | Oui | Non documenté |
+| Support de Laravel | Non | Oui |
+| Bibliothèques de notifications et thèmes | Toaster intégré ; thèmes clair / sombre, Bootstrap 5.3 et Tailwind CSS 4 | Adaptateurs Toastr, Noty, Notyf, SweetAlert, et plusieurs thèmes |
+| Anciennes versions de PHP et Symfony | PHP 8.2+, Symfony 7.4+ | PHP 8.2+ et Symfony 7.0+ (2.x) ; PHP 5.3+ et Symfony 2 à 7 (1.x) |
+
+<sub>Colonne PHPFlasher établie d'après sa documentation publique et ses prérequis Packagist, décembre 2026.
+« Non documenté » signifie que nous n'avons pas trouvé la fonctionnalité dans sa documentation, pas qu'elle est impossible.</sub>
+
+### Ce que vous obtenez
+
 
 - **Zéro migration** : les flashes `success`, `error`/`danger`, `warning`, `info`/`notice` s'affichent en toasts.
 - **Animations physiques** (ressort masse / raideur / amortissement) : une animation interrompue garde son élan.
@@ -37,6 +84,7 @@ Bip y ajoute une API PHP, Twig et JavaScript pour les notifications, les alertes
 
 > **Statut : 1.4, stable.** L'API publique suit le [versionnage sémantique](https://semver.org/lang/fr/) ;
 > les changements sont listés dans le [CHANGELOG](CHANGELOG.md) (en anglais).
+
 
 ## Essayer : Bip Lab
 
@@ -62,6 +110,8 @@ et Docker ; le [README du lab](https://github.com/IMAMx39/bip-lab#readme) donne 
 
 ## Sommaire
 
+- [Installer en deux étapes](#installer-en-deux-étapes)
+- [Pourquoi Bip ?](#pourquoi-bip-)
 - [Essayer : Bip Lab](#essayer--bip-lab)
 - [Prérequis](#prérequis)
 - [Installation](#installation)
