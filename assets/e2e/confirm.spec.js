@@ -84,6 +84,9 @@ test.describe('data-bip-confirm', () => {
         await expect(page.locator('h1')).toHaveText('Autre page');
         await page.click('#nav-home');
         await expect(page.locator('h1')).toHaveText('Accueil');
+        // Turbo affiche d'abord la page qu'il a en cache (aperçu), puis la remplace par la réponse
+        // du serveur : un clic pendant l'aperçu ouvrirait un dialogue aussitôt effacé
+        await expect(page.locator('html')).not.toHaveAttribute('data-turbo-preview');
 
         await page.click('#bip-confirm');
         await expect(confirmDialog(page)).toContainText('Supprimer le client ?');
