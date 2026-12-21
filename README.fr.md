@@ -21,10 +21,9 @@ Vos `addFlash()` existants deviennent des toasts, **sans toucher aux contrôleur
 
 **[Démo en ligne : bip-lab.imamdev.fr](https://bip-lab.imamdev.fr/)** · [Documentation](#sommaire) · [Changelog](CHANGELOG.md)
 
-<!-- TODO : remplacer par un GIF centré sur Hotwire : toast Turbo Stream, toast de LiveAction, toast de progression Mercure. -->
 <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/toasts.png">
-    <img src="docs/images/demo.gif" alt="Un toast de chargement se transforme en succès, plusieurs toasts s'empilent, puis un dialogue demande de confirmer une suppression" width="800">
+    <img src="docs/images/demo.gif" alt="Trois démos de Bip Lab : un Turbo Stream ajoute une ligne et son toast sans recharger la page, une action de Live Component affiche un toast, puis un worker Messenger pousse par Mercure un toast d'import dont la barre de progression se remplit avant de passer en succès" width="800">
 </picture>
 
 ## Installer en deux étapes
