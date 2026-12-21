@@ -52,20 +52,20 @@ If you need Laravel support or a wide choice of notification libraries, PHPFlash
 
 | | Bip | PHPFlasher |
 |---|---|---|
-| Toasts from a Turbo Stream response (`ToastStream`, `$this->toastStream()`) | Yes | Not documented |
-| Toasts from a Live Component action (`LiveToastTrait`) | Yes | Not documented |
+| Turbo | Drive, Frames and Streams: toasts from a Turbo Stream response (`ToastStream`, `$this->toastStream()`) | Turbo Drive |
+| Toasts from a Live Component action (`LiveToastTrait`) | Yes | Not documented (Livewire on Laravel) |
 | Toasts pushed from a Messenger worker or a command (Mercure `ToastPublisher`, `ToastStamp`) | Yes | Not documented |
-| Toast updated in place (same `id`, `toast.promise()`, progress bar) | Yes | Not documented |
-| Automatic error toasts on Turbo requests (5xx, 401, 403, offline) | Yes | Not documented |
-| Business exceptions shown as toasts, without `try`/`catch` (`ToastableException`) | Yes | Not documented |
-| Dialogs on native `<dialog>`, declarative `data-bip-confirm` (also replaces `data-turbo-confirm`) | Yes | Not documented |
-| Test assertions (`assertToastDisplayed()`) and Web Profiler panel | Yes | Not documented |
-| Laravel support | No | Yes |
-| Notification libraries and themes | Built-in toaster; light / dark, Bootstrap 5.3 and Tailwind CSS 4 themes | Adapters for Toastr, Noty, Notyf, SweetAlert, and several themes |
-| Older PHP and Symfony versions | PHP 8.2+, Symfony 7.4+ | PHP 8.2+ and Symfony 7.0+ (2.x); PHP 5.3+ and Symfony 2 to 7 (1.x) |
+| Toast updated in place (same `id`, loading → success, `toast.promise()`) | Yes | Not documented |
+| Confirmations | Native `<dialog>`, declarative `data-bip-confirm` (also replaces `data-turbo-confirm`) | SweetAlert dialogs |
+| Tests | `assertToastDisplayed()` assertions and Web Profiler panel | Not documented |
+| Setup | One Twig call: `{{ bip_toaster() }}` | Assets injected automatically into HTML responses |
+| Frameworks | Symfony 7.4+ | Symfony 7+ and Laravel 11+ (2.x); PHP 5.3+ and Symfony 2+ with 1.x |
+| Look | Built-in toaster; light / dark, Bootstrap 5.3 and Tailwind CSS 4 themes | 4 libraries (Toastr, Noty, Notyf, SweetAlert) and 17 themes |
 
-<sub>PHPFlasher column based on its public documentation and Packagist requirements, December 2026.
+<sub>PHPFlasher column checked against [php-flasher.io](https://php-flasher.io/) and Packagist (version 2.6.3), December 2026.
 "Not documented" means we did not find the feature in its documentation, not that it is impossible.</sub>
+
+Coming from PHPFlasher? The [migration guide](docs/migrating-from-phpflasher.md) maps its API to Bip's.
 
 ### What you get
 
