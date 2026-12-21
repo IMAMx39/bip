@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.1 — 2026-12-21
+
+### Security
+
+- **Minimum versions raised to patched releases** of the dependencies affected by the December 2026 security advisories: `twig/twig` 3.32.1, `symfony/http-foundation` and `symfony/http-kernel` 7.4.27 or 8.2.2. Symfony 8.0 and 8.1 are no longer supported: use 7.4 or 8.2. Also update the other Symfony packages of your application (`composer audit` lists them).
+- Development: `symfony/ux-live-component` 2.36.5 / 3.9.1, `symfony/security-bundle` 7.4.27 / 8.2.2, and Vitest 5 for the JavaScript tests (Node.js 22.12 or later).
+
 ## 1.4.0 — 2026-12-15
 
 ### Added
