@@ -9,19 +9,65 @@
 
 **English** · [Français](README.fr.md)
 
-**Spring-animated toasts, alerts and dialogs for Symfony UX.**
+**The notification layer for Symfony UX apps (Turbo, Live Components, Mercure).**
+
+Your existing `addFlash()` calls become toasts, **without touching your controllers**.
 
 [![Version](https://img.shields.io/packagist/v/imamx95/bip.svg)](https://packagist.org/packages/imamx95/bip)
+[![Downloads](https://img.shields.io/packagist/dt/imamx95/bip.svg)](https://packagist.org/packages/imamx95/bip/stats)
 [![PHP](https://img.shields.io/packagist/dependency-v/imamx95/bip/php.svg)](https://packagist.org/packages/imamx95/bip)
 [![License](https://img.shields.io/packagist/l/imamx95/bip.svg)](LICENSE)
+[![CI](https://github.com/IMAMx39/bip/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/IMAMx39/bip/actions/workflows/ci.yml)
 
+**[Live demo: bip-lab.imamdev.fr](https://bip-lab.imamdev.fr/)** · [Documentation](#contents) · [Changelog](CHANGELOG.md)
+
+<!-- TODO: replace with a GIF focused on Hotwire: Turbo Stream toast, LiveAction toast, Mercure progress toast. -->
 <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/toasts.png">
     <img src="docs/images/demo.gif" alt="A loading toast morphs into a success, several toasts stack up, then a dialog asks to confirm a deletion" width="800">
 </picture>
 
-Your existing `addFlash()` calls become toasts, **without touching your controllers**.
-On top of that, Bip adds a PHP, Twig and JavaScript API for notifications, alerts and confirmations.
+## Install in two steps
+
+**1.** Install the bundle (Symfony Flex enables it and registers its Stimulus controllers):
+
+```bash
+composer require imamx95/bip
+```
+
+**2.** Place the container once in `templates/base.html.twig`, right before `</body>`:
+
+```twig
+{{ bip_toaster() }}
+```
+
+Your flashes are now toasts. Requires PHP 8.2+, Symfony 7.4 LTS or 8.x and AssetMapper;
+see [Requirements](#requirements) and the [setup without Flex](#installation).
+
+## Why Bip?
+
+Bip is built for Symfony applications that use Hotwire: toasts follow your Turbo requests,
+your Live Components and your background jobs, with PHP, Twig and JavaScript APIs that share the same model.
+If you need Laravel support or a wide choice of notification libraries, PHPFlasher is the better fit.
+
+| | Bip | PHPFlasher |
+|---|---|---|
+| Toasts from a Turbo Stream response (`ToastStream`, `$this->toastStream()`) | Yes | Not documented |
+| Toasts from a Live Component action (`LiveToastTrait`) | Yes | Not documented |
+| Toasts pushed from a Messenger worker or a command (Mercure `ToastPublisher`, `ToastStamp`) | Yes | Not documented |
+| Toast updated in place (same `id`, `toast.promise()`, progress bar) | Yes | Not documented |
+| Automatic error toasts on Turbo requests (5xx, 401, 403, offline) | Yes | Not documented |
+| Business exceptions shown as toasts, without `try`/`catch` (`ToastableException`) | Yes | Not documented |
+| Dialogs on native `<dialog>`, declarative `data-bip-confirm` (also replaces `data-turbo-confirm`) | Yes | Not documented |
+| Test assertions (`assertToastDisplayed()`) and Web Profiler panel | Yes | Not documented |
+| Laravel support | No | Yes |
+| Notification libraries and themes | Built-in toaster; light / dark, Bootstrap 5.3 and Tailwind CSS 4 themes | Adapters for Toastr, Noty, Notyf, SweetAlert, and several themes |
+| Older PHP and Symfony versions | PHP 8.2+, Symfony 7.4+ | PHP 8.2+ and Symfony 7.0+ (2.x); PHP 5.3+ and Symfony 2 to 7 (1.x) |
+
+<sub>PHPFlasher column based on its public documentation and Packagist requirements, December 2026.
+"Not documented" means we did not find the feature in its documentation, not that it is impossible.</sub>
+
+### What you get
 
 - **Zero migration**: `success`, `error`/`danger`, `warning` and `info`/`notice` flashes are shown as toasts.
 - **Physics-based animations** (mass / stiffness / damping spring): an interrupted animation keeps its momentum.
@@ -62,6 +108,8 @@ and Docker; the [lab's README](https://github.com/IMAMx39/bip-lab#readme) has th
 
 ## Contents
 
+- [Install in two steps](#install-in-two-steps)
+- [Why Bip?](#why-bip)
 - [Try it: Bip Lab](#try-it-bip-lab)
 - [Requirements](#requirements)
 - [Installation](#installation)
