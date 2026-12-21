@@ -65,6 +65,8 @@ Si vous avez besoin de Laravel ou d'un large choix de bibliothèques de notifica
 <sub>Colonne PHPFlasher vérifiée sur [php-flasher.io](https://php-flasher.io/) et Packagist (version 2.6.3), décembre 2026.
 « Non documenté » signifie que nous n'avons pas trouvé la fonctionnalité dans sa documentation, pas qu'elle est impossible.</sub>
 
+Vous venez de PHPFlasher ? Le [guide de migration](docs/migrating-from-phpflasher.fr.md) fait la correspondance entre son API et celle de Bip.
+
 ### Ce que vous obtenez
 
 

@@ -65,6 +65,8 @@ If you need Laravel support or a wide choice of notification libraries, PHPFlash
 <sub>PHPFlasher column checked against [php-flasher.io](https://php-flasher.io/) and Packagist (version 2.6.3), December 2026.
 "Not documented" means we did not find the feature in its documentation, not that it is impossible.</sub>
 
+Coming from PHPFlasher? The [migration guide](docs/migrating-from-phpflasher.md) maps its API to Bip's.
+
 ### What you get
 
 - **Zero migration**: `success`, `error`/`danger`, `warning` and `info`/`notice` flashes are shown as toasts.
