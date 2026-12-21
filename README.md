@@ -21,10 +21,9 @@ Your existing `addFlash()` calls become toasts, **without touching your controll
 
 **[Live demo: bip-lab.imamdev.fr](https://bip-lab.imamdev.fr/)** · [Documentation](#contents) · [Changelog](CHANGELOG.md)
 
-<!-- TODO: replace with a GIF focused on Hotwire: Turbo Stream toast, LiveAction toast, Mercure progress toast. -->
 <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/toasts.png">
-    <img src="docs/images/demo.gif" alt="A loading toast morphs into a success, several toasts stack up, then a dialog asks to confirm a deletion" width="800">
+    <img src="docs/images/demo.gif" alt="Three demos from Bip Lab: a Turbo Stream adds a row and its toast without a reload, a Live Component action shows a toast, then a Messenger worker pushes an import toast through Mercure whose progress bar fills up before it turns into a success" width="800">
 </picture>
 
 ## Install in two steps
