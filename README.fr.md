@@ -52,19 +52,17 @@ Si vous avez besoin de Laravel ou d'un large choix de bibliothèques de notifica
 
 | | Bip | PHPFlasher |
 |---|---|---|
-| Toasts depuis une réponse Turbo Stream (`ToastStream`, `$this->toastStream()`) | Oui | Non documenté |
-| Toasts depuis une action de Live Component (`LiveToastTrait`) | Oui | Non documenté |
+| Turbo | Drive, Frames et Streams : toasts depuis une réponse Turbo Stream (`ToastStream`, `$this->toastStream()`) | Turbo Drive |
+| Toasts depuis une action de Live Component (`LiveToastTrait`) | Oui | Non documenté (Livewire sous Laravel) |
 | Toasts poussés depuis un worker Messenger ou une commande (`ToastPublisher` Mercure, `ToastStamp`) | Oui | Non documenté |
-| Toast mis à jour sur place (même `id`, `toast.promise()`, barre de progression) | Oui | Non documenté |
-| Toasts d'erreur automatiques sur les requêtes Turbo (5xx, 401, 403, hors ligne) | Oui | Non documenté |
-| Exceptions métier affichées en toast, sans `try`/`catch` (`ToastableException`) | Oui | Non documenté |
-| Dialogues sur `<dialog>` natif, `data-bip-confirm` déclaratif (remplace aussi `data-turbo-confirm`) | Oui | Non documenté |
-| Assertions de test (`assertToastDisplayed()`) et panneau du Web Profiler | Oui | Non documenté |
-| Support de Laravel | Non | Oui |
-| Bibliothèques de notifications et thèmes | Toaster intégré ; thèmes clair / sombre, Bootstrap 5.3 et Tailwind CSS 4 | Adaptateurs Toastr, Noty, Notyf, SweetAlert, et plusieurs thèmes |
-| Anciennes versions de PHP et Symfony | PHP 8.2+, Symfony 7.4+ | PHP 8.2+ et Symfony 7.0+ (2.x) ; PHP 5.3+ et Symfony 2 à 7 (1.x) |
+| Toast mis à jour sur place (même `id`, chargement → succès, `toast.promise()`) | Oui | Non documenté |
+| Confirmations | `<dialog>` natif, `data-bip-confirm` déclaratif (remplace aussi `data-turbo-confirm`) | Dialogues SweetAlert |
+| Tests | Assertions `assertToastDisplayed()` et panneau du Web Profiler | Non documenté |
+| Installation | Un appel Twig : `{{ bip_toaster() }}` | Assets injectés automatiquement dans les réponses HTML |
+| Frameworks | Symfony 7.4+ | Symfony 7+ et Laravel 11+ (2.x) ; PHP 5.3+ et Symfony 2+ avec la 1.x |
+| Apparence | Toaster intégré ; thèmes clair / sombre, Bootstrap 5.3 et Tailwind CSS 4 | 4 bibliothèques (Toastr, Noty, Notyf, SweetAlert) et 17 thèmes |
 
-<sub>Colonne PHPFlasher établie d'après sa documentation publique et ses prérequis Packagist, décembre 2026.
+<sub>Colonne PHPFlasher vérifiée sur [php-flasher.io](https://php-flasher.io/) et Packagist (version 2.6.3), décembre 2026.
 « Non documenté » signifie que nous n'avons pas trouvé la fonctionnalité dans sa documentation, pas qu'elle est impossible.</sub>
 
 ### Ce que vous obtenez
