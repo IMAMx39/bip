@@ -40,7 +40,7 @@ composer require imamx95/bip
 {{ bip_toaster() }}
 ```
 
-Vos flashes sont désormais des toasts. Il faut PHP 8.2+, Symfony 7.4 LTS ou 8.x et AssetMapper ;
+Vos flashes sont désormais des toasts. Il faut PHP 8.2+, Symfony 7.4 LTS ou 8.2+ et AssetMapper ;
 voir les [Prérequis](#prérequis) et l'[installation sans Flex](#installation).
 
 ## Pourquoi Bip ?
@@ -139,7 +139,7 @@ et Docker ; le [README du lab](https://github.com/IMAMx39/bip-lab#readme) donne 
 | | Version |
 |---|---|
 | PHP | 8.2 ou plus (8.4 ou plus avec Symfony 8) |
-| Symfony | 7.4 LTS ou 8.x |
+| Symfony | 7.4 LTS ou 8.2+ |
 | Symfony UX | StimulusBundle et TwigComponent 2.20 ou plus, ou 3.x |
 | Assets | AssetMapper |
 | Turbo | facultatif (`symfony/ux-turbo`), pour les Turbo Streams et `data-turbo-confirm` |
