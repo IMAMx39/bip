@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.2 — 2026-12-22
+
+### Changed
+
+- **Shorter list of required packages**: `symfony/framework-bundle` replaces `symfony/config`, `symfony/dependency-injection`, `symfony/http-foundation` and `symfony/http-kernel`, which it already installs. The patched minimum versions of 1.4.1 still apply. Nothing to do in your application.
+
+### Fixed
+
+- Documentation: the supported Symfony versions are 7.4 LTS and 8.2 or later (8.0 and 8.1 are refused since 1.4.1).
+
 ## 1.4.1 — 2026-12-21
 
 ### Security

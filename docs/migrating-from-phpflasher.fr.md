@@ -19,7 +19,7 @@ Il a été vérifié sur PHPFlasher 2.6.3 (décembre 2026).
 
 ## Avant de commencer
 
-Bip demande **PHP 8.2+, Symfony 7.4 LTS ou 8.x et AssetMapper**. Si votre application utilise Webpack Encore,
+Bip demande **PHP 8.2+, Symfony 7.4 LTS ou 8.2+ et AssetMapper**. Si votre application utilise Webpack Encore,
 ou une version plus ancienne de Symfony, restez sur PHPFlasher pour l'instant.
 
 Le modèle diffère un peu :
