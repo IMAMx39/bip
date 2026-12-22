@@ -88,6 +88,8 @@ final class TestKernel extends Kernel
             'http_method_override' => false,
             'session' => ['storage_factory_id' => 'session.storage.factory.mock_file'],
             'asset_mapper' => ['paths' => []],
+            // Symfony 7.4 does not enable it by default: symfony/translation is a dev requirement, framework-bundle is not
+            'translator' => ['enabled' => true],
             'handle_all_throwables' => true,
             'php_errors' => ['log' => true],
             ...($this->profiler ? ['profiler' => ['enabled' => true, 'collect' => true]] : []),
