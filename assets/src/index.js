@@ -156,7 +156,24 @@ export function watchPayloads(root = document) {
     observer.observe(document.documentElement, { childList: true, subtree: true });
 
     window.addEventListener('bip:toast', onWindowToast);
+    document.addEventListener('turbo:frame-render', onFrameRender);
 }
+
+/**
+ * Turbo only keeps the frame of the page it receives: the toasts, rendered by {{ bip_toaster() }} at the end
+ * of this page and already removed from the session, would be lost. Those of the frame are seen by the observer.
+ */
+async function onFrameRender({ target, detail }) {
+    const html = await detail?.fetchResponse?.responseHTML;
+    if (!html?.includes('data-bip-payload')) return;
+
+    const page = new DOMParser().parseFromString(html, 'text/html');
+    page.getElementById(target.id)?.remove();
+    consumePayloads(page);
+}
+
+/** Already read: the observer also reports the templates that a connecting controller has just read. */
+const consumed = new WeakSet();
 
 function consumePayloads(node) {
     const templates = node.matches?.('template[data-bip-payload]')
@@ -164,6 +181,9 @@ function consumePayloads(node) {
         : node.querySelectorAll?.('template[data-bip-payload]') ?? [];
 
     for (const template of templates) {
+        if (consumed.has(template)) continue;
+        consumed.add(template);
+
         const raw = template.getAttribute('data-bip-payload');
         template.remove();
         try {
@@ -179,6 +199,7 @@ function consumePayloads(node) {
 export function resetForTests() {
     observer?.disconnect();
     window.removeEventListener('bip:toast', onWindowToast);
+    document.removeEventListener('turbo:frame-render', onFrameRender);
     observer = null;
     active = null;
     pending.length = 0;
