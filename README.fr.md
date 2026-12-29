@@ -692,7 +692,7 @@ Fonctionnement :
   (`bip/toasts/{user}`, `{user}` étant son identifiant) et prépare le cookie d'autorisation Mercure.
   Personne d'autre ne peut lire ses toasts.
 - La connexion survit aux navigations Turbo et suit l'utilisateur sans rechargement de page :
-  elle s'ouvre à la connexion, change de topic avec `switch_user` et se ferme à la déconnexion.
+  elle s'ouvre à la connexion, change de topic avec `switch_user` et se ferme à la déconnexion. Les toasts de l'utilisateur précédent sont alors retirés.
 - `push()` accepte un `Toast` ou une liste, et un utilisateur (`UserInterface`) ou son identifiant.
 
 À savoir :

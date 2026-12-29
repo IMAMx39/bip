@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.3 — 2026-12-29
+
+### Security
+
+- **Private toasts after logout**: with `bip.mercure` and Turbo, a toast that was still displayed (for example a persistent one) stayed on the screen after a logout or a change of account, where the next person on the same computer could read it. The toasts of the previous user are now removed.
+
+### Fixed
+
+- A toast rendered by Twig was displayed twice when its `<template>` was added to the page at the same time as the toast container.
+
 ## 1.4.2 — 2026-12-22
 
 ### Changed
