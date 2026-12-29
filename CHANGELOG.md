@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- **Toasts of a form in a Turbo Frame**: after a redirect, the toasts and the flash messages were lost, because Turbo only keeps the frame of the page it receives. This includes the forms opened in a Bip dialog, and those of Creno Calendar with its `frame` option. They are now displayed.
 - A toast rendered by Twig was displayed twice when its `<template>` was added to the page at the same time as the toast container.
 
 ## 1.4.2 — 2026-12-22
