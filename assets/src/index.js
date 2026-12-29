@@ -158,12 +158,18 @@ export function watchPayloads(root = document) {
     window.addEventListener('bip:toast', onWindowToast);
 }
 
+/** Already read: the observer also reports the templates that a connecting controller has just read. */
+const consumed = new WeakSet();
+
 function consumePayloads(node) {
     const templates = node.matches?.('template[data-bip-payload]')
         ? [node]
         : node.querySelectorAll?.('template[data-bip-payload]') ?? [];
 
     for (const template of templates) {
+        if (consumed.has(template)) continue;
+        consumed.add(template);
+
         const raw = template.getAttribute('data-bip-payload');
         template.remove();
         try {
