@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.3 — 2026-12-29
+
+### Security
+
+- **Private toasts after logout**: with `bip.mercure` and Turbo, a toast that was still displayed (for example a persistent one) stayed on the screen after a logout or a change of account, where the next person on the same computer could read it. The toasts of the previous user are now removed.
+
+### Fixed
+
+- **Toasts of a form in a Turbo Frame**: after a redirect, the toasts and the flash messages were lost, because Turbo only keeps the frame of the page it receives. This includes the forms opened in a Bip dialog, and those of Creno Calendar with its `frame` option. They are now displayed.
+- A toast rendered by Twig was displayed twice when its `<template>` was added to the page at the same time as the toast container.
+
 ## 1.4.2 — 2026-12-22
 
 ### Changed

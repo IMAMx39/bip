@@ -98,6 +98,11 @@ function onBeforeRender(event) {
         const attribute = element.bipOptionsAttribute;
         const options = next.getAttribute(attribute);
         if (options !== null && options !== element.getAttribute(attribute)) {
+            // Logout, or another account: the toasts of the previous user may be private
+            const topic = mercureTopic(element.getAttribute(attribute));
+            if (topic !== null && topic !== mercureTopic(options)) {
+                element.bipToaster?.clear();
+            }
             element.setAttribute(attribute, options);
             // Right away: Turbo inserts the new page, and its toasts, before Stimulus calls
             // optionsValueChanged() (which then applies the rest: Mercure, errors…).
@@ -107,6 +112,15 @@ function onBeforeRender(event) {
                 // unreadable options: optionsValueChanged() will handle them
             }
         }
+    }
+}
+
+/** Private topic of the user of a page, null without a user (or without Mercure). */
+function mercureTopic(options) {
+    try {
+        return JSON.parse(options)?.mercure?.topic ?? null;
+    } catch {
+        return null;
     }
 }
 

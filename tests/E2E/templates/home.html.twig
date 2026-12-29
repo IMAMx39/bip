@@ -7,6 +7,12 @@
         <button id="save">Enregistrer</button>
     </form>
 
+    <turbo-frame id="frame">
+        <form method="post" action="{{ path('save') }}">
+            <button id="frame-save">Enregistrer dans le cadre</button>
+        </form>
+    </turbo-frame>
+
     <form method="post" action="{{ path('stream') }}">
         <button id="stream">Ajouter au panier</button>
     </form>

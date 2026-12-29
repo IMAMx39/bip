@@ -690,7 +690,7 @@ How it works:
   (`bip/toasts/{user}`, `{user}` being their identifier) and sets up the Mercure authorization cookie.
   Nobody else can read their toasts.
 - The connection survives Turbo navigations and follows the user without a page reload:
-  it opens on login, switches topic with `switch_user` and closes on logout.
+  it opens on login, switches topic with `switch_user` and closes on logout. The toasts of the previous user are then removed.
 - `push()` accepts a `Toast` or a list, and a user (`UserInterface`) or their identifier.
 
 Good to know:

@@ -16,6 +16,20 @@ test.describe('toasts', () => {
         await expectSamePage(page);
     });
 
+    test('un formulaire dans un Turbo Frame affiche ses toasts, une seule fois', async ({ page }) => {
+        await open(page, '/fr/');
+        await markPage(page);
+
+        await page.click('#frame-save');
+
+        await expect(toast(page, 'Facture validée')).toHaveCount(1);
+        await expect(toast(page, 'Stock bas')).toHaveCount(1);
+        await page.click('#nav-other'); // déjà lus : la page suivante ne les répète pas
+        await expect(page).toHaveURL(/autre/);
+        await expect(toasts(page)).toHaveCount(2);
+        await expectSamePage(page);
+    });
+
     test('un toast reçu pendant un rendu Turbo a sa hauteur normale', async ({ page }) => {
         await open(page, '/fr/');
         await page.click('#save');

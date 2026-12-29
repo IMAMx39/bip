@@ -3,7 +3,7 @@ import { Application } from '@hotwired/stimulus';
 import ConfirmController from '../src/controllers/confirm_controller.js';
 import DialogController from '../src/controllers/dialog_controller.js';
 import ToasterController, { resetRenderSync } from '../src/controllers/toaster_controller.js';
-import { resetForTests } from '../src/index.js';
+import { resetForTests, toast } from '../src/index.js';
 import { label } from '../src/labels.js';
 import { uninstallConfirmAttributes } from '../src/confirm_attributes.js';
 
@@ -144,6 +144,33 @@ describe('toaster_controller et navigation Turbo', () => {
         await tick();
         expect(current.querySelectorAll('.bip-toast')).toHaveLength(1);
         expect(current.textContent).toContain('Bienvenue, paul');
+    });
+
+    it('retire les toasts de l\'utilisateur précédent, et garde ceux de la nouvelle page', async () => {
+        const alice = toaster({ mercure: { hub: '/hub', topic: 'bip/toasts/alice' } });
+        const titles = () => document.getElementById('bip-toaster').bipToaster.toasts.map((t) => t.data.title);
+        const bye = '<template data-bip-payload=\'[{"type":"info","title":"À bientôt"}]\'></template>';
+
+        for (const next of [{ mercure: false }, { mercure: { hub: '/hub', topic: 'bip/toasts/bob' } }]) {
+            document.body.innerHTML = alice;
+            await tick();
+            toast({ title: 'Résultat privé', duration: null });
+
+            await turboRender(alice);
+            expect(titles()).toEqual(['Résultat privé']); // même utilisateur : le toast reste
+
+            await turboRender(toaster(next) + bye);
+            expect(titles()).toEqual(['À bientôt']);
+        }
+    });
+
+    it('garde les toasts d\'un visiteur qui se connecte', async () => {
+        document.body.innerHTML = toaster({ mercure: false });
+        await tick();
+        toast({ title: 'Bienvenue', duration: null });
+
+        await turboRender(toaster({ mercure: { hub: '/hub', topic: 'bip/toasts/alice' } }));
+        expect(document.getElementById('bip-toaster').bipToaster.toasts).toHaveLength(1);
     });
 
     it('ferme l\'abonnement Mercure si la nouvelle page n\'a pas de conteneur', async () => {
